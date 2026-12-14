@@ -19,6 +19,7 @@ import {
   listAvailableContractCredits,
 } from '@/lib/contract-credits'
 import { computeInstallmentDueDate, splitInstallmentsExact } from '@/lib/contract-payments'
+import { dropZeroValueInstallments } from '@/lib/contract-payments'
 import { getPricingSettings } from '@/lib/pricing'
 import { applyLoyaltyDiscount, loyaltyDiscountPercent } from '@/lib/loyalty'
 import { installmentsForDuration, isContractDuration } from '@/lib/contract-durations'
@@ -49,6 +50,9 @@ function normalizeLessonTotal(rawValue: unknown, fallback: number) {
   }
   return Math.floor(parsed)
 }
+
+// Creating or cancelling a contract talks to Google Calendar once per lesson.
+export const maxDuration = 60
 
 export async function POST(request: NextRequest) {
   try {
@@ -322,12 +326,18 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      const { error: insertPagamentosErr } = await serviceSupabase
-        .from('pagamentos')
-        .insert(pagamentosParaInserir)
+      // A contract fully covered by credit has nothing to charge: instalments
+      // of R$ 0,00 could never be paid and would end up flagged as overdue.
+      const pagamentosCobraveis = dropZeroValueInstallments(pagamentosParaInserir)
 
-      if (insertPagamentosErr) {
-        throw insertPagamentosErr
+      if (pagamentosCobraveis.length > 0) {
+        const { error: insertPagamentosErr } = await serviceSupabase
+          .from('pagamentos')
+          .insert(pagamentosCobraveis)
+
+        if (insertPagamentosErr) {
+          throw insertPagamentosErr
+        }
       }
 
       if (creditApplications.length > 0) {

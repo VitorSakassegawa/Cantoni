@@ -1,12 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { isValidCronRequest } from '@/lib/cron-security'
+import { NextRequest } from 'next/server'
+import { runCronJob } from '@/lib/cron-runner'
 import { runMarkOverduePayments } from '@/lib/overdue-payments'
 
-export async function GET(request: NextRequest) {
-  if (!isValidCronRequest(request.headers)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
-  const result = await runMarkOverduePayments()
-  return NextResponse.json(result)
+// Keep the schedule in sync with vercel.json.
+export async function GET(request: NextRequest) {
+  return runCronJob(request.headers, { slug: 'marcar-atrasados', schedule: '0 6 * * *' }, () =>
+    runMarkOverduePayments()
+  )
 }

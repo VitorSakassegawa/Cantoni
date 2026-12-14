@@ -1,3 +1,4 @@
+import { isDueDatePast } from './dates.ts'
 type PendingPaymentInput = {
   id: number
   parcela_num: number | string | null
@@ -119,4 +120,34 @@ export function buildPendingPaymentUpdates(input: {
       data_vencimento: dataVencimento,
     }
   })
+}
+
+/**
+ * True when an instalment the student should already have paid is past its due
+ * date. An instalment that is still within its due date is not a pending debt,
+ * however many lessons have been given: the due date is what was agreed.
+ * Zero-value instalments (contract fully covered by credit) never count.
+ */
+export function hasOverdueExpectedPayments(
+  payments: Array<{
+    parcela_num?: number | null
+    status?: string | null
+    valor?: number | string | null
+    data_vencimento?: string | null
+  }>,
+  currentCycle: number,
+  now: Date = new Date()
+) {
+  return payments.some(
+    (payment) =>
+      Number(payment.parcela_num || 0) <= currentCycle &&
+      payment.status !== 'pago' &&
+      Number(payment.valor ?? 0) > 0 &&
+      isDueDatePast(payment.data_vencimento, now)
+  )
+}
+
+/** Instalments worth inserting: a zero-value instalment can never be paid. */
+export function dropZeroValueInstallments<T extends { valor: number }>(installments: T[]) {
+  return installments.filter((installment) => Number(installment.valor) > 0)
 }

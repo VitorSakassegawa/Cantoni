@@ -34,6 +34,15 @@ const REQUIRED_ENV = [
   'CPF_ENCRYPTION_KEY',
 ]
 
+// Needed only by the deployed app: without CRON_SECRET every cron run fails.
+if (process.env.VERCEL_ENV === 'production') {
+  REQUIRED_ENV.push('CRON_SECRET')
+
+  if (!process.env.SENTRY_DSN?.trim()) {
+    console.warn('Warning: SENTRY_DSN is not set. Errors and failed cron runs will not be reported.')
+  }
+}
+
 const missing = REQUIRED_ENV.filter((name) => !process.env[name]?.trim())
 
 if (missing.length > 0) {

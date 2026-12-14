@@ -1,6 +1,6 @@
 'use server'
 
-import { startOfMonth } from 'date-fns'
+import { saoPauloMonthStart } from '@/lib/dates'
 import { revalidatePath } from 'next/cache'
 import { requireLessonAccess, requireProfessor } from '@/lib/auth'
 import { createServiceClient } from '@/lib/supabase/server'
@@ -111,8 +111,7 @@ export async function remarcarAula(aulaId: number, novaDataHora: string) {
 
   const plano = contrato.planos
   const aluno = (contrato.profiles || null) as ContractStudentProfile | null
-  const mes = startOfMonth(new Date(aula.data_hora))
-  const mesStr = mes.toISOString().split('T')[0]
+  const mesStr = saoPauloMonthStart(aula.data_hora)
 
   const { data: remarcacao } = await serviceSupabase
     .from('remarcacoes_mes')
@@ -267,8 +266,7 @@ export async function solicitarRemarcacao(aulaId: number, novaDataHora: string) 
   assertLessonIsOpen(aula.status)
   const isoData = parseFutureLessonDate(novaDataHora).toISOString()
 
-  const mes = startOfMonth(new Date(aula.data_hora))
-  const mesStr = mes.toISOString().split('T')[0]
+  const mesStr = saoPauloMonthStart(aula.data_hora)
 
   const { data: remarcacao } = await serviceSupabase
     .from('remarcacoes_mes')

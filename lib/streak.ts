@@ -1,11 +1,12 @@
 import { createServiceClient } from './supabase/server'
 import { calculateNextStreak } from './streak-utils'
+import { todayInSaoPaulo } from './dates'
 
 export { STUDENT_STREAK_RULES, calculateNextStreak } from './streak-utils'
 
 export async function registerStudentActivity(studentId: string, activityDate?: string) {
   const supabase = await createServiceClient()
-  const effectiveDate = activityDate || new Date().toISOString().split('T')[0]
+  const effectiveDate = activityDate || todayInSaoPaulo()
 
   const { error: rpcError } = await supabase.rpc('register_student_activity_streak', {
     p_student_id: studentId,

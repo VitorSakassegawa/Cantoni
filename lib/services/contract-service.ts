@@ -1,3 +1,4 @@
+import { hasOverdueExpectedPayments } from '@/lib/contract-payments'
 import { enviarAulaContabilizadaComoDada } from '../resend'
 import { createServiceClient } from '../supabase/server'
 import { formatDateTime } from '../utils'
@@ -37,7 +38,7 @@ type ContractServiceLesson = {
 }
 
 function hasOpenExpectedPayments(payments: ContractServicePayment[], currentCycle: number) {
-  return payments.some((payment) => Number(payment.parcela_num || 0) <= currentCycle && payment.status !== 'pago')
+  return hasOverdueExpectedPayments(payments, currentCycle)
 }
 
 export class ContractService {

@@ -1,9 +1,10 @@
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase/server'
+import { todayInSaoPaulo } from '@/lib/dates'
 
 export async function runMarkOverduePayments() {
   const supabase = await createServiceClient()
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayInSaoPaulo()
 
   const { data, error } = await supabase
     .from('pagamentos')
