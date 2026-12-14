@@ -1,3 +1,4 @@
+import { HOMEWORK_BUCKET, normalizeHomeworkAttachmentReference } from '@/lib/homework-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import { mapWithConcurrency } from '@/lib/async'
 import { logActivityBestEffort } from '@/lib/activity-log'
@@ -77,6 +78,33 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // Files are not covered by the database cascade: remove the student's
+    // homework attachments from Storage before the rows that point to them go.
+    let removedFiles = 0
+    if (contratoIds.length > 0) {
+      const { data: aulasComArquivo } = await serviceSupabase
+        .from('aulas')
+        .select('homework_image_url')
+        .in('contrato_id', contratoIds)
+        .not('homework_image_url', 'is', null)
+
+      const paths = ((aulasComArquivo || []) as Array<{ homework_image_url: string | null }>)
+        .map((aula) => normalizeHomeworkAttachmentReference(aula.homework_image_url))
+        .filter((path): path is string => Boolean(path) && !/^https?:\/\//i.test(String(path)))
+
+      if (paths.length > 0) {
+        const { error: removeError } = await serviceSupabase.storage.from(HOMEWORK_BUCKET).remove(paths)
+        if (removeError) {
+          console.error('Homework file removal failed:', removeError.message)
+          return NextResponse.json(
+            { error: 'Nao foi possivel remover os arquivos do aluno. Nada foi excluido; tente novamente.' },
+            { status: 500 }
+          )
+        }
+        removedFiles = paths.length
+      }
+    }
+
     const { error: deleteAuthErr } = await serviceSupabase.auth.admin.deleteUser(alunoId)
 
     if (deleteAuthErr) {
@@ -95,7 +123,7 @@ export async function POST(request: NextRequest) {
       title: 'Aluno removido',
       description: `O cadastro de ${aluno.full_name || 'um aluno'} foi removido do sistema.`,
       severity: 'warning',
-      metadata: { deletedUserId: alunoId },
+      metadata: { deletedUserId: alunoId, removedFiles },
     })
 
     return NextResponse.json({

@@ -350,7 +350,7 @@ export default function LevelTestPage() {
       // (cached clips) or an inline data URI (caching unavailable).
       let audioSrc = cachedAudio
       if (!audioSrc) {
-        audioSrc = await getPlacementAudio(currentModuleData.text)
+        audioSrc = await getPlacementAudio(currentModuleData.text, currentModuleData.keyToken || '')
         if (audioSrc) {
           setCachedAudio(audioSrc)
         }

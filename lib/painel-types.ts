@@ -119,3 +119,25 @@ export function wordCloudSize(count: number, max: number): number {
   const ratio = count / max
   return 0.95 + ratio * 1.85 // 0.95rem .. 2.8rem
 }
+
+/**
+ * The panel state arrives over a Realtime broadcast channel that any holder of
+ * the public key can write to. Audio is played automatically, so the source is
+ * restricted to this project's own Storage (or an inline clip).
+ */
+export function isTrustedPainelAudioSrc(src: unknown, supabaseUrl: string | null | undefined): src is string {
+  if (typeof src !== 'string' || !src) return false
+  if (src.startsWith('data:audio/')) return true
+
+  try {
+    const url = new URL(src)
+    const base = new URL(String(supabaseUrl || ''))
+    return (
+      url.protocol === 'https:' &&
+      url.host === base.host &&
+      url.pathname.startsWith('/storage/v1/object/public/placement-audio/')
+    )
+  } catch {
+    return false
+  }
+}

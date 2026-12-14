@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import {
   INITIAL_PAINEL_STATE,
   PAINEL_CHANNEL,
+  isTrustedPainelAudioSrc,
   formatClock,
   timerRemaining,
   wordCloudSize,
@@ -42,7 +43,12 @@ export default function AlunoPainelPage() {
       })
       channel
         .on('broadcast', { event: 'state' }, ({ payload }) => {
-          const next = payload as PainelState
+          const received = payload as PainelState
+          // Drop any audio source that is not one of our own generated clips.
+          const supabaseUrl = (window as { __SUPABASE_PUBLIC_ENV__?: { url?: string } }).__SUPABASE_PUBLIC_ENV__?.url
+          const next: PainelState = isTrustedPainelAudioSrc(received?.pronuncia?.audioSrc, supabaseUrl)
+            ? received
+            : { ...received, pronuncia: { ...received.pronuncia, audioSrc: null } }
           setState(next)
           setConnected(true)
           // auto-play pronúncia when the nonce advances

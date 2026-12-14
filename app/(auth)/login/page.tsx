@@ -207,6 +207,15 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
+        <p className="mt-6 text-center text-xs text-slate-500">
+          <a href="/privacidade" className="font-semibold hover:underline">
+            Política de Privacidade
+          </a>
+          {' · '}
+          <a href="/termos" className="font-semibold hover:underline">
+            Termos de Uso
+          </a>
+        </p>
       </div>
     </div>
   )

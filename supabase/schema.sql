@@ -1644,3 +1644,23 @@ drop policy if exists "Auth Update" on storage.objects;
 
 -- placement-audio stays public on purpose: it only holds generated listening
 -- clips for the placement test, with no personal data.
+
+-- ===========================================================================
+-- Phase 3 (migration 20261213150000): single-use grading of placement modules.
+-- ===========================================================================
+create table if not exists public.placement_module_grades (
+  token_hash text primary key,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  module text not null,
+  score integer not null check (score >= 0),
+  total integer not null check (total >= 0),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_placement_module_grades_student_id
+  on public.placement_module_grades (student_id, created_at desc);
+
+-- Server-only table: RLS on with no policies, and no API-role privileges.
+alter table public.placement_module_grades enable row level security;
+revoke all on public.placement_module_grades from public, anon, authenticated;
+grant select, insert, delete on public.placement_module_grades to service_role;

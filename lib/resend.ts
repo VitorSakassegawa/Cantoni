@@ -299,7 +299,7 @@ function BaseLayout({
                     <tr>
                       <td style="width:64px;vertical-align:top;padding-right:14px;">
                         <div style="width:64px;height:64px;border-radius:18px;background:#ffffff;border:1px solid #dbe4f0;padding:10px;box-sizing:border-box;">
-                          <img src="${logoUrl}" alt="Cantoni English School" style="width:100%;height:auto;display:block;" />
+                          <img src="${escapeHtml(logoUrl)}" alt="Cantoni English School" style="width:100%;height:auto;display:block;" />
                         </div>
                       </td>
                       <td style="vertical-align:top;">
@@ -567,7 +567,7 @@ export async function enviarConfirmacaoPagamento({
     html: BaseLayout({
       eyebrow: 'Pagamento aprovado',
       title: 'Pagamento confirmado',
-      intro: `Tudo certo, ${nomeAluno}. Seu pagamento foi reconhecido e já consta no portal.`,
+      intro: `Tudo certo, ${escapeHtml(nomeAluno)}. Seu pagamento foi reconhecido e já consta no portal.`,
       tone: 'success',
       content: statGrid([
         { label: 'Parcela', value: `${parcela}/${totalParcelas}` },
@@ -661,7 +661,7 @@ export async function enviarAulaContabilizadaComoDada({
     html: BaseLayout({
       eyebrow: 'Registro de aula',
       title: 'Registro de aula atualizado',
-      intro: `Olá, ${nomeAluno}. A aula abaixo já foi registrada em seu histórico acadêmico e o acompanhamento do seu plano foi atualizado no portal.`,
+      intro: `Olá, ${escapeHtml(nomeAluno)}. A aula abaixo já foi registrada em seu histórico acadêmico e o acompanhamento do seu plano foi atualizado no portal.`,
       tone: 'primary',
       content: statGrid([
         { label: 'Data da aula', value: dataHora },

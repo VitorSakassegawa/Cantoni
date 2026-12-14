@@ -1,3 +1,4 @@
+import { STUDENT_TOKEN, pseudonymizeStudent, restoreStudent } from './pseudonymize'
 import 'server-only'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { normalizeSkillScores } from './lesson-skills'
@@ -333,6 +334,9 @@ function normalizeDueDate(value?: string | null) {
 }
 
 export async function generateLessonAnalysisV2(notes: string, studentInfo: LessonAnalysisStudentInfo) {
+  // The student's name never leaves for the AI provider: it is replaced by a
+  // token in the transcript and the prompt, and restored in the response.
+  const safeNotes = pseudonymizeStudent(notes, studentInfo.name)
   const prompt = `
     You are an expert English language assistant specialized in transforming lesson transcripts into structured learning summaries.
     Your task is to convert raw transcripts from 1:1 English lessons into a standardized lesson summary.
@@ -358,20 +362,21 @@ export async function generateLessonAnalysisV2(notes: string, studentInfo: Lesso
     - Corrections must include a short explanation.
     - Do NOT skip any section of the template.
     - Use tables exactly where specified.
-    - The lesson title MUST use the actual student name provided in the context.
+    - The lesson title MUST use the student name provided in the context.
+    - The student is identified by the literal token ${STUDENT_TOKEN}. Write that token exactly, unchanged, wherever the student's name belongs.
     - Never use placeholders such as "APRO".
     - The duration must use the real duration provided in the context.
     - If the teacher assigns homework, capture it clearly.
     - If a deadline is explicitly mentioned in natural language, convert it to YYYY-MM-DD.
 
-    Student Name: ${studentInfo.name}
+    Student Name: ${STUDENT_TOKEN}
     Level: ${studentInfo.level}
     Lesson Type: ${studentInfo.lessonType}
     Duration: ${studentInfo.durationMinutes || 45} minutes
     Date: ${studentInfo.date}
 
     Transcript:
-    "${notes}"
+    "${safeNotes}"
 
     IMPORTANT: You must return a JSON object with the following fields:
     - "summary_en": The full summary in English (Markdown).
@@ -445,7 +450,8 @@ export async function generateLessonAnalysisV2(notes: string, studentInfo: Lesso
     ### 🚀 Plano para a Próxima Aula
     [Goals for next time]
   `
-  const response = await generateAIContent(prompt, PRIMARY_MODEL, 'application/json')
+  const rawResponse = await generateAIContent(prompt, PRIMARY_MODEL, 'application/json')
+  const response = rawResponse ? restoreStudent(rawResponse, studentInfo.name, { asJson: true }) : rawResponse
   const parsed = extractAndParseJSON<LessonAnalysisParsed>(response)
 
   return {

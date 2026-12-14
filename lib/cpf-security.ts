@@ -7,13 +7,39 @@ type MaybeCpfRow = {
   cpf_last4?: string | null
 }
 
+function deriveKey(secret: string) {
+  return crypto.createHash('sha256').update(secret).digest()
+}
+
 function getCpfEncryptionKey() {
   const key = getEnv({ allowPartial: false }).CPF_ENCRYPTION_KEY
   if (!key) {
     throw new Error('CPF_ENCRYPTION_KEY is required to access CPF data')
   }
 
-  return crypto.createHash('sha256').update(key).digest()
+  return deriveKey(key)
+}
+
+/**
+ * Key rotation: set the new secret in CPF_ENCRYPTION_KEY and move the old one
+ * to CPF_ENCRYPTION_KEY_PREVIOUS. Values written with the old key stay
+ * readable and are re-encrypted with the new key the next time they are saved.
+ * Remove the previous key once nothing is left under it.
+ */
+function getPreviousCpfEncryptionKey() {
+  const previous = process.env.CPF_ENCRYPTION_KEY_PREVIOUS?.trim()
+  return previous && previous.length >= 32 ? deriveKey(previous) : null
+}
+
+function decryptWithKey(ciphertext: string, key: Buffer) {
+  const payload = Buffer.from(ciphertext, 'base64')
+  const iv = payload.subarray(0, 12)
+  const authTag = payload.subarray(12, 28)
+  const encrypted = payload.subarray(28)
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv)
+  decipher.setAuthTag(authTag)
+
+  return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8')
 }
 
 export function normalizeCpf(value: string | null | undefined) {
@@ -54,14 +80,17 @@ export function decryptCpf(ciphertext: string | null | undefined) {
     return null
   }
 
-  const payload = Buffer.from(ciphertext, 'base64')
-  const iv = payload.subarray(0, 12)
-  const authTag = payload.subarray(12, 28)
-  const encrypted = payload.subarray(28)
-  const decipher = crypto.createDecipheriv('aes-256-gcm', getCpfEncryptionKey(), iv)
-  decipher.setAuthTag(authTag)
+  let decrypted: string
+  try {
+    decrypted = decryptWithKey(ciphertext, getCpfEncryptionKey())
+  } catch (error) {
+    const previousKey = getPreviousCpfEncryptionKey()
+    if (!previousKey) {
+      throw error
+    }
+    decrypted = decryptWithKey(ciphertext, previousKey)
+  }
 
-  const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8')
   return formatCpf(decrypted)
 }
 
