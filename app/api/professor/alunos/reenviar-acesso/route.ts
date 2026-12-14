@@ -52,15 +52,16 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const emailResult = await enviarEmailPrimeiroAcesso({
-    to: aluno.email,
-    nomeAluno: aluno.full_name || 'Aluno(a)',
-    setupPasswordLink: linkData.properties.action_link,
-  })
-
-  if (emailResult?.error) {
+  try {
+    await enviarEmailPrimeiroAcesso({
+      to: aluno.email,
+      nomeAluno: aluno.full_name || 'Aluno(a)',
+      setupPasswordLink: linkData.properties.action_link,
+    })
+  } catch (emailError) {
+    console.error('First access email resend failed:', emailError)
     return NextResponse.json(
-      { error: emailResult.error.message || 'Nao foi possivel enviar o e-mail de primeiro acesso.' },
+      { error: 'Nao foi possivel enviar o e-mail de primeiro acesso.' },
       { status: 500 }
     )
   }

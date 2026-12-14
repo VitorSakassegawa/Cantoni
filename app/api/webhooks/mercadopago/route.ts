@@ -6,7 +6,9 @@ import { ContractService } from '@/lib/services/contract-service'
 import {
   assertPaymentAmountMatches,
   classifyMercadoPagoStatus,
+  decideWebhookAction,
   resolveLocalPaymentStatus,
+  resolvePaidDate,
 } from '@/lib/payments'
 import { getEnv } from '@/lib/env'
 import { logActivityBestEffort } from '@/lib/activity-log'
@@ -20,6 +22,7 @@ type WebhookLocalPaymentRecord = {
   status: string | null
   data_vencimento?: string | null
   data_pagamento?: string | null
+  mercadopago_id?: string | null
   mercadopago_status?: string | null
   contrato?: {
     aluno_id?: string | null
@@ -127,7 +130,7 @@ export async function POST(req: NextRequest) {
       const { data: localPayment, error: paymentError } = await supabase
         .from('pagamentos')
         .select(
-          'id, contrato_id, parcela_num, valor, status, data_vencimento, data_pagamento, mercadopago_status, contrato:contratos(aluno_id, aluno:profiles(id, email, full_name))'
+          'id, contrato_id, parcela_num, valor, status, data_vencimento, data_pagamento, mercadopago_id, mercadopago_status, contrato:contratos(aluno_id, aluno:profiles(id, email, full_name))'
         )
         .eq('id', externalReference)
         .single()
@@ -139,6 +142,36 @@ export async function POST(req: NextRequest) {
       const typedLocalPayment = localPayment as WebhookLocalPaymentRecord
       const aluno = getAlunoProfile(typedLocalPayment)
 
+      const decision = decideWebhookAction({
+        storedMercadoPagoId: typedLocalPayment.mercadopago_id,
+        eventMercadoPagoId: mpPayment.id ?? resourceId,
+        eventStatus: mpPayment.status,
+        currentStatus: typedLocalPayment.status,
+      })
+
+      if (decision.action === 'ignore') {
+        // An older attempt for this instalment (e.g. an unpaid PIX expiring after
+        // the card payment went through). It must not touch the current state.
+        return NextResponse.json({ received: true, ignored: decision.reason })
+      }
+
+      if (decision.action === 'flag_duplicate') {
+        await logActivityBestEffort({
+          targetUserId: typedLocalPayment.contrato?.aluno_id,
+          contractId: typedLocalPayment.contrato_id,
+          paymentId: typedLocalPayment.id,
+          eventType: 'payment.duplicate_approved',
+          title: 'Pagamento em duplicidade detectado',
+          description: `A parcela ${typedLocalPayment.id} já estava paga e outra tentativa (${mpPayment.id}) também foi aprovada. Revise e estorne no Mercado Pago se necessário.`,
+          severity: 'warning',
+          metadata: {
+            mercadopagoId: mpPayment.id,
+            storedMercadopagoId: typedLocalPayment.mercadopago_id,
+          },
+        })
+        return NextResponse.json({ received: true, flagged: decision.reason })
+      }
+
       assertPaymentAmountMatches(typedLocalPayment.valor, mpPayment.transaction_amount)
 
       const previousResolvedStatus = resolveLocalPaymentStatus({
@@ -148,14 +181,16 @@ export async function POST(req: NextRequest) {
         paidAt: typedLocalPayment.data_pagamento,
       })
 
+      const paidDate = resolvePaidDate({
+        existingPaidAt: typedLocalPayment.data_pagamento,
+        approvedAt: mpPayment.date_approved,
+      })
+
       const localStatus = resolveLocalPaymentStatus({
         mercadoPagoStatus: mpPayment.status,
         currentStatus: typedLocalPayment.status,
         dueDate: typedLocalPayment.data_vencimento,
-        paidAt:
-          classifyMercadoPagoStatus(mpPayment.status) === 'approved'
-            ? new Date().toISOString().split('T')[0]
-            : null,
+        paidAt: classifyMercadoPagoStatus(mpPayment.status) === 'approved' ? paidDate : null,
       })
 
       const { error: updateErr } = await supabase
@@ -163,7 +198,13 @@ export async function POST(req: NextRequest) {
         .update({
           mercadopago_status: mpPayment.status,
           status: localStatus,
-          data_pagamento: localStatus === 'pago' ? new Date().toISOString().split('T')[0] : null,
+          data_pagamento: localStatus === 'pago' ? paidDate : null,
+          ...(decision.adoptEventPaymentId && mpPayment.id
+            ? {
+                mercadopago_id: String(mpPayment.id),
+                mercadopago_payment_method: mpPayment.payment_method_id ?? null,
+              }
+            : {}),
         })
         .eq('id', externalReference)
 
@@ -230,7 +271,7 @@ export async function POST(req: NextRequest) {
             parcela: typedLocalPayment.parcela_num || 1,
             totalParcelas: totalParcelasCount || typedLocalPayment.parcela_num || 1,
             valor: typedLocalPayment.valor,
-            dataPagamento: formatDateForEmail(new Date().toISOString().split('T')[0]),
+            dataPagamento: formatDateForEmail(paidDate),
           })) as { error?: { message?: string } | null } | null
 
           if (emailResult?.error) {

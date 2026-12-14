@@ -18,7 +18,7 @@ import {
   getAppliedCreditTotal,
   listAvailableContractCredits,
 } from '@/lib/contract-credits'
-import { splitInstallmentsExact } from '@/lib/contract-payments'
+import { computeInstallmentDueDate, splitInstallmentsExact } from '@/lib/contract-payments'
 import { getPricingSettings } from '@/lib/pricing'
 import { applyLoyaltyDiscount, loyaltyDiscountPercent } from '@/lib/loyalty'
 import { installmentsForDuration, isContractDuration } from '@/lib/contract-durations'
@@ -309,18 +309,14 @@ export async function POST(request: NextRequest) {
       const pagamentosParaInserir = []
 
       for (let i = 1; i <= nParcelas; i += 1) {
-        const mesVenc = new Date(`${dataInicio}T12:00:00`)
-        mesVenc.setMonth(mesVenc.getMonth() + i)
-
-        const ultimoDiaMes = new Date(mesVenc.getFullYear(), mesVenc.getMonth() + 1, 0).getDate()
-        const diaEfetivo = Math.min(dia_vencimento || 5, ultimoDiaMes)
-        const vencimento = new Date(mesVenc.getFullYear(), mesVenc.getMonth(), diaEfetivo, 12, 0, 0)
+        const dueDay = Math.min(31, Math.max(1, Math.trunc(Number(dia_vencimento)) || 5))
+        const dataVencimento = computeInstallmentDueDate(dataInicio, i, dueDay)
 
         pagamentosParaInserir.push({
           contrato_id: contrato.id,
           parcela_num: i,
           valor: installmentPlan[i - 1]?.amount ?? 0,
-          data_vencimento: vencimento.toISOString().split('T')[0],
+          data_vencimento: dataVencimento,
           status: 'pendente',
           forma: forma_pagamento || 'pix',
         })

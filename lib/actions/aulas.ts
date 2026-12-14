@@ -16,7 +16,11 @@ import { horasAteAula, formatDateTime } from '@/lib/utils'
 import { logActivityBestEffort } from '@/lib/activity-log'
 import { registerStudentActivityBestEffort } from '@/lib/streak'
 import { getXpReward } from '@/lib/gamification'
-import { evaluateMonthlyRescheduleLimit } from '@/lib/lesson-reschedule'
+import {
+  assertLessonIsOpen,
+  evaluateMonthlyRescheduleLimit,
+  parseFutureLessonDate,
+} from '@/lib/lesson-reschedule'
 
 type ContractStudentProfile = {
   email?: string | null
@@ -36,6 +40,8 @@ export async function cancelarAula(aulaId: number) {
     allowProfessor: true,
     allowStudentOwner: true,
   })
+
+  assertLessonIsOpen(aula.status)
 
   const horas = horasAteAula(aula.data_hora)
   const avisoSuficiente = horas >= 2
@@ -92,10 +98,16 @@ export async function cancelarAula(aulaId: number) {
 }
 
 export async function remarcarAula(aulaId: number, novaDataHora: string) {
+  // Professor only. Students go through solicitarRemarcacao, which needs the
+  // professor's approval and consumes the monthly reschedule quota.
   const { user, aula, contrato, isProfessor, serviceSupabase } = await requireLessonAccess(aulaId, {
     allowProfessor: true,
-    allowStudentOwner: true,
+    allowStudentOwner: false,
   })
+
+  assertLessonIsOpen(aula.status)
+  const novaData = parseFutureLessonDate(novaDataHora)
+  const novaDataIso = novaData.toISOString()
 
   const plano = contrato.planos
   const aluno = (contrato.profiles || null) as ContractStudentProfile | null
@@ -138,7 +150,7 @@ export async function remarcarAula(aulaId: number, novaDataHora: string) {
         studentName: aluno.full_name,
         isRescheduled: true,
       }),
-      dataHora: new Date(novaDataHora),
+      dataHora: novaData,
       emailAluno: aluno.email,
       emailProfessor: process.env.RESEND_FROM_EMAIL!,
       descricao: buildLessonInviteDescription({
@@ -164,14 +176,15 @@ export async function remarcarAula(aulaId: number, novaDataHora: string) {
     console.error('Google Calendar error:', error)
   }
 
-  await serviceSupabase.from('aulas').update({ status: 'remarcada' }).eq('id', aulaId)
-
+  // Insert the replacement first: if it fails, the original lesson is untouched.
   const { data: novaAula, error: insertError } = await serviceSupabase
     .from('aulas')
     .insert({
       contrato_id: aula.contrato_id,
-      google_event_id: novoEventId,
-      data_hora: novaDataHora,
+      // null, never '': the column is unique, so a second lesson without a
+      // calendar event would collide on the empty string.
+      google_event_id: novoEventId || null,
+      data_hora: novaDataIso,
       duracao_minutos: 45,
       status: 'agendada',
       remarcada_de: aulaId,
@@ -183,8 +196,21 @@ export async function remarcarAula(aulaId: number, novaDataHora: string) {
     .select()
     .single()
 
-  if (insertError) {
+  if (insertError || !novaAula) {
+    console.error('remarcarAula: insert failed:', insertError)
     throw new Error('Erro ao criar nova aula')
+  }
+
+  const { error: originalUpdateError } = await serviceSupabase
+    .from('aulas')
+    .update({ status: 'remarcada', data_hora_solicitada: null })
+    .eq('id', aulaId)
+
+  if (originalUpdateError) {
+    // Roll the replacement back so the lesson is not duplicated.
+    console.error('remarcarAula: original update failed:', originalUpdateError)
+    await serviceSupabase.from('aulas').delete().eq('id', novaAula.id)
+    throw new Error('Erro ao remarcar a aula')
   }
 
   // Best-effort: the reschedule already persisted above. A mail failure must
@@ -195,7 +221,7 @@ export async function remarcarAula(aulaId: number, novaDataHora: string) {
       to: aluno.email,
       nomeAluno: aluno.full_name,
       dataAntiga: formatDateTime(aula.data_hora),
-      dataNova: formatDateTime(novaDataHora),
+      dataNova: formatDateTime(novaDataIso),
       meetLink: novoMeetLink,
     })
   } catch (emailError) {
@@ -213,12 +239,12 @@ export async function remarcarAula(aulaId: number, novaDataHora: string) {
     lessonId: novaAula.id,
     eventType: 'lesson.rescheduled',
     title: 'Aula remarcada com sucesso',
-    description: `A aula de ${formatDateTime(aula.data_hora)} foi remarcada para ${formatDateTime(novaDataHora)}.`,
+    description: `A aula de ${formatDateTime(aula.data_hora)} foi remarcada para ${formatDateTime(novaDataIso)}.`,
     severity: 'success',
     metadata: {
       originalLessonId: aulaId,
       originalDateTime: aula.data_hora,
-      newDateTime: novaDataHora,
+      newDateTime: novaDataIso,
       requestedBy: isProfessor ? 'professor' : 'student',
     },
   })
@@ -237,6 +263,9 @@ export async function solicitarRemarcacao(aulaId: number, novaDataHora: string) 
   if (contrato.aluno_id !== user.id) {
     throw new Error('Apenas o aluno pode solicitar remarcação')
   }
+
+  assertLessonIsOpen(aula.status)
+  const isoData = parseFutureLessonDate(novaDataHora).toISOString()
 
   const mes = startOfMonth(new Date(aula.data_hora))
   const mesStr = mes.toISOString().split('T')[0]
@@ -262,7 +291,11 @@ export async function solicitarRemarcacao(aulaId: number, novaDataHora: string) 
     throw new Error(rescheduleCheck.message)
   }
 
-  const isoData = new Date(novaDataHora).toISOString()
+  // A first request must come before the lesson starts; otherwise a student
+  // could push back a lesson that already took place but was not closed yet.
+  if (!isResolvingConflict && horasAteAula(aula.data_hora) <= 0) {
+    throw new Error('Esta aula já passou e não pode mais ser remarcada.')
+  }
 
   const { error: updateError } = await serviceSupabase
     .from('aulas')

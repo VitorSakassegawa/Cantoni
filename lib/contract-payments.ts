@@ -15,8 +15,42 @@ export type PendingPaymentUpdate = {
   data_vencimento: string
 }
 
-function toIsoDate(date: Date) {
-  return date.toISOString().split('T')[0]
+/**
+ * Due date (YYYY-MM-DD) of instalment N: N months after the contract start
+ * month, on `dueDay`, clamped to the last day of that month.
+ *
+ * Pure calendar arithmetic on year/month numbers. It deliberately avoids
+ * `Date.setMonth`, which overflows when the start day does not exist in the
+ * target month (31 Jan + 1 month = 3 Mar) and used to put two instalments in
+ * the same month while skipping another.
+ */
+export function computeInstallmentDueDate(
+  dataInicio: string,
+  installmentNumber: number,
+  dueDay: number
+): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dataInicio || '')
+  if (!match) {
+    throw new Error('Data de início inválida')
+  }
+
+  if (!Number.isInteger(installmentNumber) || installmentNumber < 0) {
+    throw new Error('Número da parcela inválido')
+  }
+
+  if (!Number.isFinite(dueDay) || dueDay < 1 || dueDay > 31) {
+    throw new Error('Dia de vencimento inválido')
+  }
+
+  const startYear = Number(match[1])
+  const startMonthIndex = Number(match[2]) - 1
+  const absoluteMonth = startYear * 12 + startMonthIndex + installmentNumber
+  const year = Math.floor(absoluteMonth / 12)
+  const monthIndex = absoluteMonth % 12
+  const lastDayOfMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate()
+  const day = Math.min(Math.trunc(dueDay), lastDayOfMonth)
+
+  return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
 export function splitInstallmentsExact(totalAmount: number, installmentCount: number): InstallmentAmount[] {
@@ -76,21 +110,13 @@ export function buildPendingPaymentUpdates(input: {
       throw new Error(`Parcela inválida para pagamento ${pagamento.id}`)
     }
 
-    const dueBase = new Date(`${dataInicio}T12:00:00`)
-    dueBase.setMonth(dueBase.getMonth() + parcelaNumero)
-    const ultimoDiaMes = new Date(dueBase.getFullYear(), dueBase.getMonth() + 1, 0).getDate()
-    const diaEfetivo = Math.min(diaVencimento, ultimoDiaMes)
-    const newDate = new Date(dueBase.getFullYear(), dueBase.getMonth(), diaEfetivo, 12, 0, 0)
-
-    if (Number.isNaN(newDate.getTime())) {
-      throw new Error(`Data de vencimento inválida para pagamento ${pagamento.id}`)
-    }
+    const dataVencimento = computeInstallmentDueDate(dataInicio, parcelaNumero, diaVencimento)
 
     return {
       id: pagamento.id,
       valor: index === unpaidPayments.length - 1 ? Number((valorBase + remainder).toFixed(2)) : valorBase,
       forma: formaPagamento,
-      data_vencimento: toIsoDate(newDate),
+      data_vencimento: dataVencimento,
     }
   })
 }

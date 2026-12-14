@@ -5,7 +5,7 @@ import { getCachedOrGenerateAudio } from '@/lib/placement-audio-cache'
 import type { PlacementModuleSubmission, PlacementSelection } from '@/lib/dashboard-types'
 import { gradePlacementSelections, validateGeneratedQuestions } from '@/lib/placement-test-utils'
 import { encryptPlacementKey, decryptPlacementKey } from '@/lib/placement-token'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { evaluatePlacementEligibility } from '@/lib/placement-eligibility'
 
 const PLACEMENT_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const
@@ -387,7 +387,13 @@ export async function evaluatePlacementTest(input: {
 
   const insights = await generateAIInsights(suggestedLevel, skillBreakdown, missed)
 
-  const { error: resultError } = await supabase.from('placement_results').insert({
+  // These writes use the service-role client on purpose: students have no
+  // write access to placement results, their CEFR level or the
+  // placement_test_completed flag (migration 20261213130000). The student id
+  // comes from the verified session, never from the request.
+  const serviceSupabase = await createServiceClient()
+
+  const { error: resultError } = await serviceSupabase.from('placement_results').insert({
     student_id: studentId,
     cefr_level: suggestedLevel,
     score,
@@ -398,7 +404,7 @@ export async function evaluatePlacementTest(input: {
 
   if (resultError) console.error('Error saving placement record:', resultError)
 
-  const { error } = await supabase
+  const { error } = await serviceSupabase
     .from('profiles')
     .update({
       cefr_level: suggestedLevel,
@@ -415,7 +421,7 @@ export async function evaluatePlacementTest(input: {
   // Consume any pending invite: a completed test satisfies the release no
   // matter which eligibility rule granted access, so invites are one-shot.
   // (RLS allows students to transition their OWN invites to 'used' only.)
-  const { error: inviteError } = await supabase
+  const { error: inviteError } = await serviceSupabase
     .from('placement_invites')
     .update({ status: 'used', used_at: new Date().toISOString() })
     .eq('student_id', studentId)
