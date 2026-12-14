@@ -12,6 +12,8 @@ import { DollarSign, TrendingUp, History, Save, Loader2 } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import { applyPercentToPricing, type ContractPricing } from '@/lib/pricing'
 import { DURATION_SPECS } from '@/lib/contract-durations'
+import { formatSaoPauloDate } from '@/lib/dates'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 type Adjustment = {
   id: number
@@ -90,11 +92,31 @@ export default function PricingSettingsClient({
     })
   }
 
-  async function handleSave() {
+  // Price changes apply to every future contract, so both actions validate
+  // first and then ask for confirmation.
+  const [pendingConfirm, setPendingConfirm] = useState<'save' | 'ipca' | null>(null)
+
+  function requestSave() {
     if (justification.trim().length < 3) {
       toast.error('Informe uma justificativa para a alteração (mín. 3 caracteres).')
       return
     }
+    setPendingConfirm('save')
+  }
+
+  function requestApplyIpca() {
+    if (!ipcaPreview) {
+      toast.error('Informe um percentual de reajuste válido.')
+      return
+    }
+    if (ipcaJustification.trim().length < 3) {
+      toast.error('Informe uma justificativa para o reajuste (mín. 3 caracteres).')
+      return
+    }
+    setPendingConfirm('ipca')
+  }
+
+  async function handleSave() {
     setSaving(true)
     try {
       const res = await fetch('/api/professor/precos/update', {
@@ -116,14 +138,6 @@ export default function PricingSettingsClient({
   }
 
   async function handleApplyIpca() {
-    if (!ipcaPreview) {
-      toast.error('Informe um percentual de reajuste válido.')
-      return
-    }
-    if (ipcaJustification.trim().length < 3) {
-      toast.error('Informe uma justificativa para o reajuste (mín. 3 caracteres).')
-      return
-    }
     setApplyingIpca(true)
     try {
       const res = await fetch('/api/professor/precos/reajuste', {
@@ -218,7 +232,7 @@ export default function PricingSettingsClient({
           </div>
           <div className="flex justify-end pt-2">
             <Button
-              onClick={handleSave}
+              onClick={requestSave}
               disabled={saving}
               className="h-12 px-8 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 gap-2 disabled:opacity-50"
             >
@@ -303,7 +317,7 @@ export default function PricingSettingsClient({
           </div>
           <div className="flex justify-end pt-2">
             <Button
-              onClick={handleSave}
+              onClick={requestSave}
               disabled={saving}
               className="h-12 px-8 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 gap-2 disabled:opacity-50"
             >
@@ -349,7 +363,7 @@ export default function PricingSettingsClient({
               </div>
             </div>
             <Button
-              onClick={handleApplyIpca}
+              onClick={requestApplyIpca}
               disabled={applyingIpca || !ipcaPreview}
               className="h-14 px-8 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-widest gap-2 disabled:opacity-50"
             >
@@ -413,7 +427,7 @@ export default function PricingSettingsClient({
                         {adj.kind === 'ipca' ? `IPCA ${adj.percent ?? ''}%` : 'Manual'}
                       </Badge>
                       <span className="text-xs font-bold text-slate-400">
-                        {new Date(adj.created_at).toLocaleDateString('pt-BR')}
+                        {formatSaoPauloDate(adj.created_at)}
                       </span>
                     </div>
                     {adj.note ? <p className="mt-1 text-xs text-slate-500 truncate">{adj.note}</p> : null}
@@ -427,6 +441,22 @@ export default function PricingSettingsClient({
           )}
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={pendingConfirm === 'save'}
+        onOpenChange={(open) => !open && setPendingConfirm(null)}
+        title="Salvar a nova tabela de preços?"
+        description="Os novos valores passam a valer para os próximos contratos. Contratos já emitidos não mudam."
+        confirmLabel="Salvar preços"
+        onConfirm={handleSave}
+      />
+      <ConfirmDialog
+        open={pendingConfirm === 'ipca'}
+        onOpenChange={(open) => !open && setPendingConfirm(null)}
+        title={`Aplicar reajuste de ${parsedPercent}% em toda a tabela?`}
+        description="Todos os preços da tabela são reajustados de uma vez. Para desfazer, será preciso corrigir os valores manualmente."
+        confirmLabel="Aplicar reajuste"
+        onConfirm={handleApplyIpca}
+      />
     </div>
   )
 }

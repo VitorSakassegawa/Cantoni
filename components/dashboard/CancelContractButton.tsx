@@ -91,7 +91,7 @@ export default function CancelContractButton(props: CancelContractButtonProps) {
 
       const data = await response.json()
       if (!response.ok) {
-        throw new Error(data.error || 'Nao foi possivel cancelar o contrato.')
+        throw new Error(data.error || 'Não foi possível cancelar o contrato.')
       }
 
       if (data.emailWarning) {
@@ -161,14 +161,14 @@ export default function CancelContractButton(props: CancelContractButtonProps) {
                 <p className="mt-2 text-2xl font-black text-amber-700">{formatCurrency(summary.openAmount)}</p>
               </div>
               <div className="rounded-[1.5rem] border border-blue-100 bg-blue-50 p-4">
-                <p className="text-xs font-black uppercase tracking-widest text-blue-600">Credito estimado</p>
+                <p className="text-xs font-black uppercase tracking-widest text-blue-600">Crédito estimado</p>
                 <p className="mt-2 text-2xl font-black text-blue-700">{formatCurrency(summary.creditValue)}</p>
               </div>
             </div>
 
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               <div className="rounded-[1.5rem] border border-slate-100 bg-white p-4 shadow-sm">
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Aulas concluidas</p>
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Aulas concluídas</p>
                 <p className="mt-2 text-xl font-black text-slate-900">{summary.completedLessons}</p>
               </div>
               <div className="rounded-[1.5rem] border border-slate-100 bg-white p-4 shadow-sm">
@@ -258,7 +258,7 @@ export default function CancelContractButton(props: CancelContractButtonProps) {
                 <p className="mt-3 text-xs font-medium text-slate-500">
                   {summary.openAmount > 0
                     ? 'Escolha se as parcelas ainda não pagas permanecem como dívida ou se serão baixadas.'
-                    : 'Nao ha parcelas em aberto para este contrato.'}
+                    : 'Não há parcelas em aberto para este contrato.'}
                 </p>
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function CancelContractButton(props: CancelContractButtonProps) {
             <div className="mt-6 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5">
               <div className="flex items-center gap-2">
                 <FileWarning className="h-4 w-4 text-slate-500" />
-                <p className="text-xs font-black uppercase tracking-[0.15em] text-slate-500">Credito do aluno</p>
+                <p className="text-xs font-black uppercase tracking-[0.15em] text-slate-500">Crédito do aluno</p>
               </div>
               <Select
                 value={creditAction}
@@ -274,26 +274,26 @@ export default function CancelContractButton(props: CancelContractButtonProps) {
                 className="mt-4 h-12 rounded-xl border-slate-200 font-bold"
                 disabled={summary.creditValue <= 0}
               >
-                <option value="no_credit">Sem acao financeira adicional</option>
-                <option value="refund_manual">Registrar que havera reembolso manual</option>
-                <option value="convert_to_credit">Registrar que o valor vira credito administrativo</option>
+                <option value="no_credit">Sem ação financeira adicional</option>
+                <option value="refund_manual">Registrar que haverá reembolso manual</option>
+                <option value="convert_to_credit">Registrar que o valor vira crédito administrativo</option>
               </Select>
               <p className="mt-3 text-xs font-medium text-slate-500">
                 {summary.creditValue > 0
-                  ? 'Use isto para documentar o destino do valor ja pago e ainda nao consumido.'
-                  : 'Nao ha credito estimado a favor do aluno neste cancelamento.'}
+                  ? 'Use isto para documentar o destino do valor já pago e ainda não consumido.'
+                  : 'Não há crédito estimado a favor do aluno neste cancelamento.'}
               </p>
             </div>
 
             <div className="mt-6 space-y-3">
-              <Label htmlFor="cancel-obs" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Observacoes internas</Label>
+              <Label htmlFor="cancel-obs" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Observações internas</Label>
               <Textarea
                 id="cancel-obs"
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 rows={4}
                 className="rounded-[1.25rem] border-slate-200 px-4 py-3"
-                placeholder="Ex.: combinado com a familia, prazo de reembolso, acao comercial ou pontos de acompanhamento."
+                placeholder="Ex.: combinado com a família, prazo de reembolso, ação comercial ou pontos de acompanhamento."
               />
             </div>
 

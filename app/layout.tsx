@@ -6,7 +6,8 @@ import ThemeProvider from '@/components/theme/ThemeProvider'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Cantoni English School',
+  // Each section sets its own title, so tabs and history entries can be told apart.
+  title: { default: 'Cantoni English School', template: '%s | Cantoni English School' },
   description: 'Portal acadêmico e administrativo da Cantoni English School',
   applicationName: 'Cantoni English School',
   manifest: '/manifest.webmanifest',

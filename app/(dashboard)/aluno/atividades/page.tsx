@@ -52,7 +52,7 @@ export default async function AlunoAtividadesPage() {
         className="group inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-indigo-600"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para dashboard
+        Voltar para o início
       </Link>
 
       <div className="relative overflow-hidden rounded-[2.5rem] bg-indigo-600 p-8 text-white shadow-2xl shadow-indigo-900/20">

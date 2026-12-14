@@ -125,7 +125,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
           <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">
-            Informacoes Cadastrais
+            Informações Cadastrais
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
@@ -140,7 +140,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-nivel" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nivel de Ingles</Label>
+                <Label htmlFor="idp-nivel" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nível de Inglês</Label>
                 <div className="relative group/input">
                   <GraduationCap className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                   <Input className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" id="idp-nivel" value={profile?.nivel || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), nivel: e.target.value }))} />
@@ -172,7 +172,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-matricula" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Data de Matricula</Label>
+                <Label htmlFor="idp-matricula" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Data de Matrícula</Label>
                 <div className="relative group/input">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                   <Input type="text" className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" placeholder="DD/MM/AAAA" id="idp-matricula" value={inscricaoDateDisplay} onChange={(e) => setInscricaoDateDisplay(maskDate(e.target.value))} />
@@ -182,7 +182,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
 
             <div className="pt-6 flex justify-end items-center gap-6">
               <Button type="submit" disabled={saving} className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50">
-                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERACOES'}
+                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERAÇÕES'}
               </Button>
             </div>
           </form>
@@ -195,9 +195,9 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
           <AlertCircle className="w-6 h-6" />
         </div>
         <div className="space-y-1">
-          <p className="font-black text-blue-900 text-sm uppercase tracking-tight">Gestao do Aluno</p>
+          <p className="font-black text-blue-900 text-sm uppercase tracking-tight">Gestão do Aluno</p>
           <p className="text-xs text-blue-800/70 font-medium leading-relaxed">
-            Como professor, voce tem autonomia para atualizar os dados cadastrais e o nivel do aluno. Isso garante que contratos e certificados sejam emitidos corretamente.
+            Como professor, você tem autonomia para atualizar os dados cadastrais e o nível do aluno. Isso garante que contratos e certificados sejam emitidos corretamente.
           </p>
         </div>
       </div>

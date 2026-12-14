@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
+import { formatDateOnly } from '@/lib/utils'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 type RecessoType = 'feriado' | 'recesso'
 
@@ -59,8 +61,10 @@ export default function ManageRecessoModal({ onSuccess, existingRecessos }: Prop
     }
   }
 
+  // window.confirm is blocked in an installed iOS PWA, so ask in a dialog.
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
   const handleDelete = async (id: string) => {
-    if (!confirm('Deseja realmente remover este evento?')) return
 
     try {
       const res = await fetch(`/api/recessos?id=${id}`, { method: 'DELETE' })
@@ -87,20 +91,20 @@ export default function ManageRecessoModal({ onSuccess, existingRecessos }: Prop
               <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <Calendar className="w-5 h-5" />
               </div>
-              Gerenciar Calendario
+              Gerenciar Calendário
             </DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4 md:col-span-2">
               <div className="space-y-2">
-                <Label htmlFor="recesso-titulo" className="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Titulo do Evento</Label>
-                <Input placeholder="Ex: Ferias Julho, Carnaval..." className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold" id="recesso-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+                <Label htmlFor="recesso-titulo" className="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Título do Evento</Label>
+                <Input placeholder="Ex: Férias Julho, Carnaval..." className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold" id="recesso-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="recesso-inicio" className="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Data Inicio</Label>
+              <Label htmlFor="recesso-inicio" className="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Data Início</Label>
               <Input type="date" className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold" id="recesso-inicio" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} />
             </div>
 
@@ -112,18 +116,18 @@ export default function ManageRecessoModal({ onSuccess, existingRecessos }: Prop
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="recesso-tipo" className="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Tipo de Evento</Label>
               <Select id="recesso-tipo" value={tipo} onChange={(e) => setTipo(e.target.value as RecessoType)} className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold">
-                <option value="recesso">Recesso / Ferias do Professor</option>
+                <option value="recesso">Recesso / Férias do Professor</option>
                 <option value="feriado">Feriado Nacional / Pontual</option>
               </Select>
               {tipo === 'recesso' && (
                 <p className="text-[11px] text-orange-600 font-bold mt-2 uppercase tracking-tight flex items-center gap-1">
-                  <Umbrella className="w-3 h-3" /> Aulas neste periodo serao marcadas para remarcacao.
+                  <Umbrella className="w-3 h-3" /> Aulas neste período serão marcadas para remarcação.
                 </p>
               )}
             </div>
 
             <Button disabled={loading} className="md:col-span-2 h-14 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-blue-500/20">
-              {loading ? 'Salvando...' : 'Adicionar ao Calendario'}
+              {loading ? 'Salvando...' : 'Adicionar ao Calendário'}
             </Button>
           </form>
 
@@ -141,11 +145,11 @@ export default function ManageRecessoModal({ onSuccess, existingRecessos }: Prop
                     <div>
                       <p className="text-[11px] font-black text-slate-900 leading-none">{r.titulo}</p>
                       <p className="text-[11px] font-bold text-slate-400 mt-1 uppercase">
-                        {new Date(`${r.data_inicio}T12:00:00`).toLocaleDateString('pt-BR')} - {new Date(`${r.data_fim}T12:00:00`).toLocaleDateString('pt-BR')}
+                        {formatDateOnly(r.data_inicio)} - {formatDateOnly(r.data_fim)}
                       </p>
                     </div>
                   </div>
-                  <button onClick={() => handleDelete(r.id)} className="p-2 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-all opacity-0 group-hover:opacity-100">
+                  <button type="button" aria-label={`Remover ${r.titulo}`} onClick={() => setDeletingId(r.id)} className="p-2 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-all opacity-0 focus-visible:opacity-100 group-hover:opacity-100">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -157,6 +161,15 @@ export default function ManageRecessoModal({ onSuccess, existingRecessos }: Prop
           </div>
         </div>
       </DialogContent>
+      <ConfirmDialog
+        open={deletingId !== null}
+        onOpenChange={(open) => !open && setDeletingId(null)}
+        title="Remover este evento do calendário?"
+        description="As aulas do período deixam de ser tratadas como recesso ou feriado."
+        confirmLabel="Remover"
+        destructive
+        onConfirm={() => (deletingId ? handleDelete(deletingId) : undefined)}
+      />
     </Dialog>
   )
 }

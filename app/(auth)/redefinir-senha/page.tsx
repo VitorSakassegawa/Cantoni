@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
             />
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-900">
-            Learning Management System
+            Portal acadêmico
           </p>
         </div>
 

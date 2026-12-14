@@ -10,6 +10,7 @@ import { getStudentRemarkBlockReason } from '@/lib/insights'
 import { createServiceClient } from '@/lib/supabase/server'
 import { hydrateHomeworkAttachmentUrls } from '@/lib/homework-storage'
 import type { TimelineAula } from '@/lib/dashboard-types'
+import { formatDateOnly } from '@/lib/utils'
 
 type StudentContractSummary = {
   id: number
@@ -107,7 +108,7 @@ export default async function AlunoAulasPage() {
         className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para Dashboard
+        Voltar para o início
       </Link>
 
       <div className="flex flex-col gap-4">
@@ -157,8 +158,8 @@ export default async function AlunoAulasPage() {
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4">
                     <p className="text-xs font-black uppercase tracking-widest text-slate-400">Período</p>
                     <p className="mt-2 text-sm font-bold text-slate-900">
-                      {new Date(contratoAtual.data_inicio).toLocaleDateString('pt-BR')} -{' '}
-                      {new Date(contratoAtual.data_fim).toLocaleDateString('pt-BR')}
+                      {formatDateOnly(contratoAtual.data_inicio)} -{' '}
+                      {formatDateOnly(contratoAtual.data_fim)}
                     </p>
                   </div>
 

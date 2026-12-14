@@ -46,7 +46,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const basePath = isProfessor ? '/professor' : '/aluno'
   const navItems: NavItem[] = isProfessor
     ? [
-        { href: basePath, label: 'Dashboard', icon: LayoutDashboard, iconKey: 'dashboard' },
+        { href: basePath, label: 'Início', icon: LayoutDashboard, iconKey: 'dashboard' },
         { href: '/professor/pagamentos', label: 'Financeiro', icon: CreditCard, iconKey: 'financeiro' },
         { href: '/professor/precos', label: 'Planos & Investimento', icon: Tag, iconKey: 'precos' },
         { href: '/professor/alunos', label: 'Alunos', icon: Users, iconKey: 'alunos' },
@@ -55,12 +55,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: '/professor/painel', label: 'Painel ao vivo', icon: MonitorPlay, iconKey: 'painel' },
         { href: '/professor/atividades', label: 'Atividades', icon: ListChecks, iconKey: 'atividades' },
         { href: '/professor/calendario', label: 'Calendário', icon: Calendar, iconKey: 'calendario' },
-        { href: '/professor/cron', label: 'Cron', icon: Clock3, iconKey: 'cron' },
+        { href: '/professor/cron', label: 'Rotinas', icon: Clock3, iconKey: 'cron' },
         { href: '/professor/email-preview', label: 'E-mails', icon: Mail, iconKey: 'emails' },
         { href: '/professor/perfil', label: 'Meu Perfil', icon: User, iconKey: 'perfil' },
       ]
     : [
-        { href: basePath, label: 'Dashboard', icon: LayoutDashboard, iconKey: 'dashboard' },
+        { href: basePath, label: 'Início', icon: LayoutDashboard, iconKey: 'dashboard' },
         { href: '/aluno/pagamentos', label: 'Financeiro', icon: CreditCard, iconKey: 'financeiro' },
         { href: '/aluno/aulas', label: 'Aulas', icon: BookOpen, iconKey: 'aulas' },
         { href: '/aluno/jornada', label: 'Jornada', icon: Flame, iconKey: 'jornada' },
@@ -113,7 +113,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <Logo src="/logo-cantoni.svg" fallbackAvatar="C" />
               </div>
               <p className="max-w-[140px] text-xs font-black uppercase leading-tight tracking-[0.2em] text-blue-400">
-                Learning Management System
+                Portal acadêmico
               </p>
             </div>
           </div>

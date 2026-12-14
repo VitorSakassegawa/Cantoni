@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    return NextResponse.json({ error: 'Nao autenticado' }, { status: 401 })
+    return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
   const creditAction = body.creditAction as CancellationCreditAction
 
   if (!Number.isFinite(contractId) || contractId <= 0) {
-    return NextResponse.json({ error: 'Contrato invalido' }, { status: 400 })
+    return NextResponse.json({ error: 'Contrato inválido' }, { status: 400 })
   }
 
   if (!effectiveDate) {
@@ -95,11 +95,11 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (contractError || !contract) {
-    return NextResponse.json({ error: 'Contrato nao encontrado' }, { status: 404 })
+    return NextResponse.json({ error: 'Contrato não encontrado' }, { status: 404 })
   }
 
   if (contract.status === 'cancelado') {
-    return NextResponse.json({ error: 'Este contrato ja foi cancelado.' }, { status: 409 })
+    return NextResponse.json({ error: 'Este contrato já foi cancelado.' }, { status: 409 })
   }
 
   const { data: studentProfile } = await serviceSupabase

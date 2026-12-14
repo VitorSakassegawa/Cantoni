@@ -3,7 +3,7 @@ import LegalPage, { LegalSection } from '@/components/LegalPage'
 import { LEGAL_CONTACT_EMAIL, LEGAL_CONTROLLER_NAME, LEGAL_LAST_UPDATED } from '@/lib/legal'
 
 export const metadata: Metadata = {
-  title: 'Termos de Uso | Cantoni English School',
+  title: 'Termos de Uso',
 }
 
 export default function TermosPage() {

@@ -9,17 +9,17 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    return NextResponse.json({ error: 'Nao autenticado.' }, { status: 401 })
+    return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (profile?.role !== 'professor') {
-    return NextResponse.json({ error: 'Sem permissao.' }, { status: 403 })
+    return NextResponse.json({ error: 'Sem permissão.' }, { status: 403 })
   }
 
   const { alunoId } = await request.json()
   if (!alunoId) {
-    return NextResponse.json({ error: 'Aluno nao informado.' }, { status: 400 })
+    return NextResponse.json({ error: 'Aluno não informado.' }, { status: 400 })
   }
 
   const serviceSupabase = await createServiceClient()
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (alunoError || !aluno || aluno.role !== 'aluno') {
-    return NextResponse.json({ error: 'Aluno nao encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: 'Aluno não encontrado.' }, { status: 404 })
   }
 
   if (!aluno.email) {
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
   if (linkError || !linkData?.properties?.action_link) {
     return NextResponse.json(
-      { error: linkError?.message || 'Nao foi possivel gerar o link de primeiro acesso.' },
+      { error: linkError?.message || 'Não foi possível gerar o link de primeiro acesso.' },
       { status: 500 }
     )
   }
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
   } catch (emailError) {
     console.error('First access email resend failed:', emailError)
     return NextResponse.json(
-      { error: 'Nao foi possivel enviar o e-mail de primeiro acesso.' },
+      { error: 'Não foi possível enviar o e-mail de primeiro acesso.' },
       { status: 500 }
     )
   }

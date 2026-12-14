@@ -20,6 +20,7 @@ import { requestNewPlacementTest, revokePlacementInvite } from '@/lib/actions/pl
 import type { PlacementAnswerRecord } from '@/lib/dashboard-types'
 import { groupPlacementAnswersByModule, hasDetailedPlacementAnswers, summarizePlacementSkills } from '@/lib/placement-test-utils'
 import ReactMarkdown from 'react-markdown'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
 const SKILL_LABELS: Record<string, string> = {
   grammar: 'Gramática',
@@ -46,7 +47,7 @@ interface PlacementInvite {
 function describeInvite(invite: PlacementInvite, now = new Date()) {
   const from = invite.valid_from ? new Date(invite.valid_from) : null
   const until = invite.valid_until ? new Date(invite.valid_until) : null
-  const fmt = (d: Date) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const fmt = (d: Date) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' })
 
   if (until && now.getTime() > until.getTime()) {
     return { label: 'Convite expirado', detail: `Janela encerrou em ${fmt(until)}`, expired: true, scheduled: false }
@@ -387,7 +388,7 @@ export default function ProfessorNivelamentoPage() {
                             <div className="space-y-1">
                               <p className="text-xs font-black text-blue-500 uppercase tracking-wider flex items-center gap-2">
                                 <Calendar className="w-3 h-3" />
-                                {new Date(test.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
+                                {new Date(test.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' })}
                               </p>
                               <div className="flex items-center gap-3">
                                 <h4 className="text-2xl font-black text-slate-800 tracking-tight">CEFR {test.cefr_level}</h4>
@@ -482,7 +483,7 @@ export default function ProfessorNivelamentoPage() {
                           {detailedAnswers.length > 0 && !hasDetailedAnswers && (
                             <div className="pt-4">
                               <div className="p-5 rounded-3xl border border-slate-100 bg-slate-50 text-sm text-slate-500 font-medium">
-                                Este registro e antigo e nao possui o detalhamento completo das respostas do aluno. Os novos testes voltaram a salvar perguntas, opcoes e resposta marcada.
+                                Este registro é antigo e não possui o detalhamento completo das respostas do aluno. Os novos testes voltaram a salvar perguntas, opções e resposta marcada.
                               </div>
                             </div>
                           )}
@@ -498,14 +499,14 @@ export default function ProfessorNivelamentoPage() {
       </div>
 
       {/* Invite creation modal: optional validity window for the new test */}
-      {inviteFormOpen && selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onClick={() => !savingInvite && setInviteFormOpen(false)}>
-          <div className="bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 p-10 w-full max-w-md space-y-6 animate-in zoom-in-95 duration-300" onClick={(e) => e.stopPropagation()}>
+      {selectedStudent && (
+        <Dialog open={inviteFormOpen} onOpenChange={(open) => !savingInvite && setInviteFormOpen(open)}>
+          <DialogContent className="w-full max-w-md space-y-6 rounded-[2.5rem] border border-slate-100 bg-white p-10 shadow-2xl">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest border border-blue-100">
                 <Calendar className="w-3 h-3" /> Convite de Re-nivelamento
               </div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight">{selectedStudent.full_name}</h3>
+              <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">{selectedStudent.full_name}</DialogTitle>
               <p className="text-sm text-slate-500 font-medium">
                 Defina uma janela de validade (opcional). Sem datas, o convite vale até ser usado ou revogado.
               </p>
@@ -552,10 +553,9 @@ export default function ProfessorNivelamentoPage() {
                 {savingInvite ? 'Criando...' : 'Criar convite'}
               </Button>
             </div>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   )
 }
-
