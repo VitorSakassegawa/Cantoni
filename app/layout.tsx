@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Toaster } from '@/components/ui/sonner'
 import ServiceWorkerRegister from '@/components/pwa/ServiceWorkerRegister'
 import { getSupabasePublicEnv } from '@/lib/env'
+import ThemeProvider from '@/components/theme/ThemeProvider'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -19,7 +20,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#1e3a8a',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#1e3a8a' },
+    { media: '(prefers-color-scheme: dark)', color: '#080d19' },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -30,16 +34,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const serializedPublicEnv = JSON.stringify({ url, anonKey })
 
   return (
-    <html lang="pt-BR" className="h-full">
+    <html lang="pt-BR" className="h-full" suppressHydrationWarning>
       <body className="min-h-full">
         <script
           dangerouslySetInnerHTML={{
             __html: `window.__SUPABASE_PUBLIC_ENV__ = ${serializedPublicEnv};`,
           }}
         />
-        <ServiceWorkerRegister />
-        {children}
-        <Toaster position="top-center" richColors closeButton />
+        <ThemeProvider>
+          <ServiceWorkerRegister />
+          {children}
+          <Toaster position="top-center" richColors closeButton />
+        </ThemeProvider>
       </body>
     </html>
   )

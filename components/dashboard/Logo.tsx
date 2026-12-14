@@ -26,7 +26,7 @@ export function Logo({ src, fallbackAvatar }: LogoProps) {
       width={192}
       height={192}
       unoptimized
-      className="w-full h-auto object-contain max-h-48"
+      className="w-full h-auto object-contain max-h-48 dark:invert"
       onError={() => setError(true)}
     />
   )

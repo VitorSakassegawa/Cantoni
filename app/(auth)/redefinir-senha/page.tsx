@@ -132,10 +132,10 @@ export default function ResetPasswordPage() {
               width={88}
               height={88}
               priority
-              className="h-[88px] w-[88px]"
+              className="h-[88px] w-[88px] dark:invert"
             />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#1e3a5f]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-900">
             Learning Management System
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function ResetPasswordPage() {
                   id="password"
                   type="password"
                   placeholder="••••••••"
-                  className="rounded-xl border-gray-100 bg-white/50 focus:border-[#1e3a5f] focus:ring-[#1e3a5f]"
+                  className="rounded-xl border-gray-100 bg-white/50 focus:border-blue-900 focus:ring-[#1e3a5f]"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -171,7 +171,7 @@ export default function ResetPasswordPage() {
                   id="confirmPassword"
                   type="password"
                   placeholder="••••••••"
-                  className="rounded-xl border-gray-100 bg-white/50 focus:border-[#1e3a5f] focus:ring-[#1e3a5f]"
+                  className="rounded-xl border-gray-100 bg-white/50 focus:border-blue-900 focus:ring-[#1e3a5f]"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -180,7 +180,7 @@ export default function ResetPasswordPage() {
 
               <Button
                 type="submit"
-                className="w-full rounded-xl bg-[#1e3a5f] py-6 font-bold text-white shadow-lg shadow-blue-900/20 transition-all hover:bg-[#162a45] active:scale-[0.98]"
+                className="w-full rounded-xl bg-[#1e3a5f] py-6 font-bold text-white shadow-lg shadow-blue-900/20 dark:bg-[#6ea0ff] dark:text-[#0b1220] dark:shadow-[0_0_28px_-6px_rgba(110,160,255,0.6)] dark:hover:bg-[#8ab3ff] transition-all hover:bg-[#162a45] active:scale-[0.98]"
                 disabled={loading}
               >
                 {loading ? 'Salvando...' : 'Salvar nova senha'}

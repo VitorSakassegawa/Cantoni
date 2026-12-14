@@ -23,6 +23,7 @@ import DesktopDashboardNav from '@/components/dashboard/DesktopDashboardNav'
 import MobileDashboardNav from '@/components/dashboard/MobileDashboardNav'
 import OfflineStatusBar from '@/components/pwa/OfflineStatusBar'
 import PwaInstallPrompt from '@/components/pwa/PwaInstallPrompt'
+import ThemeToggle from '@/components/theme/ThemeToggle'
 
 type NavItem = {
   href: string
@@ -88,6 +89,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </div>
           </div>
 
+          <ThemeToggle className="shrink-0" />
+
           <form action="/api/auth/signout" method="POST">
             <button
               type="submit"
@@ -128,6 +131,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
                   {isProfessor ? 'Professor' : 'Aluno'}
                 </p>
               </div>
+            </div>
+
+            <div className="mb-4 flex items-center justify-between gap-3 px-1">
+              <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Tema</span>
+              <ThemeToggle />
             </div>
 
             <form action="/api/auth/signout" method="POST">
