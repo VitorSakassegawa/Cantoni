@@ -76,6 +76,7 @@ out = f'''/*
 .light,
 .theme-fixed,
 .dark .lms-gradient,
+.dark .bg-blue-900,
 .dark [class*="bg-[#"],
 .dark [class*="from-[#"] {{
   --color-white: #fff;
