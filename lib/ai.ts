@@ -43,8 +43,10 @@ const STABLE_FALLBACK = process.env.GEMINI_STABLE_FALLBACK_MODEL || 'gemini-flas
 // TTS fallback chain. The *-flash-tts models respond in ~3s and are on the free
 // tier; the *-pro-preview-tts model has a tiny free-tier quota that exhausts
 // quickly (429), so it is only a last resort — NOT the first fallback.
-const AUDIO_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts'
-const AUDIO_FALLBACK = process.env.GEMINI_TTS_FALLBACK_MODEL || 'gemini-3.1-flash-tts-preview'
+// Order swapped in Dec 2026: 2.5-flash-preview-tts was hanging until the 45s
+// timeout while 3.1-flash-tts-preview answered in ~3s, so the newer one goes first.
+const AUDIO_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-3.1-flash-tts-preview'
+const AUDIO_FALLBACK = process.env.GEMINI_TTS_FALLBACK_MODEL || 'gemini-2.5-flash-preview-tts'
 const AUDIO_STABLE_FALLBACK = process.env.GEMINI_TTS_FALLBACK2_MODEL || 'gemini-2.5-pro-preview-tts'
 const AUDIO_VOICE = process.env.GEMINI_TTS_VOICE || 'Kore'
 
