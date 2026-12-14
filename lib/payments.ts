@@ -81,6 +81,25 @@ export function classifyMercadoPagoStatus(
   return 'unknown'
 }
 
+/**
+ * A stored PIX code is only worth showing while its charge is still open.
+ * Once Mercado Pago cancels, rejects or refunds the attempt (a PIX also
+ * expires into "cancelled"), the code is dead and the student must be able
+ * to generate a new charge.
+ */
+export function hasUsablePix(payment: {
+  status?: string | null
+  mercadopago_status?: string | null
+  pix_copia_cola?: string | null
+  pix_qrcode_base64?: string | null
+}) {
+  if (payment.status === 'pago') return false
+  if (!payment.pix_copia_cola && !payment.pix_qrcode_base64) return false
+
+  const attempt = classifyMercadoPagoStatus(payment.mercadopago_status)
+  return attempt === 'pending' || attempt === 'unknown'
+}
+
 export function getMercadoPagoStatusCopy(status: string | null | undefined) {
   switch (classifyMercadoPagoStatus(status)) {
     case 'approved':

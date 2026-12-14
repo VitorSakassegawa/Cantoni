@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import PaymentWrapper from '@/components/dashboard/PaymentWrapper'
-import { getMercadoPagoStatusCopy, withEffectivePaymentStatus } from '@/lib/payments'
+import { getMercadoPagoStatusCopy, withEffectivePaymentStatus, hasUsablePix } from '@/lib/payments'
 import type { PaymentContractSummary, PaymentWithEffectiveStatus } from '@/lib/dashboard-types'
 
 type ProfileSummary = {
@@ -320,7 +320,7 @@ export default async function AlunoPagamentosPage() {
                               {paymentStatusLabel(payment.effectiveStatus)}
                             </Badge>
 
-                            {payment.effectiveStatus !== 'pago' && payment.pix_copia_cola ? (
+                            {payment.effectiveStatus !== 'pago' && hasUsablePix(payment) ? (
                               <>
                                 <p className="pl-1 text-xs font-black uppercase tracking-widest text-blue-600">
                                   PIX gerado
@@ -360,7 +360,7 @@ export default async function AlunoPagamentosPage() {
                                 amount={Number(payment.valor)}
                                 email={userProfile?.email || ''}
                                 nome={userProfile?.full_name || ''}
-                                hasPixGenerated={Boolean(payment.pix_copia_cola || payment.pix_qrcode_base64)}
+                                hasPixGenerated={hasUsablePix(payment)}
                                 pixQrCodeBase64={payment.pix_qrcode_base64 || null}
                                 pixCopyPaste={payment.pix_copia_cola || null}
                               />
@@ -442,7 +442,7 @@ export default async function AlunoPagamentosPage() {
                         </p>
                       ) : null}
 
-                      {payment.effectiveStatus !== 'pago' && payment.pix_copia_cola ? (
+                      {payment.effectiveStatus !== 'pago' && hasUsablePix(payment) ? (
                         <p className="mt-3 rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold leading-relaxed text-blue-700">
                           PIX gerado — aguardando compensação do Mercado Pago (até ~30 min).
                         </p>
@@ -459,9 +459,7 @@ export default async function AlunoPagamentosPage() {
                             amount={Number(payment.valor)}
                             email={userProfile?.email || ''}
                             nome={userProfile?.full_name || ''}
-                            hasPixGenerated={Boolean(
-                              payment.pix_copia_cola || payment.pix_qrcode_base64
-                            )}
+                            hasPixGenerated={hasUsablePix(payment)}
                             pixQrCodeBase64={payment.pix_qrcode_base64 || null}
                             pixCopyPaste={payment.pix_copia_cola || null}
                             buttonClassName="h-12 w-full"
