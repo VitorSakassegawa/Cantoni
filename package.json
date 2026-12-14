@@ -7,6 +7,7 @@
     "build": "node scripts/validate-env.mjs && next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types tests/payment-utils.test.mts && node --experimental-strip-types tests/contract-credits.test.mts && node --experimental-strip-types tests/auth-security.test.mts && node --experimental-strip-types tests/cron-security.test.mts && node --experimental-strip-types tests/cpf-security.test.mts && node --experimental-strip-types tests/supabase-browser-env.test.mts && node --experimental-strip-types tests/supabase-browser-usage-guard.test.mts && node --experimental-strip-types tests/transcript-flashcards.test.mts && node --experimental-strip-types tests/flashcards-srs.test.mts && node --experimental-strip-types tests/lesson-skills.test.mts && node --experimental-strip-types tests/lesson-summary-filter.test.mts && node --experimental-strip-types tests/flashcards-cloze.test.mts && node --experimental-strip-types tests/payment-escalation.test.mts && node --experimental-strip-types tests/homework-storage.test.mts && node --experimental-strip-types tests/placement-test-utils.test.mts && node --experimental-strip-types tests/placement-token.test.mts && node --experimental-strip-types tests/placement-eligibility.test.mts && node --experimental-strip-types tests/atividades-utils.test.mts && node --experimental-strip-types tests/pricing.test.mts && node --experimental-strip-types tests/pricing-tiers.test.mts && node --experimental-strip-types tests/documents-text.test.mts"
   },
   "dependencies": {
@@ -19,7 +20,7 @@
     "@radix-ui/react-select": "^2.2.6",
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-toast": "^1.2.15",
-    "@sentry/nextjs": "^10.56.0",
+    "@sentry/nextjs": "^10.78.0",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.99.3",
     "class-variance-authority": "^0.7.1",
@@ -30,7 +31,7 @@
     "googleapis": "^173.0.0",
     "lucide-react": "^0.577.0",
     "mercadopago": "^2.12.0",
-    "next": "16.2.7",
+    "next": "16.5.1",
     "next-themes": "^0.4.6",
     "react": "19.2.7",
     "react-dom": "19.2.7",
@@ -40,7 +41,7 @@
     "resend": "^6.12.4",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -48,7 +49,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

@@ -1424,3 +1424,72 @@ create policy "placement_invites_update_policy" on placement_invites
   with check (is_professor() or (student_id = (select auth.uid()) and status = 'used'));
 create policy "placement_invites_delete_professor_policy" on placement_invites
   for delete using (is_professor());
+
+-- ============================================================
+-- EXECUTE lock-down for SECURITY DEFINER RPCs.
+-- Mirrors migrations/20261213120000_lock_rpc_execute.sql (see it for rationale).
+-- ============================================================
+do $$
+declare
+  fn regprocedure;
+begin
+  for fn in
+    select p.oid::regprocedure
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in (
+        'cancel_contract_v1',
+        'renegotiate_contract_balance',
+        'update_contract_and_pending_payments_v1',
+        'concluir_aula_v2',
+        'issue_document_issuance_v1',
+        'register_student_activity_streak',
+        'consume_rate_limit',
+        'accept_document_issuance'
+      )
+  loop
+    execute format('revoke all on function %s from public, anon, authenticated', fn);
+    execute format('grant execute on function %s to service_role', fn);
+  end loop;
+end
+$$;
+
+-- Trigger functions are never meant to be called directly either.
+do $$
+declare
+  fn regprocedure;
+begin
+  for fn in
+    select p.oid::regprocedure
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in (
+        'handle_new_user',
+        'prevent_role_self_escalation',
+        'atualizar_contagem_aulas'
+      )
+  loop
+    execute format('revoke all on function %s from public, anon, authenticated', fn);
+  end loop;
+end
+$$;
+
+-- Stop future functions from being born executable by API roles. Anything that
+-- should be callable from the client must be granted explicitly.
+-- The PUBLIC default is global in Postgres and cannot be revoked per schema, so
+-- that statement has no IN SCHEMA clause. Both apply to functions created by
+-- the role running this migration (postgres in the Supabase SQL editor).
+alter default privileges revoke execute on functions from public;
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
+
+-- is_professor() is used inside RLS policies and must stay callable.
+grant execute on function public.is_professor() to anon, authenticated, service_role;
+
+-- Verification (run after applying; every row must show only service_role,
+-- postgres and supabase roles — never anon/authenticated/PUBLIC):
+--
+--   select p.oid::regprocedure as fn, p.proacl
+--   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+--   where n.nspname = 'public' and p.prosecdef;

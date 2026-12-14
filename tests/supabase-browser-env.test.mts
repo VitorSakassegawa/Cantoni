@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 function resetWindow() {
-  delete (globalThis as typeof globalThis & { window?: Window }).window
+  delete (globalThis as unknown as { window?: unknown }).window
 }
 
 async function importClientModule() {
@@ -19,7 +19,7 @@ assert.throws(
   /Supabase public environment variables are required/
 )
 
-;(globalThis as typeof globalThis & {
+;(globalThis as unknown as {
   window?: { __SUPABASE_PUBLIC_ENV__?: { url?: string; anonKey?: string } }
 }).window = {
   __SUPABASE_PUBLIC_ENV__: {
