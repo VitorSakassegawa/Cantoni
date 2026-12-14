@@ -1,23 +1,92 @@
 @import "tailwindcss";
+@import "./theme-palette.css";
+
+/* `dark:` utilities follow the class next-themes puts on <html>, and a
+   `.light` / `.theme-fixed` subtree opts back out. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *, .theme-fixed, .theme-fixed *)));
 
 :root {
+  color-scheme: light;
   --background: #eef4ff;
   --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --ring: #2563eb;
   --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
   --accent: #2563eb;
   --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-solid: rgba(255, 255, 255, 0.94);
   --glass-border: rgba(37, 99, 235, 0.18);
+  --glass-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.08), 0 20px 42px -24px rgba(37, 99, 235, 0.14);
+  --page-glow-a: rgba(59, 130, 246, 0.12);
+  --page-glow-b: rgba(30, 58, 138, 0.08);
   --sidebar-bg: #1e3a8a;
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f1f5f9;
-  --primary: #3b82f6;
-  --accent: #60a5fa;
-  --glass-bg: rgba(15, 23, 42, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.15);
-  --sidebar-bg: #0f172a;
+  color-scheme: dark;
+  --background: #080d19;
+  --foreground: #e6ecf8;
+  --card: #111a2e;
+  --muted: #18233a;
+  --muted-foreground: #9ba8c1;
+  --border: #24324f;
+  --ring: #6ea0ff;
+  --primary: #6ea0ff;
+  --primary-foreground: #0b1220;
+  --accent: #6ea0ff;
+  --glass-bg: rgba(17, 26, 46, 0.86);
+  --glass-bg-solid: #111a2e;
+  --glass-border: rgba(148, 170, 220, 0.14);
+  --glass-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+  --page-glow-a: rgba(59, 130, 246, 0.10);
+  --page-glow-b: rgba(79, 70, 229, 0.06);
+  --sidebar-bg: #0c1322;
+}
+
+/* A subtree that must stay light inside a dark page. */
+.light,
+.theme-fixed {
+  color-scheme: light;
+  --background: #eef4ff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --ring: #2563eb;
+  --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
+  --accent: #2563eb;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-solid: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(37, 99, 235, 0.18);
+  --glass-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.08), 0 20px 42px -24px rgba(37, 99, 235, 0.14);
+}
+
+.light {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Semantic tokens for the shared UI components (bg-background, border-border…). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
 }
 
 html {
@@ -31,10 +100,10 @@ body {
   -webkit-tap-highlight-color: transparent;
   text-rendering: auto;
   background-image:
-    radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(30, 58, 138, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(30, 58, 138, 0.07) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, var(--page-glow-a) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, var(--page-glow-b) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, var(--page-glow-a) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, var(--page-glow-b) 0px, transparent 50%);
   background-attachment: scroll;
   overflow-x: hidden;
 }
@@ -52,9 +121,7 @@ textarea {
   backdrop-filter: blur(10px) saturate(135%);
   -webkit-backdrop-filter: blur(10px) saturate(135%);
   border: 1px solid var(--glass-border);
-  box-shadow:
-    0 8px 18px -8px rgba(15, 23, 42, 0.08),
-    0 18px 36px -20px rgba(37, 99, 235, 0.14);
+  box-shadow: var(--glass-shadow);
 }
 
 .glass-card {
@@ -62,9 +129,7 @@ textarea {
   backdrop-filter: blur(8px) saturate(125%);
   -webkit-backdrop-filter: blur(8px) saturate(125%);
   border: 1px solid var(--glass-border);
-  box-shadow:
-    0 10px 22px -12px rgba(15, 23, 42, 0.08),
-    0 20px 42px -24px rgba(37, 99, 235, 0.14);
+  box-shadow: var(--glass-shadow);
   @apply rounded-3xl duration-300 hover:translate-y-[-2px] hover:shadow-xl;
   transition-property: transform, box-shadow, border-color, background-color;
 }
@@ -261,7 +326,7 @@ textarea {
   .glass-panel {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--glass-bg-solid);
   }
 }
 

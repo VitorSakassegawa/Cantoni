@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic'
 
 import Image from 'next/image'
+import ThemeToggle from '@/components/theme/ThemeToggle'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -85,6 +86,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50/50 p-4">
+      <ThemeToggle className="absolute right-4 top-4 z-20" />
       <div className="absolute left-[-10%] top-[-10%] h-[40%] w-[40%] animate-pulse rounded-full bg-blue-100/30 blur-3xl" />
       <div className="absolute bottom-[-10%] right-[-10%] h-[40%] w-[40%] animate-pulse rounded-full bg-blue-200/20 blur-3xl [animation-delay:1s]" />
 
@@ -97,10 +99,10 @@ export default function LoginPage() {
               width={88}
               height={88}
               priority
-              className="h-[88px] w-[88px]"
+              className="h-[88px] w-[88px] dark:invert"
             />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#1e3a5f]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-900">
             Learning Management System
           </p>
         </div>
@@ -126,7 +128,7 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   placeholder="seu@email.com"
-                  className="rounded-xl border-gray-100 bg-white/50 focus:border-[#1e3a5f] focus:ring-[#1e3a5f]"
+                  className="rounded-xl border-gray-100 bg-white/50 focus:border-blue-900 focus:ring-[#1e3a5f]"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -155,7 +157,7 @@ export default function LoginPage() {
                     id="password"
                     type="password"
                     placeholder="••••••••"
-                    className="rounded-xl border-gray-100 bg-white/50 focus:border-[#1e3a5f] focus:ring-[#1e3a5f]"
+                    className="rounded-xl border-gray-100 bg-white/50 focus:border-blue-900 focus:ring-[#1e3a5f]"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -187,7 +189,7 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
-                className="w-full rounded-xl bg-[#1e3a5f] py-6 font-bold text-white shadow-lg shadow-blue-900/20 transition-all hover:bg-[#162a45] active:scale-[0.98]"
+                className="w-full rounded-xl bg-[#1e3a5f] py-6 font-bold text-white shadow-lg shadow-blue-900/20 dark:bg-[#6ea0ff] dark:text-[#0b1220] dark:shadow-[0_0_28px_-6px_rgba(110,160,255,0.6)] dark:hover:bg-[#8ab3ff] transition-all hover:bg-[#162a45] active:scale-[0.98]"
                 disabled={loading}
               >
                 {loading ? 'Processando...' : authMode === 'login' ? 'Acessar painel' : 'Recuperar senha'}
