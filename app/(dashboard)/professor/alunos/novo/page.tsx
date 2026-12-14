@@ -209,7 +209,7 @@ export default function NovoAlunoPage() {
                   </div>
                 </div>
 
-                {error && <p className="text-red-500 text-xs font-black uppercase tracking-widest">{error}</p>}
+                {error && <p role="alert" className="text-red-500 text-xs font-black uppercase tracking-widest">{error}</p>}
 
                 <div className="pt-6 flex justify-end gap-3">
                   <Button 

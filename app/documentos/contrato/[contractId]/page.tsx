@@ -73,7 +73,7 @@ export default async function ContractDocumentPage({
           </div>
           <div className="grid gap-4 md:grid-cols-4">
             <div>
-              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Periodo</p>
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Período</p>
               <p className="mt-2 text-sm font-bold">
                 {formatDateOnly(context.contract.data_inicio)} – {formatDateOnly(context.contract.data_fim)}
               </p>
@@ -119,7 +119,7 @@ export default async function ContractDocumentPage({
 
         {context.addenda.length > 0 && (
           <section className="document-section space-y-4 border-t border-slate-200 pt-8">
-            <h3 className="text-lg font-black tracking-tight">Historico de aditivos</h3>
+            <h3 className="text-lg font-black tracking-tight">Histórico de aditivos</h3>
             <div className="space-y-3">
               {(context.addenda as ContractAddendumView[]).map((entry) => (
                 <div key={entry.id} className="document-card rounded-[1.25rem] border border-slate-200 p-4">
@@ -148,7 +148,7 @@ export default async function ContractDocumentPage({
                 <p className="mt-2 text-sm font-bold">#{context.contract.id}</p>
               </div>
               <div>
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Periodo</p>
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Período</p>
                 <p className="mt-2 text-sm font-bold">{formatDateOnly(context.contract.data_inicio)} - {formatDateOnly(context.contract.data_fim)}</p>
               </div>
             </div>

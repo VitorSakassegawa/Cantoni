@@ -13,8 +13,8 @@ export default function OfflinePageClient() {
         <p className="mt-6 text-xs font-black uppercase tracking-widest text-rose-500">Sem conexão</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Você está offline no momento</h1>
         <p className="mt-3 text-sm font-medium leading-relaxed text-slate-500">
-          Assim que sua internet voltar, o portal será atualizado normalmente. Enquanto isso, algumas páginas visitadas
-          recentemente ainda podem continuar disponíveis.
+          O portal precisa de internet para mostrar aulas, pagamentos e documentos. Assim que sua conexão voltar,
+          toque em tentar novamente.
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <button

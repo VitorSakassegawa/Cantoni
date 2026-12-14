@@ -19,6 +19,7 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react'
+import { formatSaoPauloDate } from '@/lib/dates'
 
 type PlacementAnswerEntry = {
   module?: string
@@ -119,7 +120,7 @@ export default async function AlunoNivelamentoPage() {
         className="group inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para dashboard
+        Voltar para o início
       </Link>
 
       <div className="relative overflow-hidden rounded-[2.5rem] bg-indigo-600 p-6 text-white shadow-2xl shadow-indigo-900/20 sm:p-8 lg:p-10">
@@ -177,7 +178,7 @@ export default async function AlunoNivelamentoPage() {
               <div className="rounded-3xl border border-slate-100 bg-slate-50 px-5 py-5">
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400">Último teste</p>
                 <p className="mt-2 text-lg font-black tracking-tight text-slate-900">
-                  {latestResult ? new Date(latestResult.created_at).toLocaleDateString('pt-BR') : 'Ainda não realizado'}
+                  {latestResult ? formatSaoPauloDate(latestResult.created_at) : 'Ainda não realizado'}
                 </p>
               </div>
             </div>
@@ -308,6 +309,7 @@ export default async function AlunoNivelamentoPage() {
                       <div className="space-y-2">
                         <p className="text-xs font-black uppercase tracking-widest text-blue-500">
                           {new Date(test.created_at).toLocaleDateString('pt-BR', {
+                            timeZone: 'America/Sao_Paulo',
                             day: '2-digit',
                             month: 'long',
                             year: 'numeric',

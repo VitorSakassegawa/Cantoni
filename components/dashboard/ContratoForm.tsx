@@ -1,6 +1,6 @@
 'use client'
 
-import { getContractPeriod } from '@/lib/dates'
+import { getContractPeriod, formatSaoPauloDate } from '@/lib/dates'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -940,7 +940,7 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
                   </div>
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-wider">
-                       Insights Recentes ({new Date(placementData.created_at).toLocaleDateString('pt-BR')})
+                       Insights Recentes ({formatSaoPauloDate(placementData.created_at)})
                     </div>
                     <div className="markdown-insights opacity-90 mt-2">
                       <ReactMarkdown>

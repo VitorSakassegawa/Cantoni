@@ -39,7 +39,7 @@ export default async function EmailPreviewPage() {
           className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600 shadow-sm transition-colors hover:border-blue-200 hover:text-blue-700"
         >
           <Sparkles className="h-4 w-4" />
-          Voltar ao dashboard
+          Voltar ao início
         </Link>
       </div>
 

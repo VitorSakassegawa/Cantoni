@@ -9,7 +9,7 @@ import {
 } from '@/lib/legal'
 
 export const metadata: Metadata = {
-  title: 'Política de Privacidade | Cantoni English School',
+  title: 'Política de Privacidade',
 }
 
 export default function PrivacidadePage() {
@@ -63,10 +63,10 @@ export default function PrivacidadePage() {
           <table className="w-full min-w-[520px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                <th className="py-2 pr-4 font-bold">Operador</th>
-                <th className="py-2 pr-4 font-bold">Finalidade</th>
-                <th className="py-2 pr-4 font-bold">Dados</th>
-                <th className="py-2 font-bold">Local</th>
+                <th scope="col" className="py-2 pr-4 font-bold">Operador</th>
+                <th scope="col" className="py-2 pr-4 font-bold">Finalidade</th>
+                <th scope="col" className="py-2 pr-4 font-bold">Dados</th>
+                <th scope="col" className="py-2 font-bold">Local</th>
               </tr>
             </thead>
             <tbody>

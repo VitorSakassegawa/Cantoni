@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    return NextResponse.json({ error: 'Nao autenticado' }, { status: 401 })
+    return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   } = payload
 
   if (!id) {
-    return NextResponse.json({ error: 'ID do contrato e obrigatorio' }, { status: 400 })
+    return NextResponse.json({ error: 'ID do contrato é obrigatório' }, { status: 400 })
   }
 
   const serviceSupabase = await createServiceClient()
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (existingContractError || !existingContract) {
-    return NextResponse.json({ error: 'Contrato nao encontrado' }, { status: 404 })
+    return NextResponse.json({ error: 'Contrato não encontrado' }, { status: 404 })
   }
 
   const nextStatus = status ?? existingContract.status
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
   const nextDueDay = Number.parseInt(String(nextDueDayRaw), 10)
 
   if (Number.isNaN(requestedValor) || Number.isNaN(nextDueDay)) {
-    return NextResponse.json({ error: 'Dados numericos invalidos' }, { status: 400 })
+    return NextResponse.json({ error: 'Dados numéricos inválidos' }, { status: 400 })
   }
 
   const { count: paidPaymentsCount } = await serviceSupabase
@@ -170,7 +170,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          'Este contrato ja possui parcelas pagas. Alteracoes financeiras exigem fluxo de renegociacao/aditivo.',
+          'Este contrato já possui parcelas pagas. Alterações financeiras exigem fluxo de renegociação/aditivo.',
       },
       { status: 409 }
     )

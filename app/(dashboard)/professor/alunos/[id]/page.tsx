@@ -60,6 +60,7 @@ import {
   buildPaymentWhatsAppMessage,
   buildWhatsAppUrl,
 } from '@/lib/whatsapp'
+import { formatSaoPauloDate } from '@/lib/dates'
 
 type RouteParams = Promise<{ id: string }>
 
@@ -211,7 +212,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
     (latestSummarized as { ai_summary_pt?: string | null } | undefined)?.ai_summary_pt
   )
   const recentErrorsLabel = latestSummarized?.data_hora
-    ? new Date(latestSummarized.data_hora).toLocaleDateString('pt-BR')
+    ? formatSaoPauloDate(latestSummarized.data_hora)
     : undefined
 
   const renewalCandidate = contrato ? buildRenewalCandidate({ ...contrato, profiles: aluno }) : null
@@ -798,12 +799,12 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                   <table className="w-full text-left">
                     <thead>
                       <tr className="border-b border-slate-100/50">
-                        <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Contrato</th>
-                        <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Saldo anterior</th>
-                        <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Novo saldo</th>
-                        <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Parcelamento</th>
-                        <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">1.º vencimento</th>
-                        <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Criado em</th>
+                        <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Contrato</th>
+                        <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Saldo anterior</th>
+                        <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Novo saldo</th>
+                        <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Parcelamento</th>
+                        <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">1.º vencimento</th>
+                        <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Criado em</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -849,11 +850,11 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-slate-100/50">
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Contrato</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Motivo</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Financeiro</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Aulas</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Registro</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Contrato</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Motivo</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Financeiro</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Aulas</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Registro</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -911,11 +912,11 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-slate-100/50">
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Parcela</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Valor</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Vencimento</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Status</th>
-                      <th className="px-6 py-5 text-right text-xs font-black uppercase tracking-widest text-slate-400">Observação</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Parcela</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Valor</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Vencimento</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Status</th>
+                      <th scope="col" className="px-6 py-5 text-right text-xs font-black uppercase tracking-widest text-slate-400">Observação</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -986,11 +987,11 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-slate-100/50">
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">ID / tipo</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Período</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Plano</th>
-                      <th className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Status</th>
-                      <th className="px-6 py-5 text-right text-xs font-black uppercase tracking-widest text-slate-400">Ação</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">ID / tipo</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Período</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Plano</th>
+                      <th scope="col" className="px-6 py-5 text-xs font-black uppercase tracking-widest text-slate-400">Status</th>
+                      <th scope="col" className="px-6 py-5 text-right text-xs font-black uppercase tracking-widest text-slate-400">Ação</th>
                     </tr>
                   </thead>
                   <tbody>

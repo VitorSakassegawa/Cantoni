@@ -121,7 +121,7 @@ export default async function AlunoPagamentosPage() {
         className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para Dashboard
+        Voltar para o início
       </Link>
 
       <div className="flex flex-col gap-4">
@@ -260,22 +260,22 @@ export default async function AlunoPagamentosPage() {
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50/50 text-slate-500">
-                      <th className="px-8 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-8 py-6 text-xs font-black uppercase tracking-widest">
                         Parcela
                       </th>
-                      <th className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
                         Valor
                       </th>
-                      <th className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
                         Vencimento
                       </th>
-                      <th className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
                         Situação
                       </th>
-                      <th className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
                         Data de pagamento
                       </th>
-                      <th className="px-8 py-6 text-right text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-8 py-6 text-right text-xs font-black uppercase tracking-widest">
                         Ação / Status
                       </th>
                     </tr>

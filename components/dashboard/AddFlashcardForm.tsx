@@ -35,11 +35,12 @@ export default function AddFlashcardForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
-        <label className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
+        <label htmlFor="flashcard-word" className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
           Palavra ou Expressão
         </label>
         <div className="relative">
           <Input
+            id="flashcard-word"
             name="word"
             required
             value={word}
@@ -52,11 +53,12 @@ export default function AddFlashcardForm() {
       </div>
 
       <div className="space-y-2">
-        <label className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
+        <label htmlFor="flashcard-translation" className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
           Tradução
         </label>
         <div className="relative">
           <Input
+            id="flashcard-translation"
             name="translation"
             required
             value={translation}
@@ -69,11 +71,12 @@ export default function AddFlashcardForm() {
       </div>
 
       <div className="space-y-2">
-        <label className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
+        <label htmlFor="flashcard-example" className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
           Exemplo de Uso (Opcional)
         </label>
         <Input
-          name="example"
+          id="flashcard-example"
+            name="example"
           value={example}
           onChange={(event) => setExample(event.target.value)}
           placeholder="Ex: I feel overwhelmed with work today."

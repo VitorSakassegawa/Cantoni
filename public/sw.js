@@ -1,4 +1,4 @@
-const VERSION = 'v4'
+const VERSION = 'v5'
 const STATIC_CACHE = `cantoni-static-${VERSION}`
 const PAGE_CACHE = `cantoni-pages-${VERSION}`
 const ASSET_CACHE = `cantoni-assets-${VERSION}`

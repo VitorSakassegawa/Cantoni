@@ -33,7 +33,7 @@ export default function ProfessorPerfilPage() {
   async function handleUpdatePassword(e: React.FormEvent) {
     e.preventDefault()
     if (newPassword !== confirmPassword) {
-      toast.error('As senhas nao coincidem.')
+      toast.error('As senhas não coincidem.')
       return
     }
     if (newPassword.length < 8) {
@@ -134,7 +134,7 @@ export default function ProfessorPerfilPage() {
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
           <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">
-            Configuracoes Profissionais
+            Configurações Profissionais
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
@@ -183,10 +183,10 @@ export default function ProfessorPerfilPage() {
 
             <div className="pt-6 flex justify-end items-center gap-6">
               <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest max-w-[200px] text-right">
-                Suas informacoes profissionais sao usadas para comunicacao com alunos.
+                Suas informações profissionais são usadas para comunicação com alunos.
               </span>
               <Button type="submit" disabled={saving} className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50">
-                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERACOES'}
+                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERAÇÕES'}
               </Button>
             </div>
           </form>
@@ -208,7 +208,7 @@ export default function ProfessorPerfilPage() {
 
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">Seguranca</CardTitle>
+          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">Segurança</CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
           <form onSubmit={handleUpdatePassword} className="space-y-6">
@@ -216,7 +216,7 @@ export default function ProfessorPerfilPage() {
               <div className="space-y-2.5">
                 <Label htmlFor="prof-newpass" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nova Senha</Label>
                 <div className="relative">
-                  <Input type="password" className="h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900 px-4" id="prof-newpass" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimo 8 caracteres" minLength={8} required />
+                  <Input type="password" className="h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900 px-4" id="prof-newpass" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Mínimo 8 caracteres" minLength={8} required />
                 </div>
               </div>
               <div className="space-y-2.5">

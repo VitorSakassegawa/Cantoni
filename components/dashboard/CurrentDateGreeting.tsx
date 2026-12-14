@@ -6,6 +6,7 @@ export default function CurrentDateGreeting() {
   const dateStr = useMemo(
     () =>
       new Date().toLocaleDateString('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
       weekday: 'long', 
       day: 'numeric', 
       month: 'long',

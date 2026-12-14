@@ -239,7 +239,7 @@ function bulletList(items: string[]) {
 
 function lessonList(aulas: { data: string; link: string }[]) {
   if (!aulas.length) {
-    return '<p style="margin:0;color:#64748b;">As aulas serao adicionadas em breve no portal.</p>'
+    return '<p style="margin:0;color:#64748b;">As aulas serão adicionadas em breve no portal.</p>'
   }
 
   return `

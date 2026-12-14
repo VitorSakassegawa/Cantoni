@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    return NextResponse.json({ error: 'Nao autenticado' }, { status: 401 })
+    return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -36,11 +36,11 @@ export async function POST(request: NextRequest) {
   const parsedContractId = Number.parseInt(String(contractId), 10)
 
   if (!Number.isFinite(parsedContractId) || parsedContractId <= 0) {
-    return NextResponse.json({ error: 'Contrato invalido' }, { status: 400 })
+    return NextResponse.json({ error: 'Contrato inválido' }, { status: 400 })
   }
 
   if (kind !== 'contract' && kind !== 'enrollment_declaration' && kind !== 'cancellation_notice') {
-    return NextResponse.json({ error: 'Tipo de documento invalido' }, { status: 400 })
+    return NextResponse.json({ error: 'Tipo de documento inválido' }, { status: 400 })
   }
 
   let context
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     })
 
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Contrato nao encontrado' },
+      { error: error instanceof Error ? error.message : 'Contrato não encontrado' },
       { status: 404 }
     )
   }
@@ -126,15 +126,15 @@ export async function POST(request: NextRequest) {
       kind === 'contract'
         ? 'Contrato emitido'
         : kind === 'enrollment_declaration'
-          ? 'Declaracao emitida'
+          ? 'Declaração emitida'
           : 'Termo de encerramento emitido',
     description: `${
       kind === 'contract'
         ? 'Contrato'
         : kind === 'enrollment_declaration'
-          ? 'Declaracao de matricula'
+          ? 'Declaração de matrícula'
           : 'Termo de encerramento'
-    } emitido(a) na versao ${issuance.version}.`,
+    } emitido(a) na versão ${issuance.version}.`,
     severity: 'info',
     metadata: {
       issuanceId: issuance.issuance_id,

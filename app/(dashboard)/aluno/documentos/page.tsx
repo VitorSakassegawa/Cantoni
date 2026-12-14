@@ -88,7 +88,7 @@ export default async function AlunoDocumentosPage() {
         className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para Dashboard
+        Voltar para o início
       </Link>
 
       <div className="space-y-3">

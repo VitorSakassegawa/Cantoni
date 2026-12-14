@@ -192,7 +192,7 @@ export default function FlashcardReview({ cards }: { cards: Flashcard[] }) {
                   <p className="text-xs font-black uppercase tracking-widest text-slate-400">Ouça e recorde a palavra</p>
                 </div>
               ) : (
-                <p className="text-4xl font-black leading-tight tracking-tighter text-blue-900">{currentCard.word}</p>
+                <p lang="en" className="text-4xl font-black leading-tight tracking-tighter text-blue-900">{currentCard.word}</p>
               )}
               <div className="mt-8 flex items-center justify-center gap-2 text-indigo-400 transition-colors group-hover:text-indigo-600 animate-bounce">
                 <RotateCcw className="h-4 w-4" />
@@ -224,7 +224,7 @@ export default function FlashcardReview({ cards }: { cards: Flashcard[] }) {
                 {currentCard.example && (
                   <div>
                     <p className="mb-1 text-xs font-black uppercase tracking-widest text-slate-400 italic">Exemplo</p>
-                    <p className="text-sm font-semibold italic text-slate-600">&quot;{currentCard.example}&quot;</p>
+                    <p lang="en" className="text-sm font-semibold italic text-slate-600">&quot;{currentCard.example}&quot;</p>
                   </div>
                 )}
               </div>

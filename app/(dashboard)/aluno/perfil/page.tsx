@@ -33,7 +33,7 @@ export default function PerfilPage() {
   async function handleUpdatePassword(e: React.FormEvent) {
     e.preventDefault()
     if (newPassword !== confirmPassword) {
-      toast.error('As senhas nao coincidem.')
+      toast.error('As senhas não coincidem.')
       return
     }
     if (newPassword.length < 8) {
@@ -133,7 +133,7 @@ export default function PerfilPage() {
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
           <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">
-            Configuracoes da Conta
+            Configurações da Conta
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
@@ -182,10 +182,10 @@ export default function PerfilPage() {
 
             <div className="pt-6 flex justify-end items-center gap-6">
               <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest max-w-[200px] text-right">
-                Suas alteracoes serao salvas imediatamente no banco de dados.
+                Suas alterações serão salvas imediatamente no banco de dados.
               </span>
               <Button type="submit" disabled={saving} className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50">
-                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERACOES'}
+                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERAÇÕES'}
               </Button>
             </div>
           </form>
@@ -200,14 +200,14 @@ export default function PerfilPage() {
         <div className="space-y-1">
           <p className="font-black text-amber-900 text-sm uppercase tracking-tight">Privacidade e Dados</p>
           <p className="text-xs text-amber-800/70 font-medium leading-relaxed">
-            Garantimos a protecao dos seus dados cadastrais (CPF e Nascimento) conforme a LGPD. Estas informacoes sao necessarias para a emissao de contratos e controle academico.
+            Garantimos a proteção dos seus dados cadastrais (CPF e Nascimento) conforme a LGPD. Estas informações são necessárias para a emissão de contratos e controle acadêmico.
           </p>
         </div>
       </div>
 
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">Seguranca</CardTitle>
+          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">Segurança</CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
           <form onSubmit={handleUpdatePassword} className="space-y-6">
@@ -215,7 +215,7 @@ export default function PerfilPage() {
               <div className="space-y-2.5">
                 <Label htmlFor="aluno-newpass" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nova Senha</Label>
                 <div className="relative">
-                  <Input type="password" className="h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900 px-4" id="aluno-newpass" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimo 8 caracteres" minLength={8} required />
+                  <Input type="password" className="h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900 px-4" id="aluno-newpass" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Mínimo 8 caracteres" minLength={8} required />
                 </div>
               </div>
 

@@ -16,6 +16,10 @@ interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+function defaultWindowStart() {
+  return new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString()
+}
+
 export default async function ProfessorAulasPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams
   const supabase = await createClient()
@@ -28,6 +32,10 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
 
   const search = typeof resolvedParams.search === 'string' ? resolvedParams.search : ''
   const status = typeof resolvedParams.status === 'string' ? resolvedParams.status : ''
+  // By default the list starts 60 days back: older lessons only make the page
+  // heavier (each row signs its attachments). The full history is one click away.
+  const showAll = resolvedParams.periodo === 'todas'
+  const windowStart = defaultWindowStart()
 
   // Fetch classes for the professor's active contracts
   let query = supabase
@@ -44,6 +52,12 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
     query = query.eq('status', status)
   }
 
+  if (!showAll) {
+    // Lessons still open (never marked as given or cancelled) stay visible
+    // however old they are: they are exactly the ones waiting for the teacher.
+    query = query.or(`data_hora.gte.${windowStart},status.in.(agendada,confirmada)`)
+  }
+
   const { data: aulas } = await query
   const aulasComAnexosAssinados = await hydrateHomeworkAttachmentUrls(
     serviceSupabase,
@@ -54,7 +68,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
     <div className="max-w-6xl mx-auto space-y-10 pb-20 animate-fade-in">
       <Link href="/professor" className="flex items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-black text-xs uppercase tracking-widest group">
         <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        Voltar para Dashboard
+        Voltar para o início
       </Link>
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -76,7 +90,8 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
           
           <div className="flex items-center gap-2">
             <select 
-              name="status" 
+              name="status"
+              aria-label="Status da aula" 
               defaultValue={status}
               className="h-10 px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
             >
@@ -85,6 +100,16 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
               <option value="confirmada">Confirmadas</option>
               <option value="dada">Dadas</option>
               <option value="cancelada">Canceladas</option>
+            </select>
+
+            <select
+              name="periodo"
+              aria-label="Período"
+              defaultValue={showAll ? 'todas' : ''}
+              className="h-10 px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+            >
+              <option value="">Recentes e em aberto</option>
+              <option value="todas">Todo o histórico</option>
             </select>
             
             <Button type="submit" className="h-10 px-6 rounded-xl lms-gradient text-white flex items-center gap-2 shadow-lg shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all">

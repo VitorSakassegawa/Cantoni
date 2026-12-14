@@ -15,19 +15,19 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    return NextResponse.json({ error: 'Nao autenticado.' }, { status: 401 })
+    return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
   }
 
   const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (prof?.role !== 'professor') {
-    return NextResponse.json({ error: 'Sem permissao.' }, { status: 403 })
+    return NextResponse.json({ error: 'Sem permissão.' }, { status: 403 })
   }
 
   const { nome, email, telefone, nivel, tipoAula, cpf, birthDate } = await request.json()
 
   if (!nome || !email || !email.includes('@') || !cpf) {
     return NextResponse.json(
-      { error: 'Dados obrigatorios invalidos. Informe nome, e-mail e CPF.' },
+      { error: 'Dados obrigatórios inválidos. Informe nome, e-mail e CPF.' },
       { status: 400 }
     )
   }
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   const cleanCPF = normalizeCpf(cpf)
   if (!cleanCPF || cleanCPF.length !== 11) {
     return NextResponse.json(
-      { error: 'CPF invalido. Ele deve conter 11 digitos numericos.' },
+      { error: 'CPF inválido. Ele deve conter 11 dígitos numéricos.' },
       { status: 400 }
     )
   }
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
 
     if (linkError || !linkData?.properties?.action_link) {
       emailWarning =
-        linkError?.message || 'Aluno criado, mas o link de primeiro acesso nao pode ser gerado.'
+        linkError?.message || 'Aluno criado, mas o link de primeiro acesso não pôde ser gerado.'
     } else {
       const emailResult = await enviarEmailPrimeiroAcesso({
         to: email,
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
 
       if (emailResult?.error) {
         emailWarning =
-          emailResult.error.message || 'Aluno criado, mas o e-mail de primeiro acesso nao pode ser entregue.'
+          emailResult.error.message || 'Aluno criado, mas o e-mail de primeiro acesso não pôde ser entregue.'
       }
     }
   } catch (error) {

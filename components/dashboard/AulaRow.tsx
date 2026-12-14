@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { formatDateTime } from '@/lib/utils'
+import { formatDateTime, formatDateOnly } from '@/lib/utils'
 
 import type { StatusAula } from '@/lib/types'
 import type { TimelineAula } from '@/lib/dashboard-types'
@@ -448,7 +448,7 @@ export default function AulaRow({
         <td className="py-6 pr-2">
           <div className="flex gap-1 justify-end transition-opacity">
             {isProfessor && (
-              <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all" onClick={() => setShowManageModal(true)} title="Gerenciar Aula">
+              <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all" onClick={() => setShowManageModal(true)} title="Gerenciar Aula" aria-label="Gerenciar Aula">
                 <Settings2 className="w-4 h-4" />
               </Button>
             )}
@@ -479,7 +479,7 @@ export default function AulaRow({
               </Button>
             )}
             {canCancel && (
-              <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 transition-all" onClick={() => setShowCancelModal(true)} title="Cancelar">
+              <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 transition-all" onClick={() => setShowCancelModal(true)} title="Cancelar" aria-label="Cancelar">
                 <X className="w-4 h-4" />
               </Button>
             )}
@@ -659,7 +659,7 @@ export default function AulaRow({
                 Detalhes da Aula
               </DialogTitle>
               <DialogDescription className="text-slate-500 font-medium">
-                Conteudo, homework e anotacoes registrados para esta aula.
+                Conteúdo, homework e anotações registrados para esta aula.
               </DialogDescription>
             </DialogHeader>
 
@@ -672,8 +672,8 @@ export default function AulaRow({
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400">Prazo do homework</p>
                 <p className="mt-2 text-sm font-bold text-slate-900">
                   {lesson.homework_due_date
-                    ? new Date(`${lesson.homework_due_date}T00:00:00`).toLocaleDateString('pt-BR')
-                    : 'Nao informado'}
+                    ? formatDateOnly(lesson.homework_due_date)
+                    : 'Não informado'}
                 </p>
               </div>
             </div>
@@ -696,7 +696,7 @@ export default function AulaRow({
 
             {lesson.vocabulary_json && lesson.vocabulary_json.length > 0 && (
               <div className="space-y-3">
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Vocabulario</p>
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Vocabulário</p>
                 <div className="grid gap-3 md:grid-cols-2">
                   {lesson.vocabulary_json.map((entry, entryIndex) => (
                     <VocabularyCard

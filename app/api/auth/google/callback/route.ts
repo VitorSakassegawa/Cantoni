@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          'Google nao retornou um refresh_token. Revogue o acesso anterior da conta e tente novamente com prompt de consentimento.',
+          'Google não retornou um refresh_token. Revogue o acesso anterior da conta e tente novamente com prompt de consentimento.',
       },
       { status: 400 }
     )
@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     success: true,
     message:
-      'Autorizacao concluida com sucesso. Por seguranca, o refresh token nao e exibido nesta resposta HTTP.',
+      'Autorização concluída com sucesso. Por segurança, o refresh token não é exibido nesta resposta HTTP.',
     nextStep:
       'Armazene o refresh token diretamente no ambiente seguro do servidor usando um fluxo administrativo fora do navegador.',
   })

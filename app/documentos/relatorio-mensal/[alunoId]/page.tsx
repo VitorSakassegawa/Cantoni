@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/server'
 import { averageSkillScores, SKILL_KEYS, type SkillScores } from '@/lib/lesson-skills'
 
 const MONTHS_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
-const MONTHS_ABBR = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+const MONTHS_ABBR = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
 const SKILL_LABELS: Record<string, string> = { speaking: 'Speaking', listening: 'Listening', reading: 'Reading', writing: 'Writing' }
 
 function currentMonth() {
@@ -77,7 +77,7 @@ export async function generateMetadata({
     const { aluno } = await resolveContext(alunoId)
     const [, m] = mes.split('-').map(Number)
     const name = aluno?.full_name || 'Aluno'
-    return { title: `CES - Monthly Report (${MONTHS_ABBR[m - 1]}.${mes.split('-')[0]} - ${name})` }
+    return { title: `CES - Relatório Mensal (${MONTHS_ABBR[m - 1]}.${mes.split('-')[0]} - ${name})` }
   } catch {
     return fallback
   }

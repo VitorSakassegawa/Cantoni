@@ -275,7 +275,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
           </div>
           <CardHeader>
             <CardTitle className="text-xs font-black text-blue-300 flex items-center gap-2 uppercase tracking-[0.2em]">
-              <BrainCircuit className="w-4 h-4" /> Schedule Optimizer
+              <BrainCircuit className="w-4 h-4" /> Otimizador de agenda
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">

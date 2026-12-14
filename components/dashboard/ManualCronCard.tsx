@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2, Play, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 type ManualCronCardProps = {
   label: string
@@ -50,6 +51,7 @@ export default function ManualCronCard({
 }: ManualCronCardProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   async function handleRun() {
     if (!endpoint || disabled) return
@@ -92,7 +94,7 @@ export default function ManualCronCard({
             {endpoint ? (
               <Button
                 type="button"
-                onClick={handleRun}
+                onClick={() => setConfirming(true)}
                 disabled={loading || disabled}
                 className="h-11 rounded-2xl bg-blue-600 px-5 text-xs font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-blue-500/15 hover:bg-blue-700"
               >
@@ -119,6 +121,14 @@ export default function ManualCronCard({
           ))}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Rodar agora: ${title}?`}
+        description="A rotina é executada imediatamente e pode enviar e-mails aos alunos ou alterar registros."
+        confirmLabel="Rodar agora"
+        onConfirm={handleRun}
+      />
     </div>
   )
 }
