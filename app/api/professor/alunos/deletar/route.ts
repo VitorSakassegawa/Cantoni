@@ -31,7 +31,21 @@ export async function POST(request: NextRequest) {
   const serviceSupabase = await createServiceClient()
 
   try {
-    const { data: aluno } = await serviceSupabase.from('profiles').select('full_name').eq('id', alunoId).single()
+    const { data: aluno } = await serviceSupabase
+      .from('profiles')
+      .select('full_name, role')
+      .eq('id', alunoId)
+      .single()
+
+    if (!aluno) {
+      return NextResponse.json({ error: 'Aluno nao encontrado' }, { status: 404 })
+    }
+
+    // This route removes students only. It must never delete a professor
+    // account, including the caller's own.
+    if (aluno.role !== 'aluno' || alunoId === currentUser.id) {
+      return NextResponse.json({ error: 'Apenas contas de aluno podem ser removidas' }, { status: 403 })
+    }
 
     const { data: contratos } = await serviceSupabase.from('contratos').select('id').eq('aluno_id', alunoId)
     const contratoIds = ((contratos || []) as DeleteContractSummary[]).map((contrato) => contrato.id)
@@ -75,11 +89,13 @@ export async function POST(request: NextRequest) {
 
     await logActivityBestEffort({
       actorUserId: currentUser.id,
-      targetUserId: alunoId,
+      // The profile no longer exists, so it cannot be referenced as the target
+      // (foreign key); the id is kept in the metadata instead.
       eventType: 'student.deleted',
       title: 'Aluno removido',
-      description: `O cadastro de ${aluno?.full_name || 'um aluno'} foi removido do sistema.`,
+      description: `O cadastro de ${aluno.full_name || 'um aluno'} foi removido do sistema.`,
       severity: 'warning',
+      metadata: { deletedUserId: alunoId },
     })
 
     return NextResponse.json({

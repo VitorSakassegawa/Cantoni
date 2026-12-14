@@ -9,8 +9,11 @@ export type MercadoPagoAttemptState =
   | 'charged_back'
   | 'unknown'
 
-const APPROVED_STATUSES = new Set(['approved', 'authorized'])
-const PENDING_STATUSES = new Set(['pending', 'in_process', 'in_mediation'])
+// `authorized` means the card was reserved but the money was NOT captured, so
+// it must never count as paid. It stays pending until Mercado Pago reports
+// `approved`.
+const APPROVED_STATUSES = new Set(['approved'])
+const PENDING_STATUSES = new Set(['pending', 'in_process', 'in_mediation', 'authorized'])
 const FAILED_STATUSES = new Set(['rejected'])
 const CANCELLED_STATUSES = new Set(['cancelled'])
 const REFUNDED_STATUSES = new Set(['refunded'])
@@ -182,4 +185,100 @@ export function withEffectivePaymentStatus<
     ...payment,
     effectiveStatus: getEffectivePaymentStatus(payment),
   }
+}
+
+const SAO_PAULO_DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** Calendar date (YYYY-MM-DD) of an instant as seen in São Paulo. */
+export function toSaoPauloDateString(value: Date | string | null | undefined = new Date()) {
+  const date = value instanceof Date ? value : new Date(value ?? Date.now())
+  return SAO_PAULO_DATE_FORMAT.format(Number.isNaN(date.getTime()) ? new Date() : date)
+}
+
+/**
+ * Payment date to store. Set once: an already recorded date is kept, otherwise
+ * the day Mercado Pago approved the payment (São Paulo time), falling back to
+ * today.
+ */
+export function resolvePaidDate(input: {
+  existingPaidAt?: string | null
+  approvedAt?: string | null
+  now?: Date
+}) {
+  if (input.existingPaidAt) {
+    return input.existingPaidAt
+  }
+
+  return toSaoPauloDateString(input.approvedAt || input.now || new Date())
+}
+
+type CardFormData = Record<string, unknown>
+
+/**
+ * Only the fields the checkout legitimately supplies are forwarded to Mercado
+ * Pago. Everything else in the client payload is dropped, so the browser cannot
+ * set things like `capture: false`, `transaction_amount`, `notification_url`,
+ * `external_reference` or `application_fee`.
+ */
+export function pickClientPaymentFields(formData: CardFormData | null | undefined) {
+  const picked: { token?: string; installments?: number; issuer_id?: number; capture?: true } = {}
+
+  if (typeof formData?.token === 'string' && formData.token.trim()) {
+    picked.token = formData.token.trim()
+    // Card payment: always capture immediately.
+    picked.capture = true
+  }
+
+  const installments = Number(formData?.installments)
+  if (Number.isInteger(installments) && installments >= 1 && installments <= 12) {
+    picked.installments = installments
+  }
+
+  const issuerId = Number(formData?.issuer_id)
+  if (formData?.issuer_id != null && formData.issuer_id !== '' && Number.isInteger(issuerId) && issuerId > 0) {
+    picked.issuer_id = issuerId
+  }
+
+  return picked
+}
+
+export type WebhookDecision =
+  | { action: 'apply'; adoptEventPaymentId: boolean }
+  | { action: 'ignore'; reason: 'stale_attempt' }
+  | { action: 'flag_duplicate'; reason: 'already_paid_by_other_attempt' }
+
+/**
+ * A local instalment can have several Mercado Pago attempts (a PIX that was
+ * never paid, then a card payment, ...). Only the attempt the row currently
+ * points to may change its state. The exception is another attempt being
+ * approved: that is real money and must be recorded, or flagged when the
+ * instalment was already paid.
+ */
+export function decideWebhookAction(input: {
+  storedMercadoPagoId?: string | null
+  eventMercadoPagoId?: string | number | null
+  eventStatus?: string | null
+  currentStatus?: string | null
+}): WebhookDecision {
+  const stored = input.storedMercadoPagoId ? String(input.storedMercadoPagoId) : null
+  const event = input.eventMercadoPagoId != null ? String(input.eventMercadoPagoId) : null
+
+  if (!stored || !event || stored === event) {
+    return { action: 'apply', adoptEventPaymentId: !stored && Boolean(event) }
+  }
+
+  if (classifyMercadoPagoStatus(input.eventStatus) !== 'approved') {
+    return { action: 'ignore', reason: 'stale_attempt' }
+  }
+
+  if (input.currentStatus === 'pago') {
+    return { action: 'flag_duplicate', reason: 'already_paid_by_other_attempt' }
+  }
+
+  return { action: 'apply', adoptEventPaymentId: true }
 }

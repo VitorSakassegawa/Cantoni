@@ -6,7 +6,9 @@ import {
   assertPaymentAmountMatches,
   classifyMercadoPagoStatus,
   normalizePaymentAmount,
+  pickClientPaymentFields,
   resolveLocalPaymentStatus,
+  resolvePaidDate,
   splitFullName,
 } from '@/lib/payments'
 import { logActivityBestEffort } from '@/lib/activity-log'
@@ -249,23 +251,25 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    if (!paymentMethodId) {
+      return NextResponse.json({ error: 'Forma de pagamento não informada' }, { status: 400 })
+    }
+
+    // Built field by field: nothing from the client payload is forwarded except
+    // the card token, instalments and issuer picked by pickClientPaymentFields.
     const body = {
-      ...formData,
+      ...pickClientPaymentFields(formData),
       transaction_amount: amount,
       external_reference: String(paymentId),
       notification_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/mercadopago`,
-      payment_method_id: paymentMethodId || formData?.payment_method_id,
+      payment_method_id: String(paymentMethodId),
       payer: {
-        ...(typeof formData?.payer === 'object' && formData.payer ? formData.payer : {}),
         email: aluno?.email || formData?.payer?.email || '',
         first_name: firstName || formData?.payer?.first_name || '',
         last_name: lastName || formData?.payer?.last_name || '',
-        identification: identificationNumber
-          ? {
-              type: 'CPF',
-              number: identificationNumber,
-            }
-          : formData?.payer?.identification,
+        ...(identificationNumber
+          ? { identification: { type: 'CPF', number: identificationNumber } }
+          : {}),
       },
     }
 
@@ -304,7 +308,13 @@ export async function POST(req: NextRequest) {
         mercadopago_status: mpResponse.status,
         mercadopago_payment_method: mpResponse.payment_method_id,
         status: localStatus,
-        data_pagamento: localStatus === 'pago' ? new Date().toISOString().split('T')[0] : null,
+        data_pagamento:
+          localStatus === 'pago'
+            ? resolvePaidDate({
+                existingPaidAt: typedLocalPayment.data_pagamento,
+                approvedAt: mpResponse.date_approved,
+              })
+            : null,
         pix_qrcode_base64: pixQrCodeBase64,
         pix_copia_cola: pixCopiaCola,
       })

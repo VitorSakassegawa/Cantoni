@@ -1,5 +1,6 @@
 import 'server-only'
 import { Resend } from 'resend'
+import { assertEmailConfigured, deliverEmail } from './email-delivery'
 
 type EmailPayload = {
   from: string
@@ -41,7 +42,12 @@ function getLogoUrl() {
 
 function getResendClient(): Resend | EmailSender {
   const key = process.env.RESEND_API_KEY
-  if (!key || key === 're_123') {
+  const configured = assertEmailConfigured({
+    apiKey: key,
+    isProduction: process.env.NODE_ENV === 'production',
+  })
+
+  if (!configured || !key) {
     return {
       emails: {
         send: async () => {
@@ -53,6 +59,16 @@ function getResendClient(): Resend | EmailSender {
   }
 
   return new Resend(key)
+}
+
+/** Sends one email and throws when Resend reports a delivery error. */
+async function sendEmail(payload: EmailPayload) {
+  const resend = getResendClient()
+  return deliverEmail(
+    (input: EmailPayload): Promise<{ data?: unknown; error?: { message?: string | null } | null }> =>
+      resend.emails.send(input),
+    payload
+  )
 }
 
 function escapeHtml(value: string) {
@@ -396,9 +412,8 @@ export async function enviarEmailBoasVindas({
   aulas: { data: string; link: string }[]
   setupPasswordLink?: string
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Seja bem-vindo(a) à Cantoni English School',
@@ -443,10 +458,9 @@ export async function enviarEmailContratoParaAssinar({
   issuanceId: number
   isReminder?: boolean
 }) {
-  const resend = getResendClient()
   const link = `${getAppUrl()}/documentos/emitidos/${issuanceId}`
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: isReminder
@@ -494,9 +508,8 @@ export async function enviarEmailCobranca({
   pixQrcode?: string
 }) {
   const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: `Parcela ${parcela}/${totalParcelas} disponível para pagamento`,
@@ -546,9 +559,8 @@ export async function enviarConfirmacaoPagamento({
   dataPagamento: string
 }) {
   const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: `Pagamento confirmado da parcela ${parcela}/${totalParcelas}`,
@@ -587,7 +599,6 @@ export async function enviarLembreteAula({
   homeworkLink?: string
   homeworkDueDate?: string
 }) {
-  const resend = getResendClient()
 
   let homeworkHtml = card(
     'Tarefa',
@@ -609,7 +620,7 @@ export async function enviarLembreteAula({
     )
   }
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Sua próxima aula é amanhã',
@@ -642,9 +653,8 @@ export async function enviarAulaContabilizadaComoDada({
   aulasDadas: number
   aulasRestantes: number
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: `Aula contabilizada como dada em ${dataHora}`,
@@ -675,9 +685,8 @@ export async function enviarConfirmacaoRemarcacao({
   dataNova: string
   meetLink: string
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Sua remarcação foi confirmada',
@@ -707,9 +716,8 @@ export async function enviarAlertaPendenciaFinanceira({
   aulasConcluidas: number
   proximosPassos: string
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Importante: aulas concluídas e pendência financeira',
@@ -738,9 +746,8 @@ export async function enviarResumoAulaAI({
   dataHora: string
   resumoMarkdown: string
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: `Resumo da sua aula - ${dataHora}`,
@@ -769,9 +776,8 @@ export async function enviarEmailPrimeiroAcesso({
   nomeAluno: string
   setupPasswordLink: string
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Primeiro acesso ao portal da Cantoni English School',
@@ -802,9 +808,8 @@ export async function enviarEmailRecuperacaoSenha({
   nomeAluno: string
   recoveryLink: string
 }) {
-  const resend = getResendClient()
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Recuperação de senha do portal da Cantoni English School',
@@ -843,7 +848,6 @@ export async function enviarEmailCancelamentoContrato({
   notes?: string
   issuanceId?: number | null
 }) {
-  const resend = getResendClient()
   const documentLink = issuanceId ? `${getAppUrl()}/documentos/emitidos/${issuanceId}` : undefined
 
   const outstandingCopy =
@@ -858,7 +862,7 @@ export async function enviarEmailCancelamentoContrato({
         ? 'Caso exista valor pago e ainda não consumido, ele ficará registrado como crédito administrativo para acompanhamento interno.'
         : 'Não há ação financeira complementar prevista além do encerramento deste contrato.'
 
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: 'Atualização sobre o encerramento do seu contrato',

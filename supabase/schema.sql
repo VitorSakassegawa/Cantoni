@@ -585,7 +585,7 @@ create policy "avaliacoes_update_professor_policy" on avaliacoes_habilidades for
 create policy "avaliacoes_delete_professor_policy" on avaliacoes_habilidades for delete using (is_professor());
 
 create policy "placement_results_select_policy" on placement_results for select using (is_professor() or student_id = (select auth.uid()));
-create policy "placement_results_insert_policy" on placement_results for insert with check (is_professor() or student_id = (select auth.uid()));
+create policy "placement_results_insert_policy" on placement_results for insert with check (is_professor());
 create policy "placement_results_update_professor_policy" on placement_results for update using (is_professor()) with check (is_professor());
 create policy "placement_results_delete_professor_policy" on placement_results for delete using (is_professor());
 
@@ -649,13 +649,16 @@ language plpgsql
 set search_path = public
 as $$
 begin
+  -- A no-show ('falta') consumes the credit exactly like a given lesson.
   update contratos
   set aulas_dadas = (
-        select count(*) from aulas where contrato_id = new.contrato_id and status = 'dada'
+        select count(*) from aulas
+        where contrato_id = new.contrato_id and status in ('dada', 'falta')
       ),
-      aulas_restantes = aulas_totais - (
-        select count(*) from aulas where contrato_id = new.contrato_id and status = 'dada'
-      )
+      aulas_restantes = greatest(0, aulas_totais - (
+        select count(*) from aulas
+        where contrato_id = new.contrato_id and status in ('dada', 'falta')
+      ))
   where id = new.contrato_id;
   return new;
 end;
@@ -1296,12 +1299,34 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role
-     and (select auth.uid()) is not null
-     and not is_professor()
-  then
+  -- Service-role calls (auth.uid() is null) and professors may change anything.
+  if (select auth.uid()) is null or is_professor() then
+    return new;
+  end if;
+
+  -- A student editing their own row may only change: full_name, phone,
+  -- birth_date, cpf_encrypted, cpf_last4. Everything else is managed by the
+  -- school or by server-side code.
+  if new.role is distinct from old.role then
     raise exception 'Alteração de papel (role) não permitida' using errcode = '42501';
   end if;
+
+  if new.email is distinct from old.email
+     or new.nivel is distinct from old.nivel
+     or new.tipo_aula is distinct from old.tipo_aula
+     or new.cefr_level is distinct from old.cefr_level
+     or new.placement_test_completed is distinct from old.placement_test_completed
+     or new.streak_count is distinct from old.streak_count
+     or new.best_streak is distinct from old.best_streak
+     or new.last_activity_date is distinct from old.last_activity_date
+     or new.data_inscricao is distinct from old.data_inscricao
+     or new.created_at is distinct from old.created_at
+     -- The legacy plaintext CPF column may only be cleared, never written.
+     or (new.cpf is distinct from old.cpf and new.cpf is not null)
+  then
+    raise exception 'Alteração de campo protegido do perfil não permitida' using errcode = '42501';
+  end if;
+
   return new;
 end;
 $$;

@@ -133,7 +133,8 @@ export async function POST(request: NextRequest) {
   const lessons = (lessonsResult.data || []) as LessonRow[]
   const payments = (paymentsResult.data || []) as PaymentRow[]
 
-  const completedStatuses = new Set(['dada', 'finalizado'])
+  // A no-show ('falta') consumed the credit, so it counts as a used lesson.
+  const completedStatuses = new Set(['dada', 'falta', 'finalizado'])
   const futureCancelableStatuses = new Set(['agendada', 'confirmada', 'pendente_remarcacao'])
   const effectiveDateIso = startOfDayIso(effectiveDate)
 
