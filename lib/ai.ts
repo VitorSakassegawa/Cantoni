@@ -27,7 +27,9 @@ function getGenAI() {
     console.error('CRITICAL: GEMINI_API_KEY is not defined!')
     throw new Error('Configuração de IA incompleta (API Key ausente). No Vercel, adicione GEMINI_API_KEY.')
   }
-  return new GoogleGenAI({ apiKey })
+  // Pin v1beta, the version the previous SDK talked to. This SDK defaults to
+  // v1, which rejects speechConfig (text-to-speech) with a 400.
+  return new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } })
 }
 
 // Text models and TTS models have different capabilities and must be configured separately.
