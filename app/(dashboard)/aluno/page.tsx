@@ -9,7 +9,7 @@ import CopiarPixBtn from '@/components/dashboard/CopiarPixBtn'
 import NotificationFeed from '@/components/dashboard/NotificationFeed'
 import LoyaltyCard from '@/components/dashboard/LoyaltyCard'
 import { buildStudentNotifications, getDaysRemaining, type FeedItem } from '@/lib/insights'
-import { getMercadoPagoStatusCopy, withEffectivePaymentStatus } from '@/lib/payments'
+import { getMercadoPagoStatusCopy, withEffectivePaymentStatus, hasUsablePix } from '@/lib/payments'
 import { getStreakSummary } from '@/lib/streak-utils'
 import { formatCurrency, formatDate, formatDateOnly, formatDateTime } from '@/lib/utils'
 import type {
@@ -391,7 +391,7 @@ export default async function AlunoDashboard() {
                   </Badge>
                 </div>
 
-                {pagamentoPendenteComStatus.pix_qrcode_base64 ? (
+                {pagamentoPendenteComStatus.pix_qrcode_base64 && hasUsablePix(pagamentoPendenteComStatus) ? (
                   <div className="flex flex-col items-center gap-8 rounded-3xl border border-slate-100 bg-slate-50/50 p-6 shadow-inner sm:flex-row">
                     <div className="group/qr relative">
                       <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-500 opacity-20 blur transition group-hover/qr:opacity-40" />

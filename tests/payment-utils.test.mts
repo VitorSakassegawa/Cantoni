@@ -3,6 +3,7 @@ import {
   assertPaymentAmountMatches,
   classifyMercadoPagoStatus,
   getMercadoPagoStatusCopy,
+  hasUsablePix,
   normalizePaymentAmount,
   resolveLocalPaymentStatus,
   splitFullName,
@@ -271,5 +272,20 @@ assert.equal(
 const cancellationClause = getContractCancellationClause()
 assert.match(cancellationClause, /apura/)
 assert.doesNotMatch(cancellationClause, /10%/)
+
+// A stored PIX code is only offered while its charge is still open.
+const pix = { pix_copia_cola: '000201...', pix_qrcode_base64: 'AAAA' }
+assert.equal(hasUsablePix({ ...pix, status: 'pendente', mercadopago_status: 'pending' }), true)
+assert.equal(hasUsablePix({ ...pix, status: 'atrasado', mercadopago_status: 'in_process' }), true)
+assert.equal(hasUsablePix({ ...pix, status: 'pendente', mercadopago_status: null }), true, 'legacy row')
+assert.equal(hasUsablePix({ ...pix, status: 'atrasado', mercadopago_status: 'cancelled' }), false)
+assert.equal(hasUsablePix({ ...pix, status: 'atrasado', mercadopago_status: 'rejected' }), false)
+assert.equal(hasUsablePix({ ...pix, status: 'pendente', mercadopago_status: 'refunded' }), false)
+assert.equal(hasUsablePix({ ...pix, status: 'pago', mercadopago_status: 'approved' }), false)
+assert.equal(hasUsablePix({ status: 'pendente', mercadopago_status: 'pending' }), false, 'no code stored')
+assert.equal(
+  hasUsablePix({ pix_qrcode_base64: 'AAAA', status: 'pendente', mercadopago_status: 'pending' }),
+  true
+)
 
 console.log('payment-utils tests passed')
