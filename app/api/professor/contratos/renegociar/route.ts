@@ -1,6 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logActivityBestEffort } from '@/lib/activity-log'
 
 export async function POST(request: NextRequest) {
@@ -59,7 +59,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Contrato não encontrado' }, { status: 404 })
   }
 
-  const { data: renegotiationResult, error: renegotiationError } = await supabase.rpc(
+  // The RPC is executable by service_role only (see migration
+  // 20261213120000_lock_rpc_execute.sql); the professor role is verified above.
+  const serviceSupabase = await createServiceClient()
+  const { data: renegotiationResult, error: renegotiationError } = await serviceSupabase.rpc(
     'renegotiate_contract_balance',
     {
       p_contract_id: parsedContractId,

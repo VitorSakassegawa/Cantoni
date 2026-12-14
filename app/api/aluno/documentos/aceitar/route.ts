@@ -1,6 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { getRequestIp } from '@/lib/document-audit'
 import { logActivityBestEffort } from '@/lib/activity-log'
 
@@ -37,7 +37,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Documento não encontrado' }, { status: 404 })
   }
 
-  const { error } = await supabase.rpc('accept_document_issuance', {
+  // The RPC is executable by service_role only (see migration
+  // 20261213120000_lock_rpc_execute.sql). The student identity comes from the
+  // verified session above, never from the request body.
+  const serviceSupabase = await createServiceClient()
+  const { error } = await serviceSupabase.rpc('accept_document_issuance', {
     p_issuance_id: parsedIssuanceId,
     p_student_id: user.id,
     p_acceptance_name: String(acceptanceName || profile?.full_name || '').trim(),

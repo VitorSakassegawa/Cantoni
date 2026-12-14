@@ -25,5 +25,19 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Tests
         run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # Placeholder values: the build only needs these to be present.
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          CPF_ENCRYPTION_KEY: ci-placeholder-ci-placeholder-ci-placeholder
