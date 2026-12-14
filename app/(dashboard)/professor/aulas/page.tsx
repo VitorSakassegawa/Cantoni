@@ -53,7 +53,9 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
   }
 
   if (!showAll) {
-    query = query.gte('data_hora', windowStart)
+    // Lessons still open (never marked as given or cancelled) stay visible
+    // however old they are: they are exactly the ones waiting for the teacher.
+    query = query.or(`data_hora.gte.${windowStart},status.in.(agendada,confirmada)`)
   }
 
   const { data: aulas } = await query
@@ -106,7 +108,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
               defaultValue={showAll ? 'todas' : ''}
               className="h-10 px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
             >
-              <option value="">Últimos 60 dias e futuras</option>
+              <option value="">Recentes e em aberto</option>
               <option value="todas">Todo o histórico</option>
             </select>
             
