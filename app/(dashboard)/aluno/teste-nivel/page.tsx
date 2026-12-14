@@ -122,6 +122,18 @@ export default function LevelTestPage() {
     }
   }, [])
 
+  // Answers live only in this tab. Closing or reloading mid-test loses them and
+  // spends the attempt, so ask the browser to confirm before leaving.
+  useEffect(() => {
+    if (step !== 'quiz') return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [step])
+
   // Rotates the "generating your test" messages while a module loads.
   useEffect(() => {
     if (!loading) {
@@ -777,7 +789,7 @@ export default function LevelTestPage() {
             ) : null}
 
             <div className="space-y-12">
-              <h2 className="text-2xl font-black text-slate-900 leading-tight">{currentQuestion.question}</h2>
+              <h2 lang="en" className="text-2xl font-black text-slate-900 leading-tight">{currentQuestion.question}</h2>
 
               <div className="grid grid-cols-1 gap-4">
                 {currentQuestion.options.map((option, index) => (
@@ -790,7 +802,7 @@ export default function LevelTestPage() {
                     <div className="w-10 h-10 rounded-2xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white transition-all flex items-center justify-center text-xs font-black mr-6">
                       {String.fromCharCode(65 + index)}
                     </div>
-                    <span className="text-base font-bold text-slate-600 group-hover:text-slate-900">
+                    <span lang="en" className="text-base font-bold text-slate-600 group-hover:text-slate-900">
                       {option}
                     </span>
                   </button>
@@ -880,7 +892,7 @@ export default function LevelTestPage() {
                 href="/aluno"
                 className="flex w-full h-16 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 items-center justify-center gap-3 transition-all hover:scale-[1.02] active:scale-95 no-underline"
               >
-                <span className="translate-y-[1px]">Acessar meu dashboard</span>
+                <span className="translate-y-[1px]">Acessar meu painel</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Button

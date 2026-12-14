@@ -52,12 +52,12 @@ export default function DocumentAcceptanceForm({
       <div className="space-y-2">
         <p className="text-xs font-black uppercase tracking-widest text-emerald-700">Aceite digital</p>
         <p className="text-sm font-medium text-emerald-900/80">
-          Ao registrar o aceite, voce confirma a leitura desta versao emitida e autoriza o registro de evidencias tecnicas de auditoria do ato de aceite.
+          Ao registrar o aceite, você confirma a leitura desta versão emitida e autoriza o registro de evidências técnicas de auditoria do ato de aceite.
         </p>
       </div>
 
       <div className="rounded-2xl border border-emerald-100 bg-white/80 p-4">
-        <p className="text-xs font-black uppercase tracking-widest text-emerald-700">Condicoes do aceite</p>
+        <p className="text-xs font-black uppercase tracking-widest text-emerald-700">Condições do aceite</p>
         <ul className="mt-3 space-y-2 text-sm text-slate-700">
           {terms.map((term) => (
             <li key={term}>• {term}</li>
@@ -69,7 +69,7 @@ export default function DocumentAcceptanceForm({
 
       <label className="flex items-start gap-3 text-sm text-slate-700">
         <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1" />
-        Confirmo meu aceite digital desta versao especifica do documento e reconheco o registro de data, versao e evidencias tecnicas.
+        Confirmo meu aceite digital desta versão específica do documento e reconheço o registro de data, versão e evidências técnicas.
       </label>
 
       <button type="submit" disabled={loading} className="inline-flex h-12 items-center justify-center rounded-2xl bg-emerald-600 px-5 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-emerald-700 disabled:opacity-50">

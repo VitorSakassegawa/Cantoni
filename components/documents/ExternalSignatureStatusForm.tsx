@@ -43,7 +43,7 @@ export default function ExternalSignatureStatusForm({
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Nao foi possivel atualizar a assinatura externa.')
+        throw new Error(data.error || 'Não foi possível atualizar a assinatura externa.')
       }
 
       toast.success('Status de assinatura externa atualizado.')

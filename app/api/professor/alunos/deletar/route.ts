@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!currentUser) {
-    return NextResponse.json({ error: 'Nao autenticado' }, { status: 401 })
+    return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
   }
 
   const { data: professor } = await supabase.from('profiles').select('role').eq('id', currentUser.id).single()
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
   const { alunoId } = await request.json()
   if (!alunoId) {
-    return NextResponse.json({ error: 'ID do aluno nao fornecido' }, { status: 400 })
+    return NextResponse.json({ error: 'ID do aluno não fornecido' }, { status: 400 })
   }
 
   const serviceSupabase = await createServiceClient()
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (!aluno) {
-      return NextResponse.json({ error: 'Aluno nao encontrado' }, { status: 404 })
+      return NextResponse.json({ error: 'Aluno não encontrado' }, { status: 404 })
     }
 
     // This route removes students only. It must never delete a professor
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
         if (removeError) {
           console.error('Homework file removal failed:', removeError.message)
           return NextResponse.json(
-            { error: 'Nao foi possivel remover os arquivos do aluno. Nada foi excluido; tente novamente.' },
+            { error: 'Não foi possível remover os arquivos do aluno. Nada foi excluído; tente novamente.' },
             { status: 500 }
           )
         }
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
     if (deleteAuthErr) {
       console.error('Auth delete error:', deleteAuthErr)
       return NextResponse.json(
-        { error: 'Erro ao deletar usuario do sistema de autenticacao' },
+        { error: 'Erro ao deletar usuário do sistema de autenticação' },
         { status: 500 }
       )
     }
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     console.error('Global delete error:', error)
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Erro interno ao processar a exclusao' },
+      { error: error instanceof Error ? error.message : 'Erro interno ao processar a exclusão' },
       { status: 500 }
     )
   }

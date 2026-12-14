@@ -7,6 +7,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|sw.js).*)',
+    // Static assets never need a session: skipping them saves an auth round trip
+    // per image (the logo is on every page).
+    '/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|pwa-icon|manifest.webmanifest|robots.txt|sw.js|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)',
   ],
 }

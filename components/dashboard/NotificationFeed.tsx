@@ -15,14 +15,14 @@ function severityConfig(severity: FeedItem['severity']) {
         icon: TriangleAlert,
         badgeVariant: 'warning' as const,
         iconClass: 'text-amber-600',
-        label: 'Atencao',
+        label: 'Atenção',
       }
     case 'success':
       return {
         icon: CheckCircle2,
         badgeVariant: 'success' as const,
         iconClass: 'text-emerald-600',
-        label: 'Concluido',
+        label: 'Concluído',
       }
     default:
       return {

@@ -55,12 +55,12 @@ export class ContractService {
       .eq('id', aulaId)
       .single()
 
-    if (fetchError || !aula) throw new Error('Aula nao encontrada')
+    if (fetchError || !aula) throw new Error('Aula não encontrada')
     if (aula.status === 'dada') return { alreadyConcluded: true }
 
     const contrato = aula.contratos as ContractServiceContract | null
     if (!contrato) {
-      throw new Error('Contrato da aula nao encontrado')
+      throw new Error('Contrato da aula não encontrado')
     }
 
     const aulasDadas = (contrato.aulas_dadas || 0) + 1
@@ -105,7 +105,7 @@ export class ContractService {
                 to: studentEmail,
                 nomeAluno: contrato.profiles?.full_name || 'Aluno',
                 aulasConcluidas: aulasDadas,
-                proximosPassos: `Aula #${aulasDadas} concluida (limite do ciclo). Pendencia financeira detectada.`,
+                proximosPassos: `Aula #${aulasDadas} concluída (limite do ciclo). Pendência financeira detectada.`,
               })
               await logActivityBestEffort({
                 contractId: contrato.id,

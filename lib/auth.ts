@@ -124,7 +124,7 @@ export async function getSession() {
 export async function requireAuth() {
   const user = await getSession()
   if (!user) {
-    throw new Error('Nao autenticado')
+    throw new Error('Não autenticado')
   }
   return user
 }
@@ -140,7 +140,7 @@ export async function getCurrentProfile() {
     .single()
 
   if (error || !profile) {
-    throw new Error('Perfil do usuario nao encontrado')
+    throw new Error('Perfil do usuário não encontrado')
   }
 
   return { user, profile: profile as AuthProfile }
@@ -150,7 +150,7 @@ export async function requireProfessor() {
   const { user, profile } = await getCurrentProfile()
 
   if (profile.role !== 'professor') {
-    throw new Error('Acesso negado: apenas professores podem realizar esta acao')
+    throw new Error('Acesso negado: apenas professores podem realizar esta ação')
   }
 
   return { user, profile }
@@ -174,7 +174,7 @@ export async function requireLessonAccess(
     .single()
 
   if (error || !aula) {
-    throw new Error('Aula nao encontrada')
+    throw new Error('Aula não encontrada')
   }
 
   const typedLesson = aula as unknown as RawLessonAccessLesson
@@ -184,7 +184,7 @@ export async function requireLessonAccess(
   const contrato = normalizeLessonContract(rawContract)
 
   if (!contrato) {
-    throw new Error('Contrato da aula nao encontrado')
+    throw new Error('Contrato da aula não encontrado')
   }
 
   const isProfessor = profile.role === 'professor'
@@ -202,7 +202,7 @@ export async function requireLessonAccess(
     }
   }
 
-  throw new Error('Sem permissao para acessar esta aula')
+  throw new Error('Sem permissão para acessar esta aula')
 }
 
 export async function ensureOwnership(
@@ -234,7 +234,7 @@ export async function ensureOwnership(
     : null
 
   if (error || !ownerData || ownerData.ownerId !== user.id) {
-    throw new Error('Sem permissao para acessar este recurso')
+    throw new Error('Sem permissão para acessar este recurso')
   }
 
   return user

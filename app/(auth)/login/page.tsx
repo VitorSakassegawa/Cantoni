@@ -103,7 +103,7 @@ export default function LoginPage() {
             />
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-900">
-            Learning Management System
+            Portal acadêmico
           </p>
         </div>
 
@@ -176,13 +176,13 @@ export default function LoginPage() {
               )}
 
               {error ? (
-                <div className="rounded-lg border border-red-100 bg-red-50 p-3">
+                <div role="alert" className="rounded-lg border border-red-100 bg-red-50 p-3">
                   <p className="text-xs font-bold uppercase text-red-600">{error}</p>
                 </div>
               ) : null}
 
               {successMessage ? (
-                <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-3">
+                <div role="status" className="rounded-lg border border-emerald-100 bg-emerald-50 p-3">
                   <p className="text-xs font-bold uppercase text-emerald-600">{successMessage}</p>
                 </div>
               ) : null}
