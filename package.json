@@ -1,17 +1,22 @@
 {
-  "name": "teacher-gabriel",
+  "name": "cantoni-english-school",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/validate-env.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types tests/payment-utils.test.mts && node --experimental-strip-types tests/contract-credits.test.mts && node --experimental-strip-types tests/auth-security.test.mts && node --experimental-strip-types tests/cron-security.test.mts && node --experimental-strip-types tests/cpf-security.test.mts && node --experimental-strip-types tests/supabase-browser-env.test.mts && node --experimental-strip-types tests/supabase-browser-usage-guard.test.mts && node --experimental-strip-types tests/transcript-flashcards.test.mts && node --experimental-strip-types tests/flashcards-srs.test.mts && node --experimental-strip-types tests/lesson-skills.test.mts && node --experimental-strip-types tests/lesson-summary-filter.test.mts && node --experimental-strip-types tests/flashcards-cloze.test.mts && node --experimental-strip-types tests/payment-escalation.test.mts && node --experimental-strip-types tests/homework-storage.test.mts && node --experimental-strip-types tests/placement-test-utils.test.mts && node --experimental-strip-types tests/placement-token.test.mts && node --experimental-strip-types tests/placement-eligibility.test.mts && node --experimental-strip-types tests/atividades-utils.test.mts && node --experimental-strip-types tests/pricing.test.mts && node --experimental-strip-types tests/pricing-tiers.test.mts && node --experimental-strip-types tests/documents-text.test.mts && node --experimental-strip-types tests/phase1-hardening.test.mts && node --experimental-strip-types tests/phase2-reliability.test.mts && node --experimental-strip-types tests/phase3-compliance.test.mts"
+    "test": "node --experimental-strip-types tests/payment-utils.test.mts && node --experimental-strip-types tests/contract-credits.test.mts && node --experimental-strip-types tests/auth-security.test.mts && node --experimental-strip-types tests/cron-security.test.mts && node --experimental-strip-types tests/cpf-security.test.mts && node --experimental-strip-types tests/supabase-browser-env.test.mts && node --experimental-strip-types tests/supabase-browser-usage-guard.test.mts && node --experimental-strip-types tests/transcript-flashcards.test.mts && node --experimental-strip-types tests/flashcards-srs.test.mts && node --experimental-strip-types tests/lesson-skills.test.mts && node --experimental-strip-types tests/lesson-summary-filter.test.mts && node --experimental-strip-types tests/flashcards-cloze.test.mts && node --experimental-strip-types tests/payment-escalation.test.mts && node --experimental-strip-types tests/homework-storage.test.mts && node --experimental-strip-types tests/placement-test-utils.test.mts && node --experimental-strip-types tests/placement-token.test.mts && node --experimental-strip-types tests/placement-eligibility.test.mts && node --experimental-strip-types tests/atividades-utils.test.mts && node --experimental-strip-types tests/pricing.test.mts && node --experimental-strip-types tests/pricing-tiers.test.mts && node --experimental-strip-types tests/documents-text.test.mts && node --experimental-strip-types tests/phase1-hardening.test.mts && node --experimental-strip-types tests/phase2-reliability.test.mts && node --experimental-strip-types tests/phase3-compliance.test.mts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^3.9.0",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
@@ -48,8 +53,10 @@
     "@types/node": "^25",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

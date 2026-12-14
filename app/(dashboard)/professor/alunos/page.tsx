@@ -22,18 +22,18 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
 
   let alunosQuery = supabase
     .from('profiles')
-    .select('*')
+    // Only what the list shows; '*' also pulled the encrypted CPF of every student.
+    .select('id, full_name, email, phone, birth_date')
     .eq('role', 'aluno')
     .order('full_name')
   if (safeQuery) {
     alunosQuery = alunosQuery.or(`full_name.ilike.%${safeQuery}%,email.ilike.%${safeQuery}%`)
   }
-  const { data: alunos } = await alunosQuery
-
-  const { data: contratos } = await supabase
-    .from('contratos')
-    .select('*, planos(*), pagamentos(*)')
-    .eq('status', 'ativo')
+  // The two reads do not depend on each other: run them together.
+  const [{ data: alunos }, { data: contratos }] = await Promise.all([
+    alunosQuery,
+    supabase.from('contratos').select('*, planos(*), pagamentos(*)').eq('status', 'ativo'),
+  ])
   const studentList = (alunos as StudentListProfile[] | null | undefined) || []
   const activeContracts = (contratos as ProfessorContractSummary[] | null | undefined) || []
 

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Security response headers applied to every route.
 // Mitigates MITRE ATT&CK T1539 (session cookie theft via XSS/clickjacking) and
@@ -85,6 +86,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Remove the "X-Powered-By: Next.js" fingerprint header.
   poweredByHeader: false,
+  // Memoises components at build time, so hand-written useMemo/useCallback
+  // are no longer needed for render performance.
+  reactCompiler: true,
   experimental: {
     serverActions: {
       // Default is 1MB; the activity PDF import sends the file through a
@@ -102,4 +106,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Uploads source maps so Sentry shows original file and line. It only uploads
+// when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT are set; without them
+// the build is unchanged.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  silent: !process.env.CI,
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
+  telemetry: false,
+});

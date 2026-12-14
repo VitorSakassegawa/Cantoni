@@ -13,7 +13,14 @@ Sentry.init({
   // the flashcard one). Tune/remove if you don't want replays.
   replaysOnErrorSampleRate: 1.0,
   replaysSessionSampleRate: 0,
-  integrations: [Sentry.replayIntegration()],
 })
+
+// Replay is the heaviest part of the SDK. Load it after the page is up, and
+// only when reporting is on, instead of shipping it in the first bundle.
+if (dsn) {
+  void import('@sentry/nextjs').then((lazySentry) => {
+    Sentry.addIntegration(lazySentry.replayIntegration())
+  })
+}
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart
