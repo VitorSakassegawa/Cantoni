@@ -16,7 +16,7 @@ code that needs it has been reviewed, and before or together with its deploy.
   uptime monitor at it.
 - Sentry is wired in (`instrumentation*.ts`, `sentry.*.config.ts`) and stays off
   until `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` are set in Vercel.
-- Cron runs are recorded by `lib/cron-runner.ts`; a failed run answers 500, which
+- Cron routes run through `lib/cron-runner.ts`; a failed run answers 500, which
   shows up in the Vercel cron log.
 
 ## Vercel cron jobs

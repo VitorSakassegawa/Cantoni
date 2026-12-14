@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from 'next'
+import { Inter } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import ServiceWorkerRegister from '@/components/pwa/ServiceWorkerRegister'
 import { getSupabasePublicEnv } from '@/lib/env'
 import ThemeProvider from '@/components/theme/ThemeProvider'
 import './globals.css'
+
+// The stylesheet always asked for Inter but nothing loaded it, so every device
+// fell back to its own system font. Self-hosted by next/font: no request to Google at runtime.
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
 
 export const metadata: Metadata = {
   title: 'Cantoni English School',
@@ -34,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const serializedPublicEnv = JSON.stringify({ url, anonKey })
 
   return (
-    <html lang="pt-BR" className="h-full" suppressHydrationWarning>
+    <html lang="pt-BR" className={`h-full ${inter.variable}`} suppressHydrationWarning>
       <body className="min-h-full">
         <script
           dangerouslySetInnerHTML={{
