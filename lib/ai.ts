@@ -1,25 +1,7 @@
 import { STUDENT_TOKEN, pseudonymizeStudent, restoreStudent } from './pseudonymize'
 import 'server-only'
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import { ApiError, GoogleGenAI } from '@google/genai'
 import { normalizeSkillScores } from './lesson-skills'
-
-type GeminiAudioInlineData = {
-  data?: string | null
-}
-
-type GeminiAudioPart = {
-  inlineData?: GeminiAudioInlineData | null
-}
-
-type GeminiAudioCandidate = {
-  content?: {
-    parts?: GeminiAudioPart[] | null
-  } | null
-}
-
-type GeminiAudioResponse = {
-  candidates?: GeminiAudioCandidate[] | null
-}
 
 type LessonAnalysisParsed = {
   summary_en?: string | null
@@ -45,7 +27,7 @@ function getGenAI() {
     console.error('CRITICAL: GEMINI_API_KEY is not defined!')
     throw new Error('Configuração de IA incompleta (API Key ausente). No Vercel, adicione GEMINI_API_KEY.')
   }
-  return new GoogleGenerativeAI(apiKey)
+  return new GoogleGenAI({ apiKey })
 }
 
 // Text models and TTS models have different capabilities and must be configured separately.
@@ -103,6 +85,7 @@ function releaseSlot() {
 }
 
 function isTransientError(error: unknown): boolean {
+  if (error instanceof ApiError && [429, 500, 503].includes(error.status)) return true
   const message = (error instanceof Error ? error.message : String(error || '')).toLowerCase()
   return (
     message.includes('429') ||
@@ -149,24 +132,45 @@ async function runGeminiCall<T>(label: string, fn: () => Promise<T>): Promise<T>
   }
 }
 
+// Upper bound on a single answer. Generous on purpose: 2.5 models spend part
+// of it on thinking, and a truncated JSON answer is useless. It only stops a
+// runaway generation.
+const MAX_OUTPUT_TOKENS = 16384
+
+/**
+ * Runs one request with a hard deadline. Unlike racing a timer, aborting
+ * actually cancels the HTTP request, so a hung call stops holding a connection
+ * (and a concurrency slot's worth of quota) after the caller has moved on.
+ */
+async function withDeadline<T>(modelName: string, timeoutMs: number, run: (signal: AbortSignal) => Promise<T>) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await run(controller.signal)
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error(`Timeout with ${modelName}`)
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function callTextModelOnce(
   modelName: string,
   prompt: string,
   responseMimeType: string
 ): Promise<string> {
   const genAI = getGenAI()
-  const model = genAI.getGenerativeModel({
-    model: modelName,
-    generationConfig: { responseMimeType },
-  })
   // Bound the call so a hung request can't block a whole import batch; on
   // timeout we fall through to the fallback model below.
-  const timeoutPromise = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), TEXT_GENERATION_TIMEOUT_MS)
+  const response = await withDeadline(modelName, TEXT_GENERATION_TIMEOUT_MS, (abortSignal) =>
+    genAI.models.generateContent({
+      model: modelName,
+      contents: prompt,
+      config: { responseMimeType, maxOutputTokens: MAX_OUTPUT_TOKENS, abortSignal },
+    })
   )
-  const result = await Promise.race([model.generateContent(prompt), timeoutPromise])
-  const response = await result.response
-  return response.text()
+  return response.text ?? ''
 }
 
 export async function generateAIContent(
@@ -203,22 +207,19 @@ async function callFileModelOnce(
   responseMimeType: string
 ): Promise<string> {
   const genAI = getGenAI()
-  const model = genAI.getGenerativeModel({
-    model: modelName,
-    generationConfig: { responseMimeType },
-  })
-  const timeoutPromise = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), TEXT_GENERATION_TIMEOUT_MS)
+  const response = await withDeadline(modelName, TEXT_GENERATION_TIMEOUT_MS, (abortSignal) =>
+    genAI.models.generateContent({
+      model: modelName,
+      contents: [
+        {
+          role: 'user',
+          parts: [{ inlineData: { mimeType: file.mimeType, data: file.dataBase64 } }, { text: prompt }],
+        },
+      ],
+      config: { responseMimeType, maxOutputTokens: MAX_OUTPUT_TOKENS, abortSignal },
+    })
   )
-  const result = await Promise.race([
-    model.generateContent([
-      { inlineData: { mimeType: file.mimeType, data: file.dataBase64 } },
-      { text: prompt },
-    ]),
-    timeoutPromise,
-  ])
-  const response = await result.response
-  return response.text()
+  return response.text ?? ''
 }
 
 // Multimodal variant of generateAIContent (e.g. PDF extraction). Shares the
@@ -500,31 +501,17 @@ function pcmToBase64Wav(pcmBase64: string): string {
 
 async function callAudioModelOnce(modelName: string, text: string): Promise<string> {
   const genAI = getGenAI()
-  const model = genAI.getGenerativeModel({ model: modelName })
-
-  const audioPromise = model.generateContent({
-    contents: [{ role: 'user', parts: [{ text }] }],
-    generationConfig: {
-      // @ts-expect-error - supported by the Gemini API for TTS models
-      responseModalities: ['AUDIO'],
-      speechConfig: {
-        voiceConfig: {
-          prebuiltVoiceConfig: {
-            voiceName: AUDIO_VOICE,
-          },
-        },
+  const response = await withDeadline(modelName, AUDIO_GENERATION_TIMEOUT_MS, (abortSignal) =>
+    genAI.models.generateContent({
+      model: modelName,
+      contents: [{ role: 'user', parts: [{ text }] }],
+      config: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: AUDIO_VOICE } } },
+        abortSignal,
       },
-    },
-  })
-
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), AUDIO_GENERATION_TIMEOUT_MS)
+    })
   )
-
-  const result = (await Promise.race([audioPromise, timeoutPromise])) as {
-    response: Promise<GeminiAudioResponse>
-  }
-  const response = await result.response
   const part = response.candidates?.[0]?.content?.parts?.find((candidatePart) => candidatePart.inlineData)
 
   if (part?.inlineData?.data) {
