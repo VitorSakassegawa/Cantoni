@@ -2,21 +2,22 @@
 
 ## Deployment environments
 
-Recommended minimum setup:
+- `main` -> production (`cantonies.com.br`). Every merge deploys automatically.
+- Every pull request gets a Vercel preview at a stable branch URL.
 
-- `main` -> production (`cantonies.com.br`)
-- `staging` -> staging environment with isolated Supabase project and Vercel env vars
-
-Do not promote database or payment changes directly to production without validating in staging first.
+There is no staging environment and no separate database: **previews talk to the
+production Supabase project.** Use a preview to look at screens, not to try out
+writes, payments or migrations. Apply a migration to production only after the
+code that needs it has been reviewed, and before or together with its deploy.
 
 ## Monitoring
 
-Recommended immediate additions:
-
-- Sentry for runtime exceptions
-- Vercel Analytics / Speed Insights for user-facing regressions
-
-The codebase already logs critical payment and contract events, but it still needs active alerting for production incidents.
+- `/api/health` answers 200 when the app and the database are reachable. Point an
+  uptime monitor at it.
+- Sentry is wired in (`instrumentation*.ts`, `sentry.*.config.ts`) and stays off
+  until `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` are set in Vercel.
+- Cron runs are recorded by `lib/cron-runner.ts`; a failed run answers 500, which
+  shows up in the Vercel cron log.
 
 ## Vercel cron jobs
 
