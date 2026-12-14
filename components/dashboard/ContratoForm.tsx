@@ -17,7 +17,7 @@ import { applyLoyaltyDiscount, loyaltyDiscountPercent } from '@/lib/loyalty'
 import { createClient } from '@/lib/supabase/client'
 import { DEFAULT_PRICING, getPricingSettings, type ContractPricing } from '@/lib/pricing'
 import { findContractEndDateForLessons, formatCurrency, formatDateOnly, gerarGradeAulas, maskCurrency } from '@/lib/utils'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown from '@/components/ui/markdown'
 
 type ContractKind = 'semestral' | 'mensal' | 'bimestral' | 'trimestral' | 'anual' | 'ad-hoc'
 type PaymentMethod = 'pix' | 'cartao' | 'dinheiro'

@@ -1,6 +1,6 @@
 'use client'
 
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown from '@/components/ui/markdown'
 import remarkGfm from 'remark-gfm'
 import { Target, AlertTriangle, TrendingDown, BookMarked } from 'lucide-react'
 

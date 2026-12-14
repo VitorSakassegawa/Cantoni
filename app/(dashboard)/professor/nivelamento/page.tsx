@@ -19,7 +19,7 @@ import { toast } from 'sonner'
 import { requestNewPlacementTest, revokePlacementInvite } from '@/lib/actions/placement-test'
 import type { PlacementAnswerRecord } from '@/lib/dashboard-types'
 import { groupPlacementAnswersByModule, hasDetailedPlacementAnswers, summarizePlacementSkills } from '@/lib/placement-test-utils'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown from '@/components/ui/markdown'
 
 const SKILL_LABELS: Record<string, string> = {
   grammar: 'Gramática',

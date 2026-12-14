@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import SkillsRadar from '@/components/dashboard/SkillsRadar'
+import SkillsRadar from '@/components/dashboard/SkillsRadarLazy'
 import { evaluatePlacementEligibility } from '@/lib/placement-eligibility'
 import { groupPlacementAnswersByModule, summarizePlacementSkills } from '@/lib/placement-test-utils'
 import {
