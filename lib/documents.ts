@@ -1,3 +1,4 @@
+import { getDataProtectionClause } from '@/lib/legal'
 import { getContractCancellationClause } from '@/lib/document-text'
 import { formatCurrency, formatDateOnly } from '@/lib/utils'
 
@@ -316,7 +317,7 @@ export function buildContractSections(input: {
     },
     {
       title: '10. Proteção de dados pessoais (LGPD)',
-      body: 'Os dados pessoais coletados neste contrato, como nome, CPF, e-mail e telefone, serão utilizados exclusivamente para identificação das partes, gestão da relação contratual e comunicações inerentes ao serviço, em conformidade com a Lei n.º 13.709/2018. Os dados não serão compartilhados com terceiros sem consentimento expresso do titular, salvo obrigação legal.',
+      body: getDataProtectionClause(),
     },
     {
       title: '11. Base de transparência contratual',

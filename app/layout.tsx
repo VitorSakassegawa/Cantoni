@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: 'Portal acadêmico e administrativo da Cantoni English School',
   applicationName: 'Cantoni English School',
   manifest: '/manifest.webmanifest',
+  // Private portal: nothing here should appear in search results.
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

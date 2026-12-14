@@ -3,10 +3,58 @@ import type { NextConfig } from "next";
 // Security response headers applied to every route.
 // Mitigates MITRE ATT&CK T1539 (session cookie theft via XSS/clickjacking) and
 // T1190 (public-facing app); aligns with NIST CSF PR.IR-01 / CIS Control 4.
-// NOTE: a strict Content-Security-Policy is intentionally NOT set here yet — it
-// requires validating every third-party origin (Supabase, Mercado Pago, Google,
-// Gemini) plus inline-script handling, and is tracked as a separate follow-up.
+//
+// Content-Security-Policy is rolled out in two layers:
+//   1. ENFORCED: directives that cannot break a page (no framing, no plugins,
+//      no <base> hijack, forms only post to this origin).
+//   2. REPORT-ONLY: the full allowlist of script/connect/frame/img origins.
+//      Browsers log violations to the console without blocking, so the list
+//      can be checked against real use (checkout, Realtime, Sentry) before it
+//      is enforced. Inline scripts still need a nonce before 'unsafe-inline'
+//      can be dropped.
+const supabaseOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "").origin;
+  } catch {
+    return "https://*.supabase.co";
+  }
+})();
+const supabaseRealtime = supabaseOrigin.replace(/^https:/, "wss:");
+
+// form-action stays report-only: a card 3-D Secure challenge may post a form
+// to the issuing bank.
+const enforcedCsp = [
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+].join("; ");
+
+const reportOnlyCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://sdk.mercadopago.com https://*.mercadopago.com https://*.mlstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabaseOrigin} https://*.mercadopago.com https://*.mlstatic.com https://*.mercadolibre.com`,
+  "font-src 'self' data:",
+  `media-src 'self' data: blob: ${supabaseOrigin}`,
+  `connect-src 'self' ${supabaseOrigin} ${supabaseRealtime} https://*.mercadopago.com https://*.mercadolibre.com https://*.mlstatic.com https://*.sentry.io`,
+  "frame-src 'self' https://*.mercadopago.com https://*.mercadolibre.com https://*.mlstatic.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: enforcedCsp,
+  },
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: reportOnlyCsp,
+  },
   {
     // Force HTTPS for 2 years, including subdomains (HSTS preload-ready).
     key: "Strict-Transport-Security",

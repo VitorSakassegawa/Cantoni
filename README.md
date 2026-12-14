@@ -67,6 +67,14 @@ RESEND_FROM_EMAIL=
 Notas:
 
 - `CPF_ENCRYPTION_KEY` e obrigatoria para ler e gravar CPF com criptografia em repouso.
+  Guarde uma copia fora da Vercel: sem ela os CPFs gravados nao podem ser lidos.
+- Rotacao da chave do CPF: coloque a chave nova em `CPF_ENCRYPTION_KEY` e a antiga em
+  `CPF_ENCRYPTION_KEY_PREVIOUS`. Os valores antigos continuam legiveis e sao regravados com a
+  chave nova ao serem salvos. Remova a anterior quando nao restar nada cifrado com ela.
+- `PLACEMENT_TOKEN_SECRET` (opcional, 32+ caracteres) separa os tokens do teste de nivelamento
+  da chave do CPF.
+- `CRON_SECRET` e obrigatoria em producao. `SENTRY_DSN` e opcional, mas sem ela erros e
+  falhas de cron nao sao reportados.
 - `NEXT_PUBLIC_*` precisa existir no deploy antes do build.
 - depois de alterar env publica na Vercel, faca redeploy.
 

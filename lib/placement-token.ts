@@ -15,14 +15,38 @@ export type PlacementKeyPayload = {
   level: string
   key: PlacementKeyEntry[]
   issuedAt: number
+  /** User the module was generated for. A token is useless to anyone else. */
+  sub?: string
+  /** SHA-256 of the module's reading/listening script, when it has one. */
+  textHash?: string | null
+}
+
+/** A placement module must be answered within this window. */
+export const PLACEMENT_TOKEN_TTL_MS = 3 * 60 * 60 * 1000
+
+export function hashPlacementText(text: string | null | undefined) {
+  const trimmed = (text || '').trim()
+  return trimmed ? crypto.createHash('sha256').update(trimmed).digest('hex') : null
+}
+
+/** Stable identifier of a token, safe to store (does not reveal the answer key). */
+export function hashPlacementToken(token: string) {
+  return crypto.createHash('sha256').update(token).digest('hex')
 }
 
 function getPlacementKey() {
+  // A dedicated secret keeps placement tokens independent from the key that
+  // protects CPFs. Without it, a domain-separated key is derived from the CPF
+  // secret (previous behaviour).
+  const dedicated = process.env.PLACEMENT_TOKEN_SECRET?.trim()
+  if (dedicated && dedicated.length >= 32) {
+    return crypto.createHash('sha256').update(`placement-v2:${dedicated}`).digest()
+  }
+
   const secret = process.env.CPF_ENCRYPTION_KEY
   if (!secret || secret.length < 32) {
-    throw new Error('CPF_ENCRYPTION_KEY (>= 32 chars) é obrigatória para tokens de nivelamento')
+    throw new Error('PLACEMENT_TOKEN_SECRET ou CPF_ENCRYPTION_KEY (>= 32 chars) é obrigatória para tokens de nivelamento')
   }
-  // Separação de domínio: a chave do nivelamento difere da usada para CPF.
   return crypto.createHash('sha256').update(`placement-v1:${secret}`).digest()
 }
 
@@ -51,4 +75,25 @@ export function decryptPlacementKey(token: string | null | undefined): Placement
   } catch {
     return null
   }
+}
+
+/**
+ * Decrypts a token and checks that it was issued to this user and has not
+ * expired. Returns null for anything else, including tokens issued before
+ * tokens were bound to a user.
+ */
+export function verifyPlacementKey(
+  token: string | null | undefined,
+  input: { userId: string; now?: number }
+): PlacementKeyPayload | null {
+  const payload = decryptPlacementKey(token)
+  if (!payload || !input.userId || payload.sub !== input.userId) return null
+
+  const now = input.now ?? Date.now()
+  const issuedAt = Number(payload.issuedAt)
+  if (!Number.isFinite(issuedAt) || issuedAt > now + 60_000 || now - issuedAt > PLACEMENT_TOKEN_TTL_MS) {
+    return null
+  }
+
+  return payload
 }

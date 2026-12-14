@@ -4,7 +4,12 @@ import { generateAIContent, extractAndParseJSON } from '@/lib/ai'
 import { getCachedOrGenerateAudio } from '@/lib/placement-audio-cache'
 import type { PlacementModuleSubmission, PlacementSelection } from '@/lib/dashboard-types'
 import { gradePlacementSelections, validateGeneratedQuestions } from '@/lib/placement-test-utils'
-import { encryptPlacementKey, decryptPlacementKey } from '@/lib/placement-token'
+import {
+  encryptPlacementKey,
+  hashPlacementText,
+  hashPlacementToken,
+  verifyPlacementKey,
+} from '@/lib/placement-token'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { evaluatePlacementEligibility } from '@/lib/placement-eligibility'
 
@@ -101,6 +106,8 @@ export async function generatePlacementQuestions(
       level,
       key: validQuestions.map((q) => ({ id: q.id, correctAnswer: q.correctAnswer })),
       issuedAt: Date.now(),
+      sub: user.id,
+      textHash: hashPlacementText(typeof parsed?.text === 'string' ? parsed.text : null),
     })
 
     const clientQuestions = validQuestions.map((q) => ({
@@ -120,6 +127,9 @@ export async function generatePlacementQuestions(
     return { questions: [], error: 'Falha técnica ao processar questões da IA. Por favor, tente novamente.' }
   }
 }
+
+const REQUIRED_PLACEMENT_MODULES = ['grammar', 'reading', 'listening'] as const
+const MAX_PLACEMENT_AUDIO_CHARS = 2000
 
 const MODULE_LABEL: Record<string, string> = {
   grammar: 'Gramática & Vocabulário',
@@ -239,13 +249,53 @@ export async function gradePlacementModule(input: { keyToken: string; selections
   } = await supabase.auth.getUser()
   if (!user) throw new Error('Não autorizado')
 
-  const payload = decryptPlacementKey(input?.keyToken)
+  const payload = verifyPlacementKey(input?.keyToken, { userId: user.id })
   if (!payload) {
     throw new Error('Sessão de teste inválida. Reinicie o nivelamento.')
   }
 
+  // A module is graded ONCE. Returning a fresh score for every call let a
+  // student resubmit with one answer changed at a time and read the answer key
+  // off the score. The first result is stored and replayed on any later call.
+  const tokenHash = hashPlacementToken(input.keyToken)
+  const serviceSupabase = await createServiceClient()
+
+  const { data: existing, error: lookupError } = await serviceSupabase
+    .from('placement_module_grades')
+    .select('score, total')
+    .eq('token_hash', tokenHash)
+    .maybeSingle()
+
+  if (existing) {
+    return { score: Number(existing.score), total: Number(existing.total) }
+  }
+
   const { score, total } = gradePlacementSelections(payload.key, input?.selections || [])
-  return JSON.parse(JSON.stringify({ score, total }))
+
+  if (lookupError) {
+    // Table not there yet (migration 20261213150000 pending): grade without
+    // the single-use guarantee instead of blocking the test.
+    console.error('placement_module_grades unavailable:', lookupError.message)
+    return { score, total }
+  }
+
+  const { error: insertError } = await serviceSupabase
+    .from('placement_module_grades')
+    .insert({ token_hash: tokenHash, student_id: user.id, module: payload.module, score, total })
+
+  if (insertError) {
+    // Lost a race with a concurrent call: replay the stored result.
+    const { data: stored } = await serviceSupabase
+      .from('placement_module_grades')
+      .select('score, total')
+      .eq('token_hash', tokenHash)
+      .maybeSingle()
+    if (stored) {
+      return { score: Number(stored.score), total: Number(stored.total) }
+    }
+  }
+
+  return { score, total }
 }
 
 export async function evaluatePlacementTest(input: {
@@ -289,11 +339,17 @@ export async function evaluatePlacementTest(input: {
   // being pooled into a single, count-weighted ratio.
   const moduleStats = new Map<string, { level: string; score: number; total: number }>()
 
+  const seenTokens = new Set<string>()
   for (const mod of modules) {
-    const payload = decryptPlacementKey(mod?.keyToken)
+    const payload = verifyPlacementKey(mod?.keyToken, { userId: studentId })
     if (!payload) {
       throw new Error('Sessão de teste inválida. Reinicie o nivelamento.')
     }
+    // The same module cannot be counted twice to inflate the result.
+    if (seenTokens.has(mod.keyToken)) {
+      throw new Error('Sessão de teste inválida. Reinicie o nivelamento.')
+    }
+    seenTokens.add(mod.keyToken)
     // A valid token must carry a non-empty answer key. Reject a tampered/corrupt
     // payload that decrypts but has an empty key, which would silently grade the
     // module 0/0 and drag the estimated level down.
@@ -337,6 +393,13 @@ export async function evaluatePlacementTest(input: {
 
   if (total === 0) {
     throw new Error('Nenhuma resposta válida para avaliação.')
+  }
+
+  // The level is estimated from all three skills. Submitting only the easiest
+  // module is not a complete test.
+  const missingModules = REQUIRED_PLACEMENT_MODULES.filter((name) => !moduleStats.has(name))
+  if (missingModules.length > 0) {
+    throw new Error('Teste incompleto: conclua os módulos de gramática, leitura e compreensão oral.')
   }
 
   const attemptedLevel = (PLACEMENT_LEVELS as readonly string[]).includes(input?.attemptedLevel)
@@ -506,7 +569,7 @@ export async function revokePlacementInvite(studentId: string) {
   return { success: true }
 }
 
-export async function getPlacementAudio(text: string) {
+export async function getPlacementAudio(text: string, keyToken: string) {
   // Require an authenticated user: this action triggers a (cached) Gemini TTS
   // call, so leaving it open would let anyone burn the shared free-tier quota.
   const supabase = await createClient()
@@ -517,7 +580,20 @@ export async function getPlacementAudio(text: string) {
     return null
   }
 
+  // Only the script the server generated for this student's listening module
+  // may be synthesized. Free text here meant any student could generate
+  // unlimited audio and fill the bucket with multi-megabyte files.
+  const trimmed = (text || '').trim()
+  if (!trimmed || trimmed.length > MAX_PLACEMENT_AUDIO_CHARS) {
+    return null
+  }
+
+  const payload = verifyPlacementKey(keyToken, { userId: user.id })
+  if (!payload || payload.module !== 'listening' || payload.textHash !== hashPlacementText(trimmed)) {
+    return null
+  }
+
   // Reuse a previously synthesized clip when the same script comes up again,
   // instead of paying for a fresh TTS generation every time.
-  return await getCachedOrGenerateAudio(text)
+  return await getCachedOrGenerateAudio(trimmed)
 }

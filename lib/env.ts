@@ -14,6 +14,8 @@ const envSchema = z.object({
   // Accepts both `email@domain` and `Name <email@domain>` (the app default).
   RESEND_FROM_EMAIL: z.string().min(1).optional(),
   CPF_ENCRYPTION_KEY: z.string().min(32).optional(),
+  CPF_ENCRYPTION_KEY_PREVIOUS: z.string().min(32).optional(),
+  PLACEMENT_TOKEN_SECRET: z.string().min(32).optional(),
   MERCADOPAGO_ACCESS_TOKEN: z.string().min(1).optional(),
   MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),

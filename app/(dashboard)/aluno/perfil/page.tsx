@@ -235,6 +235,31 @@ export default function PerfilPage() {
           </form>
         </CardContent>
       </Card>
+
+      <Card className="rounded-[2rem] border-slate-100">
+        <CardContent className="space-y-4 p-8">
+          <h2 className="text-sm font-black uppercase tracking-widest text-slate-900">Seus dados</h2>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Você pode baixar uma cópia dos dados que o portal guarda sobre você: cadastro, contratos, aulas,
+            pagamentos, flashcards e testes de nível.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/api/perfil/exportar"
+              download
+              className="inline-flex h-12 items-center rounded-xl bg-slate-900 px-6 text-xs font-black uppercase tracking-widest text-white transition-colors hover:bg-slate-800"
+            >
+              Baixar meus dados
+            </a>
+            <a href="/privacidade" className="text-sm font-semibold text-blue-700 hover:underline">
+              Política de Privacidade
+            </a>
+            <a href="/termos" className="text-sm font-semibold text-blue-700 hover:underline">
+              Termos de Uso
+            </a>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
