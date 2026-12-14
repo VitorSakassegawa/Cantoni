@@ -173,8 +173,13 @@
   --color-rose-950: oklch(96.9% 0.015 12.422);
 }
 
+/* Also restored on surfaces painted with a fixed brand colour (hero banners,
+   coloured stat cards, .lms-gradient): their text was chosen for that colour. */
 .light,
-.theme-fixed {
+.theme-fixed,
+.dark .lms-gradient,
+.dark [class*="bg-[#"],
+.dark [class*="from-[#"] {
   --color-white: #fff;
   --color-slate-50: oklch(98.4% 0.003 247.858);
   --color-slate-100: oklch(96.8% 0.007 247.896);

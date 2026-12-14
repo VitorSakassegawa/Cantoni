@@ -136,10 +136,10 @@ export default function SkillsRadar({ data }: { data: SkillData[] }) {
 
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
-            <PolarGrid stroke="#e2e8f0" />
+            <PolarGrid stroke="var(--border)" />
             <PolarAngleAxis 
               dataKey="subject" 
-              tick={{ fill: '#64748b', fontSize: 10, fontWeight: 800 }} 
+              tick={{ fill: 'var(--muted-foreground)', fontSize: 10, fontWeight: 800 }} 
             />
             <PolarRadiusAxis angle={30} domain={[0, 10]} tick={false} axisLine={false} />
             
@@ -166,7 +166,8 @@ export default function SkillsRadar({ data }: { data: SkillData[] }) {
             
             <Tooltip 
               contentStyle={{ 
-                backgroundColor: '#fff', 
+                backgroundColor: 'var(--card)',
+                color: 'var(--foreground)',
                 borderRadius: '16px', 
                 border: 'none', 
                 boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',

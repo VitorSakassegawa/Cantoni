@@ -71,8 +71,13 @@ out = f'''/*
 {NL.join(dark)}
 }}
 
+/* Also restored on surfaces painted with a fixed brand colour (hero banners,
+   coloured stat cards, .lms-gradient): their text was chosen for that colour. */
 .light,
-.theme-fixed {{
+.theme-fixed,
+.dark .lms-gradient,
+.dark [class*="bg-[#"],
+.dark [class*="from-[#"] {{
   --color-white: #fff;
 {NL.join(light)}
 }}

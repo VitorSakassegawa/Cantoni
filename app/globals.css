@@ -72,13 +72,6 @@
   color: #0f172a;
 }
 
-/* Surfaces with a fixed brand colour keep white text in both themes. */
-.dark .lms-gradient,
-.dark [class*="bg-[#"],
-.dark [class*="from-[#"] {
-  --color-white: #fff;
-}
-
 /* Semantic tokens for the shared UI components (bg-background, border-border…). */
 @theme inline {
   --color-background: var(--background);
