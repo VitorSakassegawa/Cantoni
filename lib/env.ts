@@ -11,7 +11,8 @@ const envSchema = z.object({
   GOOGLE_OAUTH_SETUP_SECRET: z.string().min(1).optional(),
   GOOGLE_CALENDAR_ID: z.string().min(1).optional().default('primary'),
   RESEND_API_KEY: z.string().min(1).optional(),
-  RESEND_FROM_EMAIL: z.string().email().optional(),
+  // Accepts both `email@domain` and `Name <email@domain>` (the app default).
+  RESEND_FROM_EMAIL: z.string().min(1).optional(),
   CPF_ENCRYPTION_KEY: z.string().min(32).optional(),
   MERCADOPAGO_ACCESS_TOKEN: z.string().min(1).optional(),
   MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
@@ -41,13 +42,32 @@ export function getEnv(options?: { allowPartial?: boolean }) {
   const parsed = envSchema.safeParse(buildRawEnv())
 
   if (!parsed.success) {
-    console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors)
+    const fieldErrors = parsed.error.flatten().fieldErrors
+    console.error('Invalid environment variables:', fieldErrors)
+
+    // One malformed OPTIONAL variable must not take down unrelated routes (the
+    // payment webhook and the crons call getEnv()). Invalid values are dropped
+    // and treated as missing; each getter below still throws when a variable it
+    // actually needs is absent.
+    const raw = buildRawEnv() as Record<string, unknown>
+    for (const key of Object.keys(fieldErrors)) {
+      delete raw[key]
+    }
+
+    const retried = envSchema.safeParse(raw)
+    if (retried.success) {
+      if (options?.allowPartial ?? shouldAllowPartialEnv()) {
+        return retried.data
+      }
+      cachedEnv = retried.data
+      return cachedEnv
+    }
 
     if (!(options?.allowPartial ?? shouldAllowPartialEnv())) {
       throw new Error('Invalid environment variables for runtime execution')
     }
 
-    return buildRawEnv() as unknown as Env
+    return raw as unknown as Env
   }
 
   cachedEnv = parsed.data

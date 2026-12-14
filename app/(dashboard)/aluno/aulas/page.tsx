@@ -1,3 +1,4 @@
+import { saoPauloMonthStart } from '@/lib/dates'
 import { createClient } from '@/lib/supabase/server'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
@@ -68,7 +69,7 @@ export default async function AlunoAulasPage() {
     .order('mes', { ascending: false })
   const monthlyReschedules: MonthlyRescheduleSummary[] = remarcacoesMes || []
 
-  const currentMonth = new Date().toISOString().split('T')[0].slice(0, 8) + '01'
+  const currentMonth = saoPauloMonthStart()
   const currentMonthlyReschedules =
     monthlyReschedules.find((entry) => entry.mes === currentMonth)?.quantidade || 0
   const currentMonthlyLimit = contratoAtual?.planos?.remarca_max_mes ?? 0

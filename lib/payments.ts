@@ -1,3 +1,7 @@
+import { isDueDatePast, toSaoPauloDateString } from './dates.ts'
+
+export { toSaoPauloDateString }
+
 export type LocalPaymentStatus = 'pendente' | 'pago' | 'atrasado' | 'vencido'
 
 export type MercadoPagoAttemptState =
@@ -123,6 +127,7 @@ export function resolveLocalPaymentStatus(input: {
   currentStatus?: string | null
   dueDate?: string | null
   paidAt?: string | null
+  now?: Date
 }): LocalPaymentStatus {
   const attemptState = classifyMercadoPagoStatus(input.mercadoPagoStatus)
 
@@ -130,6 +135,16 @@ export function resolveLocalPaymentStatus(input: {
     attemptState === 'approved' ||
     ((attemptState === 'unknown' || attemptState === 'pending') &&
       (input.currentStatus === 'pago' || Boolean(input.paidAt)))
+  ) {
+    return 'pago'
+  }
+
+  // Paid outside the processor (recorded by the professor) while an earlier
+  // card/PIX attempt had failed or been cancelled: the instalment stays paid.
+  // Only a refund or chargeback of an approved payment reopens it.
+  if (
+    input.currentStatus === 'pago' &&
+    (attemptState === 'failed' || attemptState === 'cancelled')
   ) {
     return 'pago'
   }
@@ -142,8 +157,8 @@ export function resolveLocalPaymentStatus(input: {
     return input.currentStatus === 'atrasado' ? 'atrasado' : 'pendente'
   }
 
-  const dueDate = new Date(`${input.dueDate}T23:59:59`)
-  if (!Number.isNaN(dueDate.getTime()) && dueDate.getTime() < Date.now()) {
+  // Overdue from the day after the due date, in São Paulo (the server is UTC).
+  if (isDueDatePast(input.dueDate, input.now)) {
     return 'atrasado'
   }
 
@@ -185,19 +200,6 @@ export function withEffectivePaymentStatus<
     ...payment,
     effectiveStatus: getEffectivePaymentStatus(payment),
   }
-}
-
-const SAO_PAULO_DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Sao_Paulo',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
-/** Calendar date (YYYY-MM-DD) of an instant as seen in São Paulo. */
-export function toSaoPauloDateString(value: Date | string | null | undefined = new Date()) {
-  const date = value instanceof Date ? value : new Date(value ?? Date.now())
-  return SAO_PAULO_DATE_FORMAT.format(Number.isNaN(date.getTime()) ? new Date() : date)
 }
 
 /**
@@ -264,9 +266,23 @@ export function decideWebhookAction(input: {
   eventMercadoPagoId?: string | number | null
   eventStatus?: string | null
   currentStatus?: string | null
+  storedMercadoPagoStatus?: string | null
 }): WebhookDecision {
   const stored = input.storedMercadoPagoId ? String(input.storedMercadoPagoId) : null
   const event = input.eventMercadoPagoId != null ? String(input.eventMercadoPagoId) : null
+
+  // Instalment paid outside the processor (recorded by hand): no attempt was
+  // ever approved, so nothing the processor reports may reopen it. If an
+  // attempt is approved now, the student paid twice.
+  if (
+    input.currentStatus === 'pago' &&
+    'storedMercadoPagoStatus' in input &&
+    classifyMercadoPagoStatus(input.storedMercadoPagoStatus) !== 'approved'
+  ) {
+    return classifyMercadoPagoStatus(input.eventStatus) === 'approved'
+      ? { action: 'flag_duplicate', reason: 'already_paid_by_other_attempt' }
+      : { action: 'ignore', reason: 'stale_attempt' }
+  }
 
   if (!stored || !event || stored === event) {
     return { action: 'apply', adoptEventPaymentId: !stored && Boolean(event) }

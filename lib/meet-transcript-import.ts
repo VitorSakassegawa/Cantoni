@@ -1,3 +1,4 @@
+import { formatSaoPauloDate } from '@/lib/dates'
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase/server'
 import { subDays } from 'date-fns'
@@ -62,7 +63,7 @@ function normalizeStudentProfile(lesson: LessonRow) {
     name: profile?.full_name || 'Student',
     level: profile?.cefr_level || profile?.nivel || 'A1',
     lessonType: profile?.tipo_aula || 'General English',
-    date: new Date(lesson.data_hora).toLocaleDateString('pt-BR'),
+    date: formatSaoPauloDate(lesson.data_hora),
   }
 }
 

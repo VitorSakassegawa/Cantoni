@@ -7,6 +7,8 @@ import { formatCurrency, formatDateOnly } from '@/lib/utils'
 import { AlertCircle, Calendar, CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react'
 import type { StudentPaymentGroup } from '@/lib/dashboard-types'
 import WhatsAppLinkButton from '@/components/dashboard/WhatsAppLinkButton'
+import ManualPaymentButton from '@/components/dashboard/ManualPaymentButton'
+import { canReopenPayment } from '@/lib/manual-payment'
 import { buildPaymentWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp'
 
 interface PaymentListDisplayProps {
@@ -237,6 +239,22 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
                             <p className="mt-3 text-xs font-bold leading-relaxed text-slate-400">
                               {processorCopy.shortLabel}. {processorCopy.detail}
                             </p>
+                          ) : null}
+                          {installment.status !== 'pago' && installment.valor > 0 ? (
+                            <ManualPaymentButton
+                              pagamentoId={installment.id}
+                              label={`Parcela ${installment.parcela_num}/${group.totalCount} de ${group.studentName}`}
+                              valor={installment.valor}
+                              mode="marcar"
+                            />
+                          ) : null}
+                          {canReopenPayment(installment) ? (
+                            <ManualPaymentButton
+                              pagamentoId={installment.id}
+                              label={`Parcela ${installment.parcela_num}/${group.totalCount} de ${group.studentName}`}
+                              valor={installment.valor}
+                              mode="reabrir"
+                            />
                           ) : null}
                         </div>
                       )

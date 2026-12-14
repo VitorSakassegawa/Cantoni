@@ -1,12 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { isValidCronRequest } from '@/lib/cron-security'
+import { NextRequest } from 'next/server'
+import { runCronJob } from '@/lib/cron-runner'
 import { runLessonReminders } from '@/lib/lesson-reminders'
 
-export async function GET(request: NextRequest) {
-  if (!isValidCronRequest(request.headers)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
-  const result = await runLessonReminders()
-  return NextResponse.json(result)
+export async function GET(request: NextRequest) {
+  return runCronJob(request.headers, { slug: 'lembretes-aula' }, () => runLessonReminders())
 }

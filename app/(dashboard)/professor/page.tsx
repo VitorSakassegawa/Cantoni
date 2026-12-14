@@ -13,7 +13,8 @@ import CurrentDateGreeting from '@/components/dashboard/CurrentDateGreeting'
 import TranscriptImportReminder from '@/components/dashboard/TranscriptImportReminder'
 import ReschedulingRequestsList from '@/components/dashboard/ReschedulingRequestsList'
 import FinanceDash from '@/components/dashboard/FinanceDash'
-import { addMonths, startOfMonth as startOfMonthDate, endOfMonth as endOfMonthDate } from 'date-fns'
+import { addMonths } from 'date-fns'
+import { saoPauloMonthEnd, saoPauloMonthStart } from '@/lib/dates'
 import { BrainCircuit, Sparkles } from 'lucide-react'
 import NotificationFeed from '@/components/dashboard/NotificationFeed'
 import {
@@ -115,9 +116,9 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
   const pagamentosAtrasados = allPaymentsWithStatus.filter((payment) => payment.effectiveStatus === 'atrasado')
 
   // Calculate monthly total (collected)
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString()
+  const paidMonthStart = saoPauloMonthStart(today)
   const totalArrecadadoMes = pagamentosPagos
-    .filter((payment) => payment.data_pagamento && payment.data_pagamento >= startOfMonth)
+    .filter((payment) => payment.data_pagamento && payment.data_pagamento.slice(0, 10) >= paidMonthStart)
     .reduce((acc, payment) => acc + Number(payment.valor || 0), 0)
 
   const { data: alunosAtivos } = await supabase
@@ -168,8 +169,8 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
     }
   })
 
-  const currentMonthStart = startOfMonthDate(today).toISOString().split('T')[0]
-  const currentMonthEnd = endOfMonthDate(today).toISOString().split('T')[0]
+  const currentMonthStart = saoPauloMonthStart(today)
+  const currentMonthEnd = saoPauloMonthEnd(today)
   const activeStudentIds = activeContracts.map((contrato) => contrato.aluno_id).filter(Boolean) as string[]
 
   const { data: remarcacoesMes } = activeStudentIds.length

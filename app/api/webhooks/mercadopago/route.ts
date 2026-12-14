@@ -1,3 +1,4 @@
+import { formatSaoPauloDate } from '@/lib/dates'
 import { NextRequest, NextResponse } from 'next/server'
 import { payment } from '@/lib/mercadopago'
 import { createServiceClient } from '@/lib/supabase/server'
@@ -55,7 +56,7 @@ function getAlunoProfile(localPayment: WebhookLocalPaymentRecord) {
 
 function formatDateForEmail(value: string | null | undefined) {
   if (!value) {
-    return new Date().toLocaleDateString('pt-BR')
+    return formatSaoPauloDate(new Date())
   }
 
   const parsed = new Date(`${value}T12:00:00`)
@@ -147,6 +148,7 @@ export async function POST(req: NextRequest) {
         eventMercadoPagoId: mpPayment.id ?? resourceId,
         eventStatus: mpPayment.status,
         currentStatus: typedLocalPayment.status,
+        storedMercadoPagoStatus: typedLocalPayment.mercadopago_status,
       })
 
       if (decision.action === 'ignore') {

@@ -1,5 +1,6 @@
 'use server'
 
+import { formatSaoPauloDate, formatSaoPauloDateTime } from '@/lib/dates'
 import { revalidatePath } from 'next/cache'
 import { requireLessonAccess } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
@@ -48,7 +49,7 @@ export async function getAIAnalysisV2(aulaId: number, content?: string) {
     name: student?.full_name || 'Student',
     level: student?.cefr_level || student?.nivel || 'A1',
     lessonType: student?.tipo_aula || 'General English',
-    date: new Date(aula.data_hora).toLocaleDateString('pt-BR'),
+    date: formatSaoPauloDate(aula.data_hora),
     durationMinutes: aula?.duracao_minutos || 45,
   }
 
@@ -79,13 +80,7 @@ export async function enviarResumoAI(
 
   try {
     const { pt: summaryPt, en: summaryEn } = summaries
-    const dataFmt = new Date(aula.data_hora).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    const dataFmt = formatSaoPauloDateTime(aula.data_hora)
 
     // Student-facing email hides the corrections / error-pattern sections —
     // those stay teacher-only. The stored summary keeps the full version.

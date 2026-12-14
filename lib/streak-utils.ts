@@ -1,3 +1,5 @@
+import { todayInSaoPaulo } from './dates.ts'
+
 export const STUDENT_STREAK_RULES = [
   'Seu streak sobe 1 ponto quando você faz ao menos uma atividade válida em um novo dia.',
   'Atividades válidas: revisar flashcards, adicionar flashcards e enviar homework.',
@@ -48,7 +50,7 @@ export function getStreakSummary(input: {
   lastActivityDate?: string | null
   today?: string
 }) {
-  const today = input.today || new Date().toISOString().split('T')[0]
+  const today = input.today || todayInSaoPaulo()
   const countedToday = input.lastActivityDate === today
   const bestStreak = Math.max(input.bestStreak || 0, input.streakCount || 0)
   const remainingToBest = Math.max(0, bestStreak - (input.streakCount || 0))

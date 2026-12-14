@@ -1,5 +1,6 @@
 'use client'
 
+import { getContractPeriod } from '@/lib/dates'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -478,8 +479,7 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
         planoId: parseInt(planoId),
         dataInicio,
         dataFim: effectiveDataFim,
-        semestre: new Date(dataInicio).getMonth() <= 5 ? 'jan-jun' : 'jul-dez',
-        ano: new Date(dataInicio).getFullYear(),
+        ...getContractPeriod(dataInicio),
         dia_vencimento: parseInt(diaVencimento),
         forma_pagamento: formaPagamento,
         tipoContrato,

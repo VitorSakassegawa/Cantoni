@@ -1,0 +1,40 @@
+name: Uptime
+
+# Calls the public health endpoint, which runs one query against the database.
+# Two purposes:
+#   1. GitHub emails the repository owner when this workflow fails, so an
+#      outage (for example a paused Supabase project) is noticed the same day.
+#   2. The daily query counts as activity, which keeps a free-tier Supabase
+#      project from being paused for inactivity.
+#
+# GitHub disables scheduled workflows after 60 days without repository
+# activity; re-enable it from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check /api/health
+        env:
+          HEALTH_URL: ${{ vars.HEALTH_URL || 'https://cantonies.com.br/api/health' }}
+        run: |
+          for attempt in 1 2 3; do
+            status=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 30 "$HEALTH_URL" || echo 000)
+            echo "attempt $attempt: HTTP $status"
+            if [ "$status" = "200" ]; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Health check failed (last status $status). The app cannot reach its database."
+          exit 1

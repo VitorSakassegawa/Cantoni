@@ -1,3 +1,4 @@
+import { resolveContractEdit } from '@/lib/contract-edit'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logActivityBestEffort } from '@/lib/activity-log'
@@ -86,12 +87,13 @@ export async function POST(request: NextRequest) {
   const nextDiscountValue = descontoValor ?? existingContract.desconto_valor ?? 0
   const nextDiscountPercent = descontoPercentual ?? existingContract.desconto_percentual ?? 0
 
-  // Desvio de valor: se há desconto sobre o preço-padrão, a justificativa é obrigatória.
   const overrideReason = typeof motivoAjuste === 'string' ? motivoAjuste.trim() : ''
-  if (Number(nextDiscountValue || 0) > 0.005 && !overrideReason) {
+
+  // Cancelling has its own flow (credit, future lessons, calendar, documents).
+  if (nextStatus === 'cancelado' && existingContract.status !== 'cancelado') {
     return NextResponse.json(
-      { error: 'Justificativa obrigatória: o valor do contrato está abaixo do preço-padrão.' },
-      { status: 400 }
+      { error: 'Para cancelar um contrato use a opção "Cancelar contrato", que calcula saldo e aulas futuras.' },
+      { status: 409 }
     )
   }
 
@@ -113,10 +115,10 @@ export async function POST(request: NextRequest) {
     console.error('Standard value calc error (update):', error)
   }
 
-  const nextValor = Number.parseFloat(String(nextValorRaw))
+  const requestedValor = Number.parseFloat(String(nextValorRaw))
   const nextDueDay = Number.parseInt(String(nextDueDayRaw), 10)
 
-  if (Number.isNaN(nextValor) || Number.isNaN(nextDueDay)) {
+  if (Number.isNaN(requestedValor) || Number.isNaN(nextDueDay)) {
     return NextResponse.json({ error: 'Dados numericos invalidos' }, { status: 400 })
   }
 
@@ -127,14 +129,44 @@ export async function POST(request: NextRequest) {
     .eq('status', 'pago')
 
   const hasPaidPayments = (paidPaymentsCount || 0) > 0
-  const isFinancialChange =
-    Number(existingContract.valor) !== nextValor ||
-    Number(existingContract.dia_vencimento) !== nextDueDay ||
-    existingContract.forma_pagamento !== nextPaymentMethod ||
-    existingContract.data_inicio !== nextStartDate ||
-    existingContract.data_fim !== nextEndDate
+  const edit = resolveContractEdit({
+    existing: {
+      planoId: existingContract.plano_id,
+      dataInicio: existingContract.data_inicio,
+      dataFim: existingContract.data_fim,
+      tipoContrato: existingContract.tipo_contrato,
+      diasDaSemana: existingContract.dias_da_semana as number[] | null,
+      descontoValor: Number(existingContract.desconto_valor || 0),
+      descontoPercentual: Number(existingContract.desconto_percentual || 0),
+      valor: Number(existingContract.valor || 0),
+      diaVencimento: Number(existingContract.dia_vencimento),
+      formaPagamento: existingContract.forma_pagamento,
+    },
+    requested: {
+      planoId: planoId ? Number(planoId) : existingContract.plano_id,
+      dataInicio: nextStartDate,
+      dataFim: nextEndDate,
+      tipoContrato: nextContractType,
+      diasDaSemana: nextWeekdays as number[] | null,
+      descontoValor: Number(nextDiscountValue || 0),
+      descontoPercentual: Number(nextDiscountPercent || 0),
+      valor: requestedValor,
+      diaVencimento: nextDueDay,
+      formaPagamento: nextPaymentMethod,
+    },
+    hasPaidPayments,
+  })
+  // Keeps the agreed value (including applied credit) unless pricing changed.
+  const nextValor = edit.valor
 
-  if (hasPaidPayments && isFinancialChange) {
+  if (edit.requiresOverrideReason && !overrideReason) {
+    return NextResponse.json(
+      { error: 'Justificativa obrigatória: o valor do contrato está abaixo do preço-padrão.' },
+      { status: 400 }
+    )
+  }
+
+  if (edit.blockedByPaidPayments) {
     return NextResponse.json(
       {
         error:
@@ -157,7 +189,7 @@ export async function POST(request: NextRequest) {
   const remainingAmount = Math.max(0, nextValor - paidAmount)
 
   let paymentUpdates: ReturnType<typeof buildPendingPaymentUpdates> = []
-  if (!hasPaidPayments) {
+  if (edit.shouldRewriteInstallments) {
     try {
       paymentUpdates = buildPendingPaymentUpdates({
         dataInicio: nextStartDate,
@@ -201,7 +233,11 @@ export async function POST(request: NextRequest) {
 
   await serviceSupabase
     .from('contratos')
-    .update({ valor_padrao: standardValue, pricing_override_reason: overrideReason || null })
+    .update(
+      edit.pricingInputsChanged
+        ? { valor_padrao: standardValue, pricing_override_reason: overrideReason || null }
+        : { valor_padrao: standardValue }
+    )
     .eq('id', id)
 
   const { data: contrato } = await serviceSupabase

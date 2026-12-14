@@ -1,3 +1,4 @@
+import { saoPauloDayRange } from '@/lib/dates'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -55,8 +56,8 @@ export async function POST(request: NextRequest) {
     const { data: aulasImpactadas } = await supabase
       .from('aulas')
       .select('id')
-      .gte('data_hora', data_inicio + 'T00:00:00')
-      .lte('data_hora', data_fim + 'T23:59:59')
+      .gte('data_hora', saoPauloDayRange(data_inicio, data_fim).start)
+      .lte('data_hora', saoPauloDayRange(data_inicio, data_fim).end)
       .eq('status', 'agendada')
 
     if (aulasImpactadas && aulasImpactadas.length > 0) {

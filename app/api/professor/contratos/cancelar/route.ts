@@ -1,3 +1,4 @@
+import { saoPauloDayRange } from '@/lib/dates'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logActivityBestEffort } from '@/lib/activity-log'
@@ -37,8 +38,11 @@ type CancellationRpcResult = {
 }
 
 function startOfDayIso(date: string) {
-  return new Date(`${date}T00:00:00`).toISOString()
+  return new Date(saoPauloDayRange(date).start).toISOString()
 }
+
+// Creating or cancelling a contract talks to Google Calendar once per lesson.
+export const maxDuration = 60
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()

@@ -6,6 +6,8 @@ function parseBoolean(value: string | null) {
   return value === '1' || value === 'true'
 }
 
+export const maxDuration = 60
+
 export async function GET(request: NextRequest) {
   if (!isValidCronRequest(request.headers)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
