@@ -275,7 +275,11 @@ export default function LevelTestPage() {
     }
   }
 
-  async function loadModule(nextLevel: PlacementLevel, nextModule: PlacementModule) {
+  async function loadModule(
+    nextLevel: PlacementLevel,
+    nextModule: PlacementModule,
+    finishedModule?: PlacementModuleSubmission
+  ) {
     setLoading(true)
     try {
       const data = (await generatePlacementQuestions(nextLevel, nextModule)) as PlacementQuestionSet
@@ -290,6 +294,10 @@ export default function LevelTestPage() {
       setCurrentModuleData(data)
       setCurrentQuestionIndex(0)
       setCurrentSelections([])
+      // Handed in together with the module that follows it. While that one is
+      // still being generated the saved progress stays on the finished module,
+      // so a reload during the wait resumes there instead of losing the test.
+      if (finishedModule) setModuleSubmissions((previous) => [...previous, finishedModule])
       setStep('quiz')
       return true
     } catch (error) {
@@ -322,8 +330,10 @@ export default function LevelTestPage() {
   function handleAnswer(optionIndex: number) {
     if (!currentQuestion) return
 
+    // One answer per question, by position (the AI may repeat an id): the student
+    // answers the last one again after a failed load or after going back to it.
     const newSelections: PlacementSelection[] = [
-      ...currentSelections,
+      ...currentSelections.slice(0, currentQuestionIndex),
       { id: currentQuestion.id, selected: optionIndex },
     ]
     setCurrentSelections(newSelections)
@@ -352,7 +362,6 @@ export default function LevelTestPage() {
   async function finishModule(selections: PlacementSelection[]) {
     setLoading(true)
     const submission = buildSubmission(selections)
-    setModuleSubmissions((previous) => [...previous, submission])
 
     // Placar do módulo vem do SERVIDOR (correção via token), não do cliente.
     let ratio = 0
@@ -381,7 +390,7 @@ export default function LevelTestPage() {
     setAudioCurrentTime(0)
     setAudioDuration(0)
 
-    const loaded = await loadModule(nextLevel, nextModule)
+    const loaded = await loadModule(nextLevel, nextModule, submission)
     if (!loaded) {
       toast.error('Erro ao carregar o próximo módulo.')
     }

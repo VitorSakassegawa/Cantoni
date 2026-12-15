@@ -1,7 +1,7 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import ContratoRenegociacaoForm from '@/components/dashboard/ContratoRenegociacaoForm'
 import Breadcrumbs from '@/components/dashboard/Breadcrumbs'
+import ContractUnavailable from '@/components/dashboard/ContractUnavailable'
 import { createClient } from '@/lib/supabase/server'
 import type { RenegotiationPaymentSummary } from '@/lib/dashboard-types'
 
@@ -59,12 +59,11 @@ export default async function ProfessorRenegociarContratoPage({
 
   if (!contract) {
     return (
-      <div className="max-w-4xl mx-auto p-20 text-center">
-        <div className="text-slate-400 font-bold italic">Nenhum contrato elegível encontrado para este aluno.</div>
-        <Link href={`/professor/alunos/${alunoId}`} className="mt-4 inline-block text-blue-500 hover:underline">
-          Voltar
-        </Link>
-      </div>
+      <ContractUnavailable
+        alunoId={alunoId}
+        title="Renegociação de Contrato"
+        message="Nenhum contrato elegível encontrado para este aluno."
+      />
     )
   }
 
@@ -80,14 +79,11 @@ export default async function ProfessorRenegociarContratoPage({
 
   if (paidPayments.length === 0 || openPayments.length === 0) {
     return (
-      <div className="max-w-4xl mx-auto p-20 text-center">
-        <div className="text-slate-400 font-bold italic">
-          Este contrato só pode ser renegociado quando já houver ao menos uma parcela paga e outra em aberto.
-        </div>
-        <Link href={`/professor/alunos/${alunoId}`} className="mt-4 inline-block text-blue-500 hover:underline">
-          Voltar
-        </Link>
-      </div>
+      <ContractUnavailable
+        alunoId={alunoId}
+        title="Renegociação de Contrato"
+        message="Este contrato só pode ser renegociado quando já houver ao menos uma parcela paga e outra em aberto."
+      />
     )
   }
 

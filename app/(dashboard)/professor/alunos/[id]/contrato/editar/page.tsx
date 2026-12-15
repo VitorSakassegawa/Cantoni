@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import ContratoForm from '@/components/dashboard/ContratoForm'
 import Breadcrumbs from '@/components/dashboard/Breadcrumbs'
+import ContractUnavailable from '@/components/dashboard/ContractUnavailable'
 
 export default async function ProfessorEditContratoPage({
   params,
@@ -37,12 +38,11 @@ export default async function ProfessorEditContratoPage({
 
   if (error || !contrato) {
     return (
-      <div className="max-w-4xl mx-auto p-20 text-center">
-        <div className="text-slate-400 font-bold italic">Nenhum contrato ativo encontrado para este aluno.</div>
-        <Link href={`/professor/alunos/${aluno_id}`} className="mt-4 inline-block text-blue-500 hover:underline">
-          Voltar
-        </Link>
-      </div>
+      <ContractUnavailable
+        alunoId={aluno_id}
+        title="Edição Acadêmica"
+        message="Nenhum contrato ativo encontrado para este aluno."
+      />
     )
   }
 

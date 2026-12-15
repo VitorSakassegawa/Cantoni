@@ -63,6 +63,23 @@ const lastAnswered = parsePlacementProgress(
 assert.ok(lastAnswered)
 assert.equal(lastAnswered.selections.length, 2)
 
+// Reload while the second module is still being generated: the first one is fully
+// answered and not handed in yet, so it resumes on its last question.
+const waitingNext = parsePlacementProgress(
+  raw({
+    module: 'grammar',
+    questionIndex: 2,
+    selections: [{ id: 1, selected: 0 }, { id: 2, selected: 1 }, { id: 3, selected: 2 }],
+    submissions: [],
+  }),
+  NOW
+)
+assert.ok(waitingNext)
+assert.equal(waitingNext.module, 'grammar')
+assert.equal(waitingNext.questionIndex, 2)
+assert.equal(waitingNext.selections.length, 2)
+assert.equal(waitingNext.submissions.length, 0)
+
 // Finished modules must match the module in progress (reading is the 2nd).
 assert.equal(parsePlacementProgress(raw({ submissions: [] }), NOW), null)
 assert.equal(parsePlacementProgress(raw({ module: 'grammar' }), NOW), null)
