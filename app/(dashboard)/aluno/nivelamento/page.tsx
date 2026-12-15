@@ -304,7 +304,7 @@ export default async function AlunoNivelamentoPage() {
                 const skillSummary = summarizePlacementSkills(answers)
 
                 return (
-                  <div key={test.id} className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
+                  <div key={test.id} className="rounded-[2rem] border border-slate-100 bg-white p-4 shadow-sm sm:p-6">
                     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                       <div className="space-y-2">
                         <p className="text-xs font-black uppercase tracking-widest text-blue-500">
@@ -361,7 +361,7 @@ export default async function AlunoNivelamentoPage() {
 
                     {answers.length > 0 && answers[0].question ? (
                       <details className="mt-6 overflow-hidden rounded-3xl border border-slate-100 bg-slate-50/80">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
+                        <summary className="flex cursor-pointer list-none flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
                           <div className="space-y-2">
                             <p className="text-xs font-black uppercase tracking-widest text-slate-400">
                               Detalhamento das respostas
@@ -381,7 +381,7 @@ export default async function AlunoNivelamentoPage() {
                           </span>
                         </summary>
 
-                        <div className="space-y-6 border-t border-slate-100 px-5 py-5">
+                        <div className="space-y-6 border-t border-slate-100 px-3 py-4 sm:px-5 sm:py-5">
                           {groupPlacementAnswersByModule(answers).map((group) => {
                             const groupWrong = group.items.filter((item) => item.correct === false).length
                             return (
@@ -398,11 +398,11 @@ export default async function AlunoNivelamentoPage() {
                                   {group.items.map((answer, index) => (
                                     <div
                                       key={`${test.id}-${group.module}-${index}`}
-                                      className={`rounded-3xl border px-5 py-5 ${
+                                      className={`min-w-0 rounded-3xl border px-3 py-4 sm:px-5 sm:py-5 ${
                                         answer.correct ? 'border-emerald-100 bg-emerald-50/60' : 'border-rose-100 bg-rose-50/60'
                                       }`}
                                     >
-                                      <div className="flex items-start gap-4">
+                                      <div className="flex items-start gap-3 sm:gap-4">
                                         <div
                                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${
                                             answer.correct ? 'bg-emerald-500' : 'bg-rose-500'
@@ -410,11 +410,11 @@ export default async function AlunoNivelamentoPage() {
                                         >
                                           {answer.correct ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                                         </div>
-                                        <div className="space-y-3">
+                                        <div className="min-w-0 flex-1 space-y-3 break-words">
                                           <p className="text-sm font-bold leading-relaxed text-slate-900">
                                             {index + 1}. {answer.question || 'Questão sem texto disponível'}
                                           </p>
-                                          <div className="space-y-1 rounded-2xl bg-white/70 p-4">
+                                          <div className="space-y-1 rounded-2xl bg-white/70 p-3 sm:p-4">
                                             <p className={`text-xs font-semibold ${answer.correct ? 'text-emerald-700' : 'text-rose-700'}`}>
                                               <span className="mr-2 text-[11px] font-black uppercase tracking-widest opacity-70">
                                                 Sua resposta:

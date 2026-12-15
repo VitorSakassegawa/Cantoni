@@ -88,12 +88,12 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
             />
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <select 
               name="status"
               aria-label="Status da aula" 
               defaultValue={status}
-              className="h-10 px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+              className="h-10 w-full sm:w-auto px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
             >
               <option value="">Todos os Status</option>
               <option value="agendada">Agendadas</option>
@@ -106,7 +106,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
               name="periodo"
               aria-label="Período"
               defaultValue={showAll ? 'todas' : ''}
-              className="h-10 px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+              className="h-10 w-full sm:w-auto px-4 rounded-xl border-slate-50 bg-slate-50 text-xs font-black uppercase tracking-widest text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
             >
               <option value="">Recentes e em aberto</option>
               <option value="todas">Todo o histórico</option>

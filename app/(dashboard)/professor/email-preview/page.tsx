@@ -48,7 +48,7 @@ export default async function EmailPreviewPage() {
           <a
             key={template.slug}
             href={`#${template.slug}`}
-            className="glass-card rounded-[2rem] border-none p-6 shadow-lg shadow-blue-900/5 transition-transform hover:-translate-y-1"
+            className="glass-card min-w-0 rounded-[2rem] border-none p-6 shadow-lg shadow-blue-900/5 transition-transform hover:-translate-y-1"
           >
             <div className="mb-4 flex items-center gap-3">
               <div className="rounded-2xl bg-blue-50 p-3 text-blue-600">
