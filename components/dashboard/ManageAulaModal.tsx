@@ -239,7 +239,7 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
                 <Button
                   onClick={() => setConfirmConcluir(true)}
                   disabled={completing || markingFalta}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest px-6 h-12 rounded-xl shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-widest px-6 h-12 rounded-xl shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
                 >
                   {completing ? 'Processando...' : 'Concluir aula'}
                 </Button>
@@ -342,7 +342,7 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
                       <Button
                         onClick={() => void handleSendSummary()}
                         disabled={summarizing || loading}
-                        className="bg-emerald-600 text-white font-black text-[11px] uppercase tracking-widest h-9 rounded-lg gap-2 shadow-md shadow-emerald-600/10 hover:bg-emerald-700 transition-all"
+                        className="bg-emerald-700 text-white font-black text-[11px] uppercase tracking-widest h-9 rounded-lg gap-2 shadow-md shadow-emerald-600/10 hover:bg-emerald-800 transition-all"
                       >
                         {summarizing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
                         {summarizing ? 'Enviando...' : 'Revisado: enviar resumo'}
@@ -549,7 +549,7 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
           <Button
             onClick={() => void doConcluir()}
             disabled={completing}
-            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2"
+            className="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold gap-2"
           >
             {completing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
             {completing ? 'Processando...' : 'Confirmar conclusão'}

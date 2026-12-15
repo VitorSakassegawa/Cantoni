@@ -118,7 +118,7 @@ export default function ReviewRescheduleModal({ aula, open, onOpenChange, onSucc
               Rejeitar
             </Button>
             <Button 
-              className="col-span-1 h-12 rounded-2xl bg-emerald-600 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/20 hover:bg-emerald-700" 
+              className="col-span-1 h-12 rounded-2xl bg-emerald-700 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/20 hover:bg-emerald-800" 
               onClick={handleApprove} 
               disabled={loading}
             >

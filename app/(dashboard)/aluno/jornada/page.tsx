@@ -74,7 +74,7 @@ function rarityClasses(rarity: AchievementRarity, unlocked: boolean) {
     default:
       return {
         card: 'border-emerald-200 bg-emerald-50/80 shadow-lg shadow-emerald-200/25',
-        icon: 'bg-emerald-600 text-white',
+        icon: 'bg-emerald-700 text-white',
         badge: 'success' as const,
         glow: '',
       }
@@ -258,7 +258,7 @@ export default async function AlunoJornadaPage() {
       title: 'Uma atividade válida já mantém seu streak',
       description: streakRules[0] || 'Basta uma ação válida em um novo dia para contar na sequência.',
       tone: 'border-emerald-100 bg-emerald-50/80 text-emerald-700',
-      iconTone: 'bg-emerald-600 text-white',
+      iconTone: 'bg-emerald-700 text-white',
     },
     {
       id: 'same-day',
@@ -351,7 +351,7 @@ export default async function AlunoJornadaPage() {
         <div className="rounded-[2rem] border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-emerald-50 p-6 shadow-xl shadow-emerald-200/25">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-lg shadow-emerald-600/20">
                 <WandSparkles className="h-6 w-6" />
               </div>
               <div>

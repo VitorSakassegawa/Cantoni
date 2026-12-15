@@ -199,7 +199,7 @@ export default function PerfilPage() {
         </div>
         <div className="space-y-1">
           <p className="font-black text-amber-900 text-sm uppercase tracking-tight">Privacidade e Dados</p>
-          <p className="text-xs text-amber-800/70 font-medium leading-relaxed">
+          <p className="text-xs text-amber-800 font-medium leading-relaxed">
             Garantimos a proteção dos seus dados cadastrais (CPF e Nascimento) conforme a LGPD. Estas informações são necessárias para a emissão de contratos e controle acadêmico.
           </p>
         </div>

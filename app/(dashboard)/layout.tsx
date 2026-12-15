@@ -74,6 +74,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="app-bg-decor relative min-h-screen overflow-x-hidden bg-[var(--background)] lg:flex">
+      <a href="#conteudo" className="skip-link">
+        Pular para o conteúdo
+      </a>
 
       <div className="sticky top-0 z-30 overflow-x-hidden border-b border-white/40 bg-white/70 px-4 py-4 shadow-lg shadow-blue-900/5 backdrop-blur-2xl lg:hidden">
         <div className="flex items-center justify-between gap-4">
@@ -112,7 +115,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <div className="flex w-full items-center justify-center px-4">
                 <Logo src="/logo-cantoni.svg" fallbackAvatar="C" />
               </div>
-              <p className="max-w-[140px] text-xs font-black uppercase leading-tight tracking-[0.2em] text-blue-400">
+              <p className="max-w-[140px] text-xs font-black uppercase leading-tight tracking-[0.2em] text-blue-600">
                 Portal acadêmico
               </p>
             </div>
@@ -127,7 +130,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-black tracking-tight text-blue-900">{profile?.full_name}</p>
-                <p className="text-[11px] font-black uppercase tracking-widest text-blue-400">
+                <p className="text-[11px] font-black uppercase tracking-widest text-blue-600">
                   {isProfessor ? 'Professor' : 'Aluno'}
                 </p>
               </div>
@@ -151,7 +154,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 overflow-x-hidden">
+      <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 overflow-x-hidden outline-none">
         <div className="mobile-safe-bottom min-w-0 max-w-full px-4 py-4 sm:px-6 lg:p-8">
           <OfflineStatusBar />
           <PwaInstallPrompt />

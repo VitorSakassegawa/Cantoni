@@ -748,7 +748,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
               <div className="flex flex-col items-center gap-4 rounded-[2.5rem] border border-amber-100 bg-amber-50 p-10 text-center">
                 <AlertCircle className="h-12 w-12 text-amber-500" />
                 <h3 className="text-xl font-black tracking-tight text-amber-900">Finalizar cadastro: novo contrato</h3>
-                <p className="max-w-md font-medium text-amber-800/70">
+                <p className="max-w-md font-medium text-amber-800">
                   Para que o aluno possa acessar aulas, pagamentos e documentos, configure abaixo o contrato inicial.
                 </p>
               </div>
@@ -1071,7 +1071,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
             </CardContent>
           </Card>
 
-          <div className="flex flex-col gap-6 border-t border-slate-100 pt-10 opacity-70 transition-opacity hover:opacity-100 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-6 border-t border-slate-100 pt-10 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
                 <Trash2 className="h-5 w-5" />

@@ -113,7 +113,7 @@ export default function CancelContractButton(props: CancelContractButtonProps) {
         type="button"
         variant="outline"
         disabled
-        className="h-10 rounded-xl border-rose-200 px-4 text-xs font-black uppercase tracking-widest text-rose-400"
+        className="h-10 rounded-xl border-rose-200 px-4 text-xs font-black uppercase tracking-widest text-rose-700"
       >
         Contrato cancelado
       </Button>

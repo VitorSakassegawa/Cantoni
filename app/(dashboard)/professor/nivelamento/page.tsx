@@ -223,6 +223,7 @@ export default function ProfessorNivelamentoPage() {
           <input 
             type="text" 
             placeholder="Buscar aluno..."
+            aria-label="Buscar aluno"
             className="w-full pl-12 pr-6 py-4 rounded-2xl bg-white border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-sm shadow-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}

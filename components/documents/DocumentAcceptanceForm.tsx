@@ -72,7 +72,7 @@ export default function DocumentAcceptanceForm({
         Confirmo meu aceite digital desta versão específica do documento e reconheço o registro de data, versão e evidências técnicas.
       </label>
 
-      <button type="submit" disabled={loading} className="inline-flex h-12 items-center justify-center rounded-2xl bg-emerald-600 px-5 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-emerald-700 disabled:opacity-50">
+      <button type="submit" disabled={loading} className="inline-flex h-12 items-center justify-center rounded-2xl bg-emerald-700 px-5 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-emerald-800 disabled:opacity-50">
         {loading ? 'Registrando...' : 'Registrar aceite'}
       </button>
     </form>

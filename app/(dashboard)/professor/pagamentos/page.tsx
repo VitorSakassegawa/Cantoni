@@ -134,7 +134,7 @@ export default async function PagamentosPage() {
                 <p className="text-4xl font-black tracking-tighter text-rose-600">
                   {atrasados.length}
                 </p>
-                <p className="text-xs font-black uppercase tracking-widest text-rose-400">
+                <p className="text-xs font-black uppercase tracking-widest text-rose-700">
                   Faturas em atraso
                 </p>
               </div>
@@ -158,7 +158,7 @@ export default async function PagamentosPage() {
                 <p className="text-4xl font-black tracking-tighter text-amber-600">
                   {pendentes.length}
                 </p>
-                <p className="text-xs font-black uppercase tracking-widest text-amber-400">
+                <p className="text-xs font-black uppercase tracking-widest text-amber-700">
                   Faturas pendentes
                 </p>
               </div>
@@ -182,7 +182,7 @@ export default async function PagamentosPage() {
                 <p className="text-4xl font-black tracking-tighter text-emerald-600">
                   {formatCurrency(totalRecebido)}
                 </p>
-                <p className="text-xs font-black uppercase tracking-widest text-emerald-400">
+                <p className="text-xs font-black uppercase tracking-widest text-emerald-700">
                   Total arrecadado
                 </p>
               </div>

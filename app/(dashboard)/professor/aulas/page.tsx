@@ -82,6 +82,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
             <Input 
               name="search" 
+              aria-label="Buscar aluno"
               defaultValue={search} 
               placeholder="Buscar aluno..." 
               className="h-10 pl-10 w-64 rounded-xl border-slate-50 bg-slate-50 focus:bg-white transition-all text-xs font-bold" 

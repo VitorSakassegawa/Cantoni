@@ -892,7 +892,7 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
               <Label htmlFor="motivo-ajuste" className="text-xs font-black uppercase tracking-[0.15em] text-amber-700 flex items-center gap-2">
                 <AlertTriangle className="w-3.5 h-3.5" /> Justificativa do desconto (obrigatória)
               </Label>
-              <p className="text-[11px] font-medium text-amber-800/70">
+              <p className="text-[11px] font-medium text-amber-800">
                 O valor final ({formatCurrency(grossFinalValue)}) está abaixo do preço-padrão ({formatCurrency(baseValue)}). Explique o motivo do ajuste para registro.
               </p>
               <textarea

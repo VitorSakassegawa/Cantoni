@@ -619,7 +619,7 @@ export default function ProfessorAtividadesPage() {
                 <Button
                   onClick={() => void handleSalvarDraft()}
                   disabled={saving || draft.questoes.length === 0}
-                  className="h-12 px-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest"
+                  className="h-12 px-8 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-widest"
                 >
                   {saving ? 'Salvando...' : `Salvar no repositório (${draft.questoes.length})`}
                 </Button>
@@ -771,7 +771,7 @@ export default function ProfessorAtividadesPage() {
                           <Button
                             onClick={() => void handleCorrigir(atr)}
                             disabled={gradingId === atr.id}
-                            className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] uppercase tracking-widest"
+                            className="h-10 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-[11px] uppercase tracking-widest"
                           >
                             {gradingId === atr.id ? 'Salvando...' : 'Concluir correção'}
                           </Button>
