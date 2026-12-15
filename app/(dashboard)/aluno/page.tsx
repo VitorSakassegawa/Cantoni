@@ -1,3 +1,4 @@
+import type { Route } from 'next'
 import { createClient } from '@/lib/supabase/server'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
@@ -255,7 +256,7 @@ export default async function AlunoDashboard() {
                   </div>
                 </div>
                 <Link
-                  href={card.href}
+                  href={card.href as Route}
                   className={`inline-flex h-10 items-center justify-center rounded-xl px-6 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all ${card.buttonTone}`}
                 >
                   {card.actionLabel}

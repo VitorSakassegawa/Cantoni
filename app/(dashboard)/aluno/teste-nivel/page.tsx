@@ -40,6 +40,8 @@ import type {
   PlacementSelection,
 } from '@/lib/dashboard-types'
 
+import { parsePlacementProgress, placementProgressKey, type PlacementProgress } from '@/lib/placement-progress'
+
 type PlacementStep = 'intro' | 'auto-eval' | 'quiz' | 'result'
 
 const SKILL_LABELS: Record<string, string> = {
@@ -115,6 +117,7 @@ export default function LevelTestPage() {
   const [eligibility, setEligibility] = useState<PlacementEligibilityResult | null>(null)
   const [eligibilityLoading, setEligibilityLoading] = useState(true)
   const [phraseIndex, setPhraseIndex] = useState(0)
+  const [userId, setUserId] = useState<string | null>(null)
 
   useEffect(() => {
     return () => {
@@ -122,8 +125,30 @@ export default function LevelTestPage() {
     }
   }, [])
 
-  // Answers live only in this tab. Closing or reloading mid-test loses them and
-  // spends the attempt, so ask the browser to confirm before leaving.
+  // Keeps the test in progress in this browser, so a reload, a closed tab or a
+  // dropped connection resumes at the same question instead of losing the answers.
+  useEffect(() => {
+    if (!userId || step !== 'quiz' || !currentModuleData || questions.length === 0) return
+    const progress: PlacementProgress = {
+      version: 1,
+      savedAt: Date.now(),
+      currentLevel,
+      module,
+      moduleData: currentModuleData,
+      questionIndex: currentQuestionIndex,
+      selections: currentSelections,
+      submissions: moduleSubmissions,
+      playCount,
+    }
+    try {
+      window.localStorage.setItem(placementProgressKey(userId), JSON.stringify(progress))
+    } catch {
+      // Storage full or blocked (private mode): the test still works, just without resume.
+    }
+  }, [userId, step, currentLevel, module, currentModuleData, questions, currentQuestionIndex, currentSelections, moduleSubmissions, playCount])
+
+  // Progress is saved as the student answers, but still confirm before leaving:
+  // the listening audio and the timer of the attempt do not pause.
   useEffect(() => {
     if (step !== 'quiz') return
     const warn = (event: BeforeUnloadEvent) => {
@@ -164,6 +189,8 @@ export default function LevelTestPage() {
         return
       }
 
+      setUserId(user.id)
+
       const [{ data: profile }, { data: contracts }, { data: latestResult }, { data: invites }] = await Promise.all([
         supabase.from('profiles').select('placement_test_completed').eq('id', user.id).single(),
         supabase.from('contratos').select('status, data_inicio, data_fim').eq('aluno_id', user.id).neq('status', 'cancelado'),
@@ -181,14 +208,36 @@ export default function LevelTestPage() {
           .eq('status', 'pending'),
       ])
 
-      setEligibility(
-        evaluatePlacementEligibility({
+      const nextEligibility = evaluatePlacementEligibility({
           placementTestCompleted: profile?.placement_test_completed,
           latestResultAt: latestResult?.created_at || null,
           contracts: (contracts || []) as Array<{ status?: string | null; data_inicio?: string | null; data_fim?: string | null }>,
           invites: (invites || []) as Array<{ status?: string | null; valid_from?: string | null; valid_until?: string | null }>,
         })
-      )
+      setEligibility(nextEligibility)
+
+      // Resume a test left halfway, if it is still within the grading window.
+      const storageKey = placementProgressKey(user.id)
+      let saved: PlacementProgress | null = null
+      try {
+        saved = parsePlacementProgress(window.localStorage.getItem(storageKey), Date.now())
+        if (!saved || !nextEligibility.allowed) window.localStorage.removeItem(storageKey)
+      } catch {
+        saved = null
+      }
+      if (saved && nextEligibility.allowed) {
+        setCurrentLevel(saved.currentLevel)
+        setModule(saved.module)
+        setQuestions(saved.moduleData.questions)
+        setCurrentModuleData(saved.moduleData)
+        setCurrentQuestionIndex(saved.questionIndex)
+        setCurrentSelections(saved.selections)
+        setModuleSubmissions(saved.submissions)
+        setPlayCount(saved.playCount)
+        setStep('quiz')
+        toast.success('Teste retomado de onde você parou.')
+      }
+
       setEligibilityLoading(false)
     }
 
@@ -217,7 +266,20 @@ export default function LevelTestPage() {
     []
   )
 
-  async function loadModule(nextLevel: PlacementLevel, nextModule: PlacementModule) {
+  function clearSavedProgress() {
+    if (!userId) return
+    try {
+      window.localStorage.removeItem(placementProgressKey(userId))
+    } catch {
+      // nothing to clear
+    }
+  }
+
+  async function loadModule(
+    nextLevel: PlacementLevel,
+    nextModule: PlacementModule,
+    finishedModule?: PlacementModuleSubmission
+  ) {
     setLoading(true)
     try {
       const data = (await generatePlacementQuestions(nextLevel, nextModule)) as PlacementQuestionSet
@@ -232,6 +294,10 @@ export default function LevelTestPage() {
       setCurrentModuleData(data)
       setCurrentQuestionIndex(0)
       setCurrentSelections([])
+      // Handed in together with the module that follows it. While that one is
+      // still being generated the saved progress stays on the finished module,
+      // so a reload during the wait resumes there instead of losing the test.
+      if (finishedModule) setModuleSubmissions((previous) => [...previous, finishedModule])
       setStep('quiz')
       return true
     } catch (error) {
@@ -248,6 +314,7 @@ export default function LevelTestPage() {
       toast.error(eligibility?.description || 'Novo teste ainda não liberado.')
       return
     }
+    clearSavedProgress()
     setModuleSubmissions([])
     setCurrentSelections([])
     setResult(null)
@@ -263,8 +330,10 @@ export default function LevelTestPage() {
   function handleAnswer(optionIndex: number) {
     if (!currentQuestion) return
 
+    // One answer per question, by position (the AI may repeat an id): the student
+    // answers the last one again after a failed load or after going back to it.
     const newSelections: PlacementSelection[] = [
-      ...currentSelections,
+      ...currentSelections.slice(0, currentQuestionIndex),
       { id: currentQuestion.id, selected: optionIndex },
     ]
     setCurrentSelections(newSelections)
@@ -293,7 +362,6 @@ export default function LevelTestPage() {
   async function finishModule(selections: PlacementSelection[]) {
     setLoading(true)
     const submission = buildSubmission(selections)
-    setModuleSubmissions((previous) => [...previous, submission])
 
     // Placar do módulo vem do SERVIDOR (correção via token), não do cliente.
     let ratio = 0
@@ -322,7 +390,7 @@ export default function LevelTestPage() {
     setAudioCurrentTime(0)
     setAudioDuration(0)
 
-    const loaded = await loadModule(nextLevel, nextModule)
+    const loaded = await loadModule(nextLevel, nextModule, submission)
     if (!loaded) {
       toast.error('Erro ao carregar o próximo módulo.')
     }
@@ -339,6 +407,7 @@ export default function LevelTestPage() {
         modules: allModules,
         attemptedLevel: currentLevel,
       })) as PlacementEvaluationResult
+      clearSavedProgress()
       setResult(evaluation)
       setStep('result')
     } catch (error) {
@@ -390,6 +459,7 @@ export default function LevelTestPage() {
   }
 
   function restartFlow() {
+    clearSavedProgress()
     setStep('intro')
     setCurrentLevel('A1')
     setModule('grammar')

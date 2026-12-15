@@ -1,21 +1,26 @@
 import { createClient } from '@/lib/supabase/server'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
+import type { Route } from 'next'
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Pagination } from '@/components/ui/pagination'
 import { formatDateOnly } from '@/lib/utils'
 import { UserPlus, Search, GraduationCap, Calendar, Mail, Phone, ExternalLink, BookOpen } from 'lucide-react'
 import { withEffectivePaymentStatus } from '@/lib/payments'
 import type { ProfessorContractSummary, StudentListProfile } from '@/lib/dashboard-types'
 
-export default async function AlunosPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+const PAGE_SIZE = 24
+
+export default async function AlunosPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { q } = await searchParams
+  const { q, page: pageParam } = await searchParams
+  const requestedPage = Math.max(1, Number.parseInt(pageParam || '1', 10) || 1)
   const query = (q || '').trim()
   // sanitiza para o parser de .or() do PostgREST (vírgula e parênteses são separadores)
   const safeQuery = query.replace(/[,()]/g, ' ').trim()
@@ -23,19 +28,37 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
   let alunosQuery = supabase
     .from('profiles')
     // Only what the list shows; '*' also pulled the encrypted CPF of every student.
-    .select('id, full_name, email, phone, birth_date')
+    .select('id, full_name, email, phone, birth_date', { count: 'exact' })
     .eq('role', 'aluno')
     .order('full_name')
+    .range((requestedPage - 1) * PAGE_SIZE, requestedPage * PAGE_SIZE - 1)
   if (safeQuery) {
     alunosQuery = alunosQuery.or(`full_name.ilike.%${safeQuery}%,email.ilike.%${safeQuery}%`)
   }
   // The two reads do not depend on each other: run them together.
-  const [{ data: alunos }, { data: contratos }] = await Promise.all([
+  const [{ data: alunos, count: totalAlunos }, { data: contratos }] = await Promise.all([
     alunosQuery,
     supabase.from('contratos').select('*, planos(*), pagamentos(*)').eq('status', 'ativo'),
   ])
   const studentList = (alunos as StudentListProfile[] | null | undefined) || []
   const activeContracts = (contratos as ProfessorContractSummary[] | null | undefined) || []
+  const total = totalAlunos ?? studentList.length
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  // A page past the end (stale link, list shrank) goes back to the last one.
+  if (requestedPage > pageCount) {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    if (pageCount > 1) params.set('page', String(pageCount))
+    const qs = params.toString()
+    redirect(qs ? `/professor/alunos?${qs}` : '/professor/alunos')
+  }
+  const hrefForPage = (target: number) => {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    if (target > 1) params.set('page', String(target))
+    const qs = params.toString()
+    return (qs ? `/professor/alunos?${qs}` : '/professor/alunos') as Route
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 pb-20 animate-fade-in">
@@ -83,7 +106,7 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
       {/* Contagem de resultados da busca */}
       {query ? (
         <p className="-mt-4 text-sm font-semibold text-slate-500">
-          {studentList.length} resultado{studentList.length === 1 ? '' : 's'} para “{query}”
+          {total} resultado{total === 1 ? '' : 's'} para “{query}”
         </p>
       ) : null}
 
@@ -212,6 +235,8 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
           </div>
         )}
       </div>
+
+      <Pagination page={requestedPage} pageCount={pageCount} hrefFor={hrefForPage} label="Páginas de alunos" />
     </div>
   )
 }

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { generateAIContent, generateAIContentFromFile, extractAndParseJSON } from '@/lib/ai'
+import { activityDraftSchema, parseAIPayload } from '@/lib/ai-schemas'
 import {
   ATIVIDADE_NIVEIS,
   QUESTAO_TIPOS,
@@ -75,7 +76,7 @@ ${formatos}
   const response = await generateAIContent(prompt, undefined, 'application/json')
   if (!response) throw new Error('A IA não retornou conteúdo. Tente novamente.')
 
-  const parsed = extractAndParseJSON(response) as { titulo?: unknown; questoes?: unknown }
+  const parsed = parseAIPayload(activityDraftSchema, extractAndParseJSON(response), 'a atividade')
   const questoes = validateQuestoes(parsed?.questoes)
   if (questoes.length < Math.min(2, total)) {
     throw new Error('A IA gerou questões inválidas demais. Tente gerar novamente.')
@@ -146,7 +147,7 @@ ${formatos}
   })
   if (!response) throw new Error('A IA não conseguiu ler o PDF. Tente novamente.')
 
-  const parsed = extractAndParseJSON(response) as { titulo?: unknown; questoes?: unknown }
+  const parsed = parseAIPayload(activityDraftSchema, extractAndParseJSON(response), 'a atividade')
   const questoes = validateQuestoes(parsed?.questoes)
   if (questoes.length === 0) {
     throw new Error('Nenhuma questão válida foi extraída deste PDF. Confira se ele contém exercícios.')

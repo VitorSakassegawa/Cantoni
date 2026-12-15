@@ -1,3 +1,4 @@
+import type { Route } from 'next'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 
@@ -21,7 +22,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
               <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
             ) : null}
             {item.href && !isLast ? (
-              <Link href={item.href} className="transition-colors hover:text-blue-600">
+              <Link href={item.href as Route} className="transition-colors hover:text-blue-600">
                 {item.label}
               </Link>
             ) : (

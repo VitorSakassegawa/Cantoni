@@ -11,13 +11,21 @@ import ManualPaymentButton from '@/components/dashboard/ManualPaymentButton'
 import { canReopenPayment } from '@/lib/manual-payment'
 import { buildPaymentWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp'
 
+const PAGE_SIZE = 20
+
 interface PaymentListDisplayProps {
   groups: StudentPaymentGroup[]
 }
 
 export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null)
-  const [filter, setFilter] = useState<'todos' | 'em_dia' | 'atrasado'>('todos')
+  const [filter, setFilterState] = useState<'todos' | 'em_dia' | 'atrasado'>('todos')
+  // Long lists render in steps so the page stays light as contracts pile up.
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const setFilter = (next: 'todos' | 'em_dia' | 'atrasado') => {
+    setFilterState(next)
+    setVisibleCount(PAGE_SIZE)
+  }
 
   const filteredGroups = groups.filter((group) => {
     if (filter === 'todos') return true
@@ -25,6 +33,9 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
     if (filter === 'atrasado') return group.status === 'Atrasado'
     return true
   })
+
+  const visibleGroups = filteredGroups.slice(0, visibleCount)
+  const hiddenCount = filteredGroups.length - visibleGroups.length
 
   const toggleExpand = (id: number) => {
     setExpandedId((prev) => (prev === id ? null : id))
@@ -55,6 +66,8 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
       <div className="w-fit rounded-2xl bg-slate-100 p-1">
         <div className="flex gap-2">
           <button
+            type="button"
+            aria-pressed={filter === 'todos'}
             onClick={() => setFilter('todos')}
             className={`rounded-xl px-4 py-2 text-xs font-black uppercase tracking-[0.1em] transition-all ${
               filter === 'todos'
@@ -65,6 +78,8 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
             Todos ({groups.length})
           </button>
           <button
+            type="button"
+            aria-pressed={filter === 'em_dia'}
             onClick={() => setFilter('em_dia')}
             className={`rounded-xl px-4 py-2 text-xs font-black uppercase tracking-[0.1em] transition-all ${
               filter === 'em_dia'
@@ -75,6 +90,8 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
             Em dia ({groups.filter((group) => group.status === 'Em dia').length})
           </button>
           <button
+            type="button"
+            aria-pressed={filter === 'atrasado'}
             onClick={() => setFilter('atrasado')}
             className={`rounded-xl px-4 py-2 text-xs font-black uppercase tracking-[0.1em] transition-all ${
               filter === 'atrasado'
@@ -88,7 +105,7 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
       </div>
 
       <div className="grid gap-4">
-        {filteredGroups.map((group) => {
+        {visibleGroups.map((group) => {
           const whatsappHref = getWhatsAppHref(group)
 
           return (
@@ -97,8 +114,18 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
               className="group overflow-hidden rounded-[2rem] border border-slate-100 bg-white transition-all hover:shadow-xl hover:shadow-blue-900/5"
             >
               <div
+                role="button"
+                tabIndex={0}
+                aria-expanded={expandedId === group.contratoId}
                 onClick={() => toggleExpand(group.contratoId)}
-                className="cursor-pointer p-6 transition-colors hover:bg-slate-50"
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    toggleExpand(group.contratoId)
+                  }
+                }}
+                className="cursor-pointer p-6 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
               >
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex items-center gap-6">
@@ -266,6 +293,18 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
           )
         })}
       </div>
+
+      {hiddenCount > 0 ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            className="inline-flex h-11 items-center rounded-2xl border-2 border-slate-100 bg-white px-6 text-xs font-black uppercase tracking-widest text-slate-600 transition-colors hover:bg-slate-50"
+          >
+            Mostrar mais {Math.min(PAGE_SIZE, hiddenCount)} de {hiddenCount}
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

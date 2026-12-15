@@ -1,5 +1,6 @@
 'use client'
 
+import type { Route } from 'next'
 import { useState } from 'react'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
@@ -93,7 +94,7 @@ export default function NotificationFeed({
 
                   {item.href ? (
                     <Link
-                      href={item.href}
+                      href={item.href as Route}
                       className="inline-flex shrink-0 items-center gap-1 text-[11px] font-black uppercase tracking-widest text-blue-600 transition-colors hover:text-blue-800"
                     >
                       {item.actionLabel || 'Abrir'}

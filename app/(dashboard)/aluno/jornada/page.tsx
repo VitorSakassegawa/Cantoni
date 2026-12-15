@@ -1,3 +1,4 @@
+import type { Route } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -420,7 +421,7 @@ export default async function AlunoJornadaPage() {
               {xpRules.map((rule) => (
                 <Link
                   key={rule.id}
-                  href={rule.href}
+                  href={rule.href as Route}
                   className="group rounded-3xl border border-slate-100 bg-slate-50 px-5 py-5 transition-all hover:-translate-y-1 hover:border-blue-200 hover:bg-blue-50/70"
                 >
                   <div className="flex items-center justify-between gap-4">
@@ -531,7 +532,7 @@ export default async function AlunoJornadaPage() {
                       <p className="text-sm font-medium leading-relaxed text-slate-500">{mission.description}</p>
                     </div>
                     <Link
-                      href={mission.href}
+                      href={mission.href as Route}
                       className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-700"
                     >
                       {mission.actionLabel}

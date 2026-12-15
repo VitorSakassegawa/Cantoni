@@ -89,6 +89,8 @@ const nextConfig: NextConfig = {
   // Memoises components at build time, so hand-written useMemo/useCallback
   // are no longer needed for render performance.
   reactCompiler: true,
+  // Link href and router.push are checked against the real routes at build time.
+  typedRoutes: true,
   experimental: {
     serverActions: {
       // Default is 1MB; the activity PDF import sends the file through a
