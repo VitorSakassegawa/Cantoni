@@ -17,10 +17,10 @@ export default function CopiarPixBtn({ codigo }: { codigo: string }) {
     <Button
       onClick={handleCopy}
       aria-live="polite"
-      className={`h-14 w-full gap-2.5 rounded-2xl text-sm font-black uppercase tracking-wide shadow-lg transition-colors ${
+      className={`h-14 w-full gap-2.5 rounded-lg text-sm font-medium transition-colors ${
         copied
-          ? 'bg-emerald-700 text-white shadow-emerald-500/20 hover:bg-emerald-700'
-          : 'bg-blue-600 text-white shadow-blue-500/25 hover:bg-blue-700'
+          ? 'bg-emerald-700 text-white hover:bg-emerald-700'
+          : 'bg-blue-600 text-white hover:bg-blue-700'
       }`}
     >
       {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}

@@ -3,37 +3,9 @@
 import type { Route } from 'next'
 import { useState } from 'react'
 import Link from 'next/link'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Bell, CheckCircle2, ChevronRight, Info, TriangleAlert } from 'lucide-react'
-import { FeedItem } from '@/lib/insights'
-
-function severityConfig(severity: FeedItem['severity']) {
-  switch (severity) {
-    case 'warning':
-      return {
-        icon: TriangleAlert,
-        badgeVariant: 'warning' as const,
-        iconClass: 'text-amber-600',
-        label: 'Atenção',
-      }
-    case 'success':
-      return {
-        icon: CheckCircle2,
-        badgeVariant: 'success' as const,
-        iconClass: 'text-emerald-600',
-        label: 'Concluído',
-      }
-    default:
-      return {
-        icon: Info,
-        badgeVariant: 'secondary' as const,
-        iconClass: 'text-blue-600',
-        label: 'Info',
-      }
-  }
-}
+import Section, { SectionEmpty } from '@/components/dashboard/Section'
+import type { FeedItem } from '@/lib/insights'
 
 interface NotificationFeedProps {
   id?: string
@@ -57,69 +29,49 @@ export default function NotificationFeed({
   const hasMore = items.length > visibleItems.length
 
   return (
-    <Card id={id} className="glass-card overflow-hidden scroll-mt-24">
-      <CardHeader className="border-b border-slate-100 pb-4">
-        <CardTitle className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-slate-500">
-          <Bell className="h-4 w-4 text-blue-500" /> {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
-        {items.length === 0 ? (
-          <div className="p-6 text-[11px] font-bold text-slate-400">{emptyMessage}</div>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {visibleItems.map((item) => {
-              const config = severityConfig(item.severity)
-              const Icon = config.icon
-
-              return (
-                <div key={item.id} className="flex items-start justify-between gap-4 p-5">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-50">
-                      <Icon className={`h-4 w-4 ${config.iconClass}`} />
-                    </div>
-                    <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[11px] font-black tracking-tight text-slate-900">{item.title}</p>
-                        <Badge variant={config.badgeVariant} className="text-[11px] font-black uppercase tracking-widest">
-                          {config.label}
-                        </Badge>
-                      </div>
-                      <p className="text-xs font-bold leading-relaxed text-slate-500">{item.description}</p>
-                      {item.meta ? (
-                        <p className="text-[11px] font-black uppercase tracking-widest text-slate-300">{item.meta}</p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {item.href ? (
-                    <Link
-                      href={item.href as Route}
-                      className="inline-flex shrink-0 items-center gap-1 text-[11px] font-black uppercase tracking-widest text-blue-600 transition-colors hover:text-blue-800"
-                    >
-                      {item.actionLabel || 'Abrir'}
-                      <ChevronRight className="h-3 w-3" />
-                    </Link>
+    <Section id={id} title={title}>
+      {items.length === 0 ? (
+        <SectionEmpty>{emptyMessage}</SectionEmpty>
+      ) : (
+        <ul>
+          {visibleItems.map((item) => (
+            <li key={item.id} className="flex items-start justify-between gap-4 border-t border-slate-200 py-3">
+              <div className="min-w-0 space-y-0.5">
+                <p className="flex items-start gap-2 text-sm font-medium text-slate-900">
+                  {item.severity === 'warning' ? (
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
                   ) : null}
-                </div>
-              )
-            })}
-
-            {hasMore ? (
-              <div className="p-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setVisibleCount((current) => current + pageSize)}
-                  className="w-full rounded-2xl border-slate-200 text-xs font-black uppercase tracking-widest text-slate-600 hover:border-blue-200 hover:text-blue-700"
-                >
-                  Mostrar mais {Math.min(pageSize, items.length - visibleItems.length)}
-                </Button>
+                  <span>
+                    {item.severity === 'warning' ? <span className="sr-only">Atenção: </span> : null}
+                    {item.title}
+                  </span>
+                </p>
+                <p className="text-sm text-slate-600">{item.description}</p>
+                {item.meta ? <p className="text-xs text-slate-500">{item.meta}</p> : null}
               </div>
-            ) : null}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              {item.href ? (
+                <Link
+                  href={item.href as Route}
+                  aria-label={`${item.actionLabel || 'Abrir'}: ${item.title}`}
+                  className="inline-flex min-h-6 shrink-0 items-center text-sm text-blue-700 hover:underline"
+                >
+                  {item.actionLabel || 'Abrir'}
+                </Link>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {hasMore ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setVisibleCount((current) => current + pageSize)}
+        >
+          Mostrar mais {Math.min(pageSize, items.length - visibleItems.length)}
+        </Button>
+      ) : null}
+    </Section>
   )
 }

@@ -95,15 +95,13 @@ export default function ResetPasswordPage() {
 
   if (validatingLink) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50/50 p-4">
-        <div className="absolute left-[-10%] top-[-10%] h-[40%] w-[40%] animate-pulse rounded-full bg-blue-100/30 blur-3xl" />
-        <div className="absolute bottom-[-10%] right-[-10%] h-[40%] w-[40%] animate-pulse rounded-full bg-blue-200/20 blur-3xl [animation-delay:1s]" />
+      <div className="relative flex min-h-screen items-center justify-center p-4">
 
         <div className="relative z-10 w-full max-w-md">
-          <Card className="glass-card overflow-hidden border-none shadow-2xl shadow-blue-900/5">
+          <Card className="glass-card overflow-hidden border-none">
             <CardHeader className="pb-2 text-center">
-              <CardTitle className="text-xl font-bold text-gray-900">Validando link</CardTitle>
-              <CardDescription className="text-xs font-semibold uppercase tracking-tight text-gray-400">
+              <CardTitle className="text-base font-semibold text-slate-900">Validando link</CardTitle>
+              <CardDescription className="text-sm text-slate-600">
                 Aguarde enquanto preparamos sua redefinição de senha
               </CardDescription>
             </CardHeader>
@@ -119,13 +117,11 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50/50 p-4">
-      <div className="absolute left-[-10%] top-[-10%] h-[40%] w-[40%] animate-pulse rounded-full bg-blue-100/30 blur-3xl" />
-      <div className="absolute bottom-[-10%] right-[-10%] h-[40%] w-[40%] animate-pulse rounded-full bg-blue-200/20 blur-3xl [animation-delay:1s]" />
+    <div className="relative flex min-h-screen items-center justify-center p-4">
 
       <div className="relative z-10 w-full max-w-md">
         <div className="mb-10 text-center">
-          <div className="mb-5 inline-flex rounded-[28px] border border-slate-200/70 bg-white/90 p-5 shadow-xl shadow-blue-900/10 backdrop-blur">
+          <div className="mb-4 inline-flex">
             <Image
               src="/logo-cantoni.svg"
               alt="Cantoni English School"
@@ -135,43 +131,41 @@ export default function ResetPasswordPage() {
               className="h-[88px] w-[88px] dark:invert"
             />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-900">
+          <p className="text-sm text-slate-600">
             Portal acadêmico
           </p>
         </div>
 
-        <Card className="glass-card overflow-hidden border-none shadow-2xl shadow-blue-900/5">
+        <Card className="glass-card overflow-hidden border-none">
           <CardHeader className="pb-2 text-center">
-            <CardTitle className="text-xl font-bold text-gray-900">Nova senha</CardTitle>
-            <CardDescription className="text-xs font-semibold uppercase tracking-tight text-gray-400">
+            <CardTitle className="text-base font-semibold text-slate-900">Nova senha</CardTitle>
+            <CardDescription className="text-sm text-slate-600">
               Escolha uma senha forte para sua segurança
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleReset} className="space-y-5">
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="ml-1 text-xs font-black uppercase text-gray-400">
+                <Label htmlFor="password" className="text-sm font-medium text-slate-700">
                   Nova senha
                 </Label>
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
-                  className="rounded-xl border-gray-100 bg-white/50 focus:border-blue-900 focus:ring-[#1e3a5f]"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="confirmPassword" className="ml-1 text-xs font-black uppercase text-gray-400">
+                <Label htmlFor="confirmPassword" className="text-sm font-medium text-slate-700">
                   Confirmar senha
                 </Label>
                 <Input
                   id="confirmPassword"
                   type="password"
                   placeholder="••••••••"
-                  className="rounded-xl border-gray-100 bg-white/50 focus:border-blue-900 focus:ring-[#1e3a5f]"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -180,7 +174,7 @@ export default function ResetPasswordPage() {
 
               <Button
                 type="submit"
-                className="w-full rounded-xl bg-[#1e3a5f] py-6 font-bold text-white shadow-lg shadow-blue-900/20 dark:bg-[#6ea0ff] dark:text-[#0b1220] dark:shadow-[0_0_28px_-6px_rgba(110,160,255,0.6)] dark:hover:bg-[#8ab3ff] transition-all hover:bg-[#162a45] active:scale-[0.98]"
+                className="w-full"
                 disabled={loading}
               >
                 {loading ? 'Salvando...' : 'Salvar nova senha'}

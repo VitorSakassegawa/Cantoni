@@ -19,8 +19,8 @@ export default function NextLessonPrep({ weakestSkill, leechWords, recentErrors,
   if (!hasContent) return null
 
   return (
-    <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4">
-      <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-blue-700">
+    <div className="rounded-lg border border-blue-100 bg-blue-50/40 p-4">
+      <p className="flex items-center gap-2 text-xs font-medium text-blue-700">
         <Target className="h-3.5 w-3.5" /> Foco da próxima aula
       </p>
 
@@ -44,12 +44,12 @@ export default function NextLessonPrep({ weakestSkill, leechWords, recentErrors,
         )}
 
         {recentErrors && (
-          <div className="rounded-xl border border-slate-100 bg-white px-3 py-2">
-            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-slate-400">
+          <div className="rounded-lg border border-slate-100 bg-white px-3 py-2">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
               <AlertTriangle className="h-3 w-3" /> Erros recentes
               {recentErrorsLabel ? <span className="font-semibold normal-case text-slate-400">· {recentErrorsLabel}</span> : null}
             </p>
-            <div className="prose prose-sm mt-1 max-w-none text-xs text-slate-600 [&_h3]:text-[11px] [&_h3]:font-black [&_h3]:uppercase [&_h3]:tracking-wider [&_h3]:text-slate-500 [&_ul]:my-1 [&_ul]:pl-4 [&_li]:list-disc [&_strong]:text-slate-800">
+            <div className="prose prose-sm mt-1 max-w-none text-xs text-slate-600 [&_h3]:text-xs [&_h3]:font-medium [&_h3]:text-slate-600 [&_ul]:my-1 [&_ul]:pl-4 [&_li]:list-disc [&_strong]:text-slate-800">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{recentErrors}</ReactMarkdown>
             </div>
           </div>

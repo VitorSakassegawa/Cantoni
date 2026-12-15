@@ -1,18 +1,10 @@
+import PageHeader from '@/components/dashboard/PageHeader'
 import { createClient } from '@/lib/supabase/server'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency, formatDate, formatDateOnly } from '@/lib/utils'
-import {
-  AlertCircle,
-  CheckCircle2,
-  ChevronLeft,
-  Clock3,
-  CreditCard,
-  TriangleAlert,
-} from 'lucide-react'
-import Link from 'next/link'
 import PaymentWrapper from '@/components/dashboard/PaymentWrapper'
 import { getMercadoPagoStatusCopy, withEffectivePaymentStatus, hasUsablePix } from '@/lib/payments'
 import type { PaymentContractSummary, PaymentWithEffectiveStatus } from '@/lib/dashboard-types'
@@ -40,10 +32,10 @@ function paymentStatusLabel(status: PaymentWithEffectiveStatus['effectiveStatus'
 
 function paymentStatusBadgeClass(status: PaymentWithEffectiveStatus['effectiveStatus']) {
   return status === 'pago'
-    ? 'bg-emerald-700 text-white'
+    ? 'bg-emerald-50 text-emerald-700'
     : status === 'atrasado'
-      ? 'bg-rose-600 text-white'
-      : 'bg-amber-700 text-white'
+      ? 'bg-rose-50 text-rose-700'
+      : 'bg-amber-50 text-amber-700'
 }
 
 export default async function AlunoPagamentosPage() {
@@ -116,102 +108,26 @@ export default async function AlunoPagamentosPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 animate-fade-in pb-20">
-      <Link
-        href="/aluno"
-        className="group flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
-      >
-        <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para o início
-      </Link>
+      <PageHeader title="Financeiro" description="Parcelas, vencimentos e pagamentos" />
 
-      <div className="flex flex-col gap-4">
-        <h1 className="text-4xl font-black tracking-tighter text-slate-900">Financeiro</h1>
-        <p className="font-medium text-slate-500">
-          Controle suas parcelas, datas de vencimento e pagamentos realizados.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
-        <Card className="glass-card overflow-hidden border-none">
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400">
-                  Em aberto
-                </p>
-                <p className="mt-2 text-2xl font-black tracking-tight text-slate-900">
-                  {formatCurrency(openAmount)}
-                </p>
-              </div>
-              <div className="rounded-2xl bg-blue-50 p-3 text-blue-600">
-                <CreditCard className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card overflow-hidden border-none">
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-black uppercase tracking-widest text-amber-500">
-                  Pendentes
-                </p>
-                <p className="mt-2 text-2xl font-black tracking-tight text-amber-700">
-                  {pendingCount}
-                </p>
-              </div>
-              <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
-                <Clock3 className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card overflow-hidden border-none">
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-black uppercase tracking-widest text-rose-500">
-                  Atrasados
-                </p>
-                <p className="mt-2 text-2xl font-black tracking-tight text-rose-700">
-                  {overdueCount}
-                </p>
-              </div>
-              <div className="rounded-2xl bg-rose-50 p-3 text-rose-600">
-                <AlertCircle className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card overflow-hidden border-none">
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-black uppercase tracking-widest text-emerald-500">
-                  Pagas
-                </p>
-                <p className="mt-2 text-2xl font-black tracking-tight text-emerald-700">
-                  {paidCount}
-                </p>
-              </div>
-              <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-600">
-                <CheckCircle2 className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
+        {[
+          { label: 'Em aberto', value: formatCurrency(openAmount) },
+          { label: 'Pendentes', value: pendingCount },
+          { label: 'Atrasadas', value: overdueCount },
+          { label: 'Pagas', value: paidCount },
+        ].map((item) => (
+          <div key={item.label}>
+            <dt className="text-sm text-slate-600">{item.label}</dt>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {overdueItems.length > 0 ? (
-        <Card className="overflow-hidden border-none bg-rose-50 shadow-xl shadow-rose-200/30">
+        <Card className="overflow-hidden border-none bg-rose-50">
           <CardHeader className="border-b border-rose-100 bg-rose-100/60">
-            <CardTitle className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] text-rose-700">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-rose-600">
-                <TriangleAlert className="h-4 w-4" />
-              </div>
+            <CardTitle className="text-base font-semibold text-slate-900">
               Pagamentos que precisam de atenção
             </CardTitle>
           </CardHeader>
@@ -219,17 +135,17 @@ export default async function AlunoPagamentosPage() {
             {overdueItems.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-white p-4 md:flex-row md:items-center md:justify-between"
+                className="flex flex-col gap-3 rounded-lg border border-rose-200 bg-white p-4 md:flex-row md:items-center md:justify-between"
               >
                 <div className="space-y-1">
-                  <p className="text-sm font-black text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900">
                     Contrato #{item.contratoId} • Parcela {item.parcela}
                   </p>
-                  <p className="text-xs font-medium text-slate-600">
+                  <p className="text-xs text-slate-600">
                     Vencida em {formatDate(item.dataVencimento)} • valor {formatCurrency(item.valor)}
                   </p>
                 </div>
-                <Badge className="w-fit border-none bg-rose-600 px-3 py-1 text-xs font-black uppercase tracking-widest text-white">
+                <Badge className="w-fit border-none bg-rose-600 px-3 py-1 text-xs font-medium text-white">
                   Em atraso
                 </Badge>
               </div>
@@ -242,14 +158,11 @@ export default async function AlunoPagamentosPage() {
         {pagamentosAgrupados.map(({ contrato, pagamentos }) => (
           <Card key={contrato.id} className="glass-card overflow-hidden border-none">
             <CardHeader className="border-b border-slate-200 bg-slate-100/50 p-8">
-              <CardTitle className="flex flex-col gap-3 text-xs font-black uppercase tracking-[0.2em] text-blue-600 md:flex-row md:items-center md:justify-between">
+              <CardTitle className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between text-base font-semibold text-slate-900">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-500/20">
-                    <CreditCard className="h-4 w-4" />
-                  </div>
                   <span>Contrato #{contrato.id}</span>
                 </div>
-                <span className="text-xs tracking-normal normal-case text-slate-400">
+                <span className="text-xs normal-case text-slate-400">
                   {formatDateOnly(contrato.data_inicio)} - {formatDateOnly(contrato.data_fim)}
                 </span>
               </CardTitle>
@@ -259,23 +172,23 @@ export default async function AlunoPagamentosPage() {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/50 text-slate-500">
-                      <th scope="col" className="px-8 py-6 text-xs font-black uppercase tracking-widest">
+                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                      <th scope="col" className="px-8 py-4 text-sm font-medium">
                         Parcela
                       </th>
-                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-4 text-sm font-medium">
                         Valor
                       </th>
-                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-4 text-sm font-medium">
                         Vencimento
                       </th>
-                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-4 text-sm font-medium">
                         Situação
                       </th>
-                      <th scope="col" className="px-4 py-6 text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-4 py-4 text-sm font-medium">
                         Data de pagamento
                       </th>
-                      <th scope="col" className="px-8 py-6 text-right text-xs font-black uppercase tracking-widest">
+                      <th scope="col" className="px-8 py-4 text-right text-sm font-medium">
                         Ação / Status
                       </th>
                     </tr>
@@ -288,53 +201,47 @@ export default async function AlunoPagamentosPage() {
                       return (
                       <tr
                         key={payment.id}
-                        className={`group transition-all duration-300 hover:bg-slate-50/50 ${
-                          payment.effectiveStatus === 'atrasado'
-                            ? 'bg-rose-50/60'
-                            : payment.effectiveStatus === 'pendente'
-                              ? 'bg-amber-50/30'
-                              : ''
-                        }`}
+                        className="transition-colors hover:bg-slate-50"
                       >
-                        <td className="px-8 py-6">
-                          <span className="text-sm font-black text-slate-900">{payment.parcela_num}</span>
-                          <span className="text-xs font-bold uppercase tracking-tighter text-slate-400">
+                        <td className="px-8 py-4">
+                          <span className="text-sm font-semibold text-slate-900">{payment.parcela_num}</span>
+                          <span className="text-xs font-medium text-slate-400">
                             {' '}
                             /{String(totalPorContrato[payment.contrato_id] || pagamentos.length).padStart(2, '0')}
                           </span>
                         </td>
 
-                        <td className="px-4 py-6 text-sm font-black tracking-tighter text-slate-900">
+                        <td className="px-4 py-4 text-sm font-semibold text-slate-900">
                           {formatCurrency(payment.valor)}
                         </td>
 
-                        <td className="px-4 py-6 text-xs font-bold text-slate-500">
+                        <td className="px-4 py-4 text-xs font-medium text-slate-500">
                           {formatDate(payment.data_vencimento)}
                         </td>
 
-                        <td className="px-4 py-6">
+                        <td className="px-4 py-4">
                           <div className="flex flex-col items-start gap-2">
                             <Badge
-                              className={`border-none px-3 py-1 text-xs font-black uppercase tracking-widest ${paymentStatusBadgeClass(payment.effectiveStatus)}`}
+                              className={`border-none px-3 py-1 text-xs font-medium ${paymentStatusBadgeClass(payment.effectiveStatus)}`}
                             >
                               {paymentStatusLabel(payment.effectiveStatus)}
                             </Badge>
 
                             {payment.effectiveStatus !== 'pago' && hasUsablePix(payment) ? (
                               <>
-                                <p className="pl-1 text-xs font-black uppercase tracking-widest text-blue-600">
+                                <p className="pl-1 text-xs font-medium text-blue-600">
                                   PIX gerado
                                 </p>
-                                <p className="max-w-[190px] pl-1 text-xs font-bold leading-relaxed text-slate-400">
+                                <p className="max-w-[190px] pl-1 text-xs font-medium leading-relaxed text-slate-400">
                                   Aguardando compensação do Mercado Pago.
                                 </p>
                               </>
                             ) : payment.effectiveStatus !== 'pago' && processorCopy ? (
                               <>
-                                <p className="pl-1 text-xs font-black uppercase tracking-widest text-slate-500">
+                                <p className="pl-1 text-xs font-medium text-slate-500">
                                   {processorCopy.shortLabel}
                                 </p>
-                                <p className="max-w-[220px] pl-1 text-xs font-bold leading-relaxed text-slate-400">
+                                <p className="max-w-[220px] pl-1 text-xs font-medium leading-relaxed text-slate-400">
                                   {processorCopy.detail}
                                 </p>
                               </>
@@ -342,17 +249,15 @@ export default async function AlunoPagamentosPage() {
                           </div>
                         </td>
 
-                        <td className="px-4 py-6 text-xs font-bold text-slate-600">
+                        <td className="px-4 py-4 text-xs font-medium text-slate-600">
                           {payment.data_pagamento ? (
                             formatDate(payment.data_pagamento)
                           ) : (
-                            <span className="font-medium italic text-slate-400 opacity-60">
-                              Aguardando
-                            </span>
+                            <span aria-label="Ainda não paga">–</span>
                           )}
                         </td>
 
-                        <td className="px-8 py-6 text-right">
+                        <td className="px-8 py-4 text-right">
                           {payment.effectiveStatus !== 'pago' ? (
                             <div className="flex justify-end">
                               <PaymentWrapper
@@ -368,7 +273,7 @@ export default async function AlunoPagamentosPage() {
                           ) : (
                             <Badge
                               variant="success"
-                              className="rounded-lg px-3 py-1 text-xs font-black uppercase tracking-widest"
+                              className="rounded-lg px-3 py-1 text-xs font-medium"
                             >
                               Pago
                             </Badge>
@@ -392,26 +297,20 @@ export default async function AlunoPagamentosPage() {
                   return (
                     <div
                       key={payment.id}
-                      className={`rounded-2xl border p-5 ${
-                        payment.effectiveStatus === 'atrasado'
-                          ? 'border-rose-200 bg-rose-50/60'
-                          : payment.effectiveStatus === 'pendente'
-                            ? 'border-amber-200 bg-amber-50/40'
-                            : 'border-slate-200 bg-white'
-                      }`}
+                      className="rounded-lg border border-slate-200 p-5"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <p className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          <p className="text-xs font-medium text-slate-400">
                             Parcela
                           </p>
-                          <p className="text-sm font-black text-slate-900">
+                          <p className="text-sm font-semibold text-slate-900">
                             {payment.parcela_num}
-                            <span className="font-bold text-slate-400">/{total}</span>
+                            <span className="font-medium text-slate-400">/{total}</span>
                           </p>
                         </div>
                         <Badge
-                          className={`border-none px-3 py-1 text-xs font-black uppercase tracking-widest ${paymentStatusBadgeClass(payment.effectiveStatus)}`}
+                          className={`border-none px-3 py-1 text-xs font-medium ${paymentStatusBadgeClass(payment.effectiveStatus)}`}
                         >
                           {paymentStatusLabel(payment.effectiveStatus)}
                         </Badge>
@@ -419,35 +318,35 @@ export default async function AlunoPagamentosPage() {
 
                       <div className="mt-4 flex items-end justify-between gap-3">
                         <div>
-                          <p className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          <p className="text-xs font-medium text-slate-400">
                             Valor
                           </p>
-                          <p className="text-2xl font-black tracking-tighter text-slate-900">
+                          <p className="text-2xl font-semibold tracking-tight text-slate-900">
                             {formatCurrency(payment.valor)}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          <p className="text-xs font-medium text-slate-400">
                             Vencimento
                           </p>
-                          <p className="text-sm font-bold text-slate-600">
+                          <p className="text-sm font-medium text-slate-600">
                             {formatDate(payment.data_vencimento)}
                           </p>
                         </div>
                       </div>
 
                       {payment.data_pagamento ? (
-                        <p className="mt-3 text-xs font-bold text-slate-500">
+                        <p className="mt-3 text-xs font-medium text-slate-500">
                           Pago em {formatDate(payment.data_pagamento)}
                         </p>
                       ) : null}
 
                       {payment.effectiveStatus !== 'pago' && hasUsablePix(payment) ? (
-                        <p className="mt-3 rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold leading-relaxed text-blue-700">
+                        <p className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium leading-relaxed text-blue-700">
                           PIX gerado — aguardando compensação do Mercado Pago (até ~30 min).
                         </p>
                       ) : payment.effectiveStatus !== 'pago' && processorCopy ? (
-                        <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs font-bold leading-relaxed text-slate-500">
+                        <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium leading-relaxed text-slate-500">
                           {processorCopy.detail}
                         </p>
                       ) : null}

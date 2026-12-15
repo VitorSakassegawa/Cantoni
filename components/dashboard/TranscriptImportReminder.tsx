@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { FileText } from 'lucide-react'
+import Section from './Section'
 import ManualTranscriptImportButton from './ManualTranscriptImportButton'
 import { formatDateOnly } from '@/lib/utils'
 
@@ -44,42 +44,20 @@ export default async function TranscriptImportReminder() {
     return null
   }
 
-  const preview = pending.slice(0, 4)
+  const names = [...new Set(pending.slice(0, 4).map((lesson) => `${studentName(lesson)} (${formatDateOnly(lesson.data_hora)})`))]
+  const hidden = pending.length - Math.min(4, pending.length)
   const isSingle = pending.length === 1
 
   return (
-    <div className="rounded-[2rem] border border-amber-200 bg-amber-50 p-6 shadow-sm shadow-amber-200/30">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-amber-700">
-            <FileText className="h-4 w-4" aria-hidden="true" />
-            <p className="text-xs font-black uppercase tracking-[0.2em]">Transcrições pendentes</p>
-          </div>
-          <p className="text-sm font-bold text-slate-700">
-            {pending.length} aula{isSingle ? '' : 's'} já {isSingle ? 'terminou' : 'terminaram'} e ainda{' '}
-            {isSingle ? 'aguarda' : 'aguardam'} a importação da transcrição — gera o resumo, a lição de casa e os
-            flashcards.
-          </p>
-          <ul className="flex flex-wrap gap-2 pt-1">
-            {preview.map((lesson) => (
-              <li
-                key={lesson.id}
-                className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-500 shadow-sm"
-              >
-                {studentName(lesson)} · {formatDateOnly(lesson.data_hora)}
-              </li>
-            ))}
-            {pending.length > preview.length ? (
-              <li className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-400 shadow-sm">
-                +{pending.length - preview.length}
-              </li>
-            ) : null}
-          </ul>
-        </div>
-        <div className="shrink-0">
-          <ManualTranscriptImportButton compact />
-        </div>
+    <Section title="Transcrições pendentes">
+      <div className="space-y-3 border-t border-slate-200 pt-3">
+        <p className="text-sm text-slate-600">
+          {pending.length} aula{isSingle ? ' terminou' : 's terminaram'} sem resumo, tarefa e flashcards:{' '}
+          {names.join(', ')}
+          {hidden > 0 ? ` e mais ${hidden}` : ''}.
+        </p>
+        <ManualTranscriptImportButton compact />
       </div>
-    </div>
+    </Section>
   )
 }

@@ -13,7 +13,7 @@ export function Logo({ src, fallbackAvatar }: LogoProps) {
 
   if (error) {
     return (
-      <div className="w-full h-full flex items-center justify-center text-white font-black text-xl">
+      <div className="w-full h-full flex items-center justify-center text-white font-semibold text-xl">
         {fallbackAvatar}
       </div>
     )

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Sparkles, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 
@@ -46,10 +46,10 @@ export default function ManualTranscriptImportButton({ compact = false }: { comp
       type="button"
       onClick={handleImport}
       disabled={loading}
-      className="h-11 rounded-2xl bg-blue-600 px-5 text-xs font-black uppercase tracking-[0.2em] text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700"
+      variant="outline"
     >
-      {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-      {loading ? 'Importando...' : 'Importar Transcrições'}
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+      {loading ? 'Importando...' : 'Importar transcrições'}
     </Button>
   )
 
@@ -58,17 +58,17 @@ export default function ManualTranscriptImportButton({ compact = false }: { comp
   }
 
   return (
-    <div className="rounded-3xl border border-blue-100 bg-blue-50/80 p-4 shadow-sm shadow-blue-500/5">
+    <div className="rounded-xl border border-blue-100 bg-blue-50/80 p-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-500">
-            Google Meet Transcript
+          <p className="text-xs font-medium text-blue-500">
+            Transcrições do Google Meet
           </p>
-          <p className="text-sm font-bold text-slate-700">
-            Dispara manualmente a rotina do cron para importar transcrições já elegíveis.
+          <p className="text-sm font-medium text-slate-700">
+            Busca a transcrição das aulas recentes e gera resumo, tarefa e flashcards.
           </p>
-          <p className="text-xs font-medium text-slate-500">
-            A janela automática continua a mesma: apenas aulas com pelo menos 30 minutos entram no processamento.
+          <p className="text-xs text-slate-500">
+            Vale para aulas que começaram há pelo menos 30 minutos.
           </p>
         </div>
 

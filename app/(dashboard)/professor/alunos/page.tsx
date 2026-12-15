@@ -3,12 +3,12 @@ export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import type { Route } from 'next'
 import Link from 'next/link'
-import { Card, CardContent } from '@/components/ui/card'
+import PageHeader from '@/components/dashboard/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
-import { formatDateOnly } from '@/lib/utils'
-import { UserPlus, Search, GraduationCap, Calendar, Mail, Phone, ExternalLink, BookOpen } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { withEffectivePaymentStatus } from '@/lib/payments'
 import type { ProfessorContractSummary, StudentListProfile } from '@/lib/dashboard-types'
 
@@ -61,183 +61,120 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 pb-20 animate-fade-in">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Gestão de Alunos</h1>
-          <p className="text-slate-500 font-medium">Visualize e gerencie todos os alunos matriculados na Cantoni English School.</p>
-        </div>
-        <Button asChild className="h-14 px-8 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all">
-          <Link href="/professor/alunos/novo">
-            <UserPlus className="w-4 h-4 mr-2" />
-            Matricular Aluno
-          </Link>
+    <div className="space-y-8">
+      <PageHeader
+        title="Alunos"
+        description={
+          query
+            ? `${total} resultado${total === 1 ? '' : 's'} para “${query}”`
+            : `${total} aluno${total === 1 ? '' : 's'} na plataforma`
+        }
+      >
+        <Button asChild>
+          <Link href="/professor/alunos/novo">Matricular aluno</Link>
         </Button>
-      </div>
+      </PageHeader>
 
-      {/* Search Bar */}
-      <form method="GET" className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" aria-hidden="true" />
-          <input
+      <form method="GET" role="search" className="flex flex-wrap gap-2">
+        <div className="relative min-w-0 flex-1 sm:max-w-sm">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <Input
             name="q"
             type="text"
             defaultValue={query}
-            placeholder="Buscar por nome ou e-mail..."
+            placeholder="Nome ou e-mail"
             aria-label="Buscar alunos por nome ou e-mail"
-            className="w-full h-14 pl-12 pr-4 rounded-2xl bg-white border-2 border-slate-100 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900 outline-none"
+            className="pl-9"
           />
         </div>
-        <Button type="submit" variant="outline" className="h-14 px-6 rounded-2xl border-2 border-slate-100 font-black text-xs uppercase tracking-widest text-slate-600 hover:bg-slate-50">
-          <Search className="w-4 h-4 mr-2" aria-hidden="true" />
+        <Button type="submit" variant="outline">
           Buscar
         </Button>
         {query ? (
-          <Link
-            href="/professor/alunos"
-            className="h-14 px-6 rounded-2xl border-2 border-slate-100 font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-50 flex items-center justify-center"
-          >
-            Limpar
-          </Link>
+          <Button asChild variant="ghost">
+            <Link href="/professor/alunos">Limpar</Link>
+          </Button>
         ) : null}
       </form>
 
-      {/* Contagem de resultados da busca */}
-      {query ? (
-        <p className="-mt-4 text-sm font-semibold text-slate-500">
-          {total} resultado{total === 1 ? '' : 's'} para “{query}”
-        </p>
-      ) : null}
+      {studentList.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <h2 className="text-base font-semibold text-slate-900">
+            {query ? `Nenhum aluno encontrado para “${query}”` : 'Nenhum aluno cadastrado'}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {query ? 'Tente outro nome ou e-mail, ou limpe a busca.' : 'Matricule o primeiro aluno para começar.'}
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <table className="w-full text-left text-sm">
+            <thead className="hidden border-b border-slate-200 text-slate-500 md:table-header-group">
+              <tr>
+                <th scope="col" className="w-[38%] px-6 py-3 font-normal">Aluno</th>
+                <th scope="col" className="px-4 py-3 font-normal">Nível</th>
+                <th scope="col" className="hidden px-4 py-3 font-normal lg:table-cell">Material</th>
+                <th scope="col" className="px-4 py-3 font-normal">Aulas restantes</th>
+                <th scope="col" className="px-6 py-3 font-normal">Pagamento</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {studentList.map((aluno) => {
+                const contrato = activeContracts.find((item) => item.aluno_id === aluno.id)
+                const overdue = contrato?.pagamentos?.some(
+                  (payment) => withEffectivePaymentStatus(payment).effectiveStatus === 'atrasado'
+                )
+                const payment = !contrato
+                  ? { label: 'Sem contrato', variant: 'secondary' as const }
+                  : overdue
+                    ? { label: 'Atrasado', variant: 'destructive' as const }
+                    : contrato.status_financeiro === 'pendente'
+                      ? { label: 'Pendente', variant: 'warning' as const }
+                      : { label: 'Em dia', variant: 'success' as const }
 
-      {/* Alunos Grid */}
-      <div className="grid gap-6">
-        {studentList.map((aluno) => {
-          const contrato = activeContracts.find((item) => item.aluno_id === aluno.id)
-          const pagAtrasado = contrato?.pagamentos?.find(
-            (payment) => withEffectivePaymentStatus(payment).effectiveStatus === 'atrasado'
-          )
-          
-          return (
-            <Card key={aluno.id} className="glass-card border-none overflow-hidden hover:shadow-2xl transition-all group">
-              <CardContent className="p-0">
-                <div className="flex flex-col md:flex-row md:items-center justify-between p-6 gap-6">
-                  {/* Avatar & Info */}
-                  <div className="flex items-center gap-6">
-                    <div className="relative">
-                      <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl blur opacity-0 group-hover:opacity-20 transition duration-500" />
-                      <div className="relative w-16 h-16 rounded-2xl lms-gradient flex items-center justify-center text-white text-xl font-black shadow-lg">
-                        {aluno.full_name.charAt(0).toUpperCase()}
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="break-words text-xl font-black text-slate-900 tracking-tight leading-none mb-1 group-hover:text-blue-600 transition-colors">{aluno.full_name}</h3>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <span className="flex min-w-0 max-w-full items-center gap-1.5 break-all text-xs font-black uppercase text-slate-400 tracking-widest">
-                          <Mail className="w-3 h-3" />
-                          {aluno.email}
-                        </span>
-                        {aluno.phone && (
-                          <span className="flex min-w-0 max-w-full items-center gap-1.5 break-all text-xs font-black uppercase text-slate-400 tracking-widest">
-                            <Phone className="w-3 h-3" />
-                            {aluno.phone}
-                          </span>
-                        )}
-                        {aluno.birth_date && (
-                          <span className="flex min-w-0 max-w-full items-center gap-1.5 break-all text-xs font-black uppercase text-slate-400 tracking-widest">
-                            <Calendar className="w-3 h-3" />
-                            {formatDateOnly(aluno.birth_date)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Status & Contract */}
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex flex-col items-end gap-2 pr-4 border-r border-slate-100 hidden sm:flex">
+                return (
+                  <tr key={aluno.id} className="relative transition-colors hover:bg-slate-50">
+                    <td className="max-w-0 px-4 py-4 md:px-6">
+                      <Link
+                        href={`/professor/alunos/${aluno.id}`}
+                        className="block truncate font-medium text-slate-900 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-500"
+                      >
+                        {aluno.full_name}
+                      </Link>
+                      <span className="block truncate text-slate-500">
+                        {aluno.email}
+                        {aluno.phone ? `, ${aluno.phone}` : ''}
+                      </span>
                       {contrato ? (
-                        <>
-                          <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-none px-3 py-1 text-xs font-black uppercase tracking-widest">
-                            {contrato.planos?.freq_semana}x / SEM
-                          </Badge>
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-tighter">
-                            {contrato.aulas_restantes} / {contrato.aulas_totais} AULAS RESTANTES
-                          </p>
-                        </>
-                      ) : (
-                        <Badge variant="outline" className="border-slate-200 text-slate-400 px-3 py-1 text-xs font-black uppercase tracking-widest">SEM CONTRATO</Badge>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-3 min-w-[140px] justify-end">
-                      {pagAtrasado ? (
-                        <Badge variant="destructive" className="px-3 py-1 text-xs font-black uppercase tracking-widest shadow-lg shadow-red-500/10">
-                          ATRASADO
-                        </Badge>
-                      ) : contrato?.status_financeiro === 'pendente' ? (
-                        <Badge variant="warning" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-3 py-1 text-xs font-black uppercase tracking-widest shadow-lg shadow-amber-500/10">
-                          PENDENTE
-                        </Badge>
-                      ) : contrato && (
-                        <Badge className="bg-emerald-700 text-white border-none px-3 py-1 text-xs font-black uppercase tracking-widest shadow-lg shadow-emerald-500/10">
-                          EM DIA
-                        </Badge>
-                      )}
-                      
-                      <Button asChild variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm">
-                        <Link href={`/professor/alunos/${aluno.id}`} aria-label={`Abrir detalhes de ${aluno.full_name}`}>
-                          <ExternalLink className="w-5 h-5" aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Secondary Info Bar (Progress) */}
-                {contrato && (
-                  <div className="bg-slate-50/50 px-6 py-3 border-t border-slate-100/50 flex flex-wrap gap-4 text-[11px] font-black uppercase tracking-widest text-slate-400">
-                    <span className="flex items-center gap-1.5"><GraduationCap className="w-3 h-3 text-blue-400" /> Nível: <span className="text-slate-600">{contrato.nivel_atual}</span></span>
-                    <span className="flex items-center gap-1.5"><BookOpen className="w-3 h-3 text-blue-400" /> Material: <span className="text-slate-600">{contrato.livro_atual}</span></span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )
-        })}
-
-        {studentList.length === 0 && (
-          <div className="text-center py-20 bg-slate-50/50 border-2 border-dashed border-slate-200 rounded-[2.5rem]">
-            <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center text-slate-300 mx-auto mb-6">
-              {query ? <Search className="w-10 h-10" aria-hidden="true" /> : <GraduationCap className="w-10 h-10" aria-hidden="true" />}
-            </div>
-            <h3 className="text-xl font-black text-slate-900 tracking-tight mb-2">
-              {query ? `Nenhum aluno encontrado para “${query}”` : 'Nenhum aluno cadastrado'}
-            </h3>
-            <p className="text-slate-500 font-medium mb-8">
-              {query
-                ? 'Tente outro nome ou e-mail, ou limpe a busca.'
-                : 'Comece cadastrando seu primeiro aluno na plataforma.'}
-            </p>
-            {query ? (
-              <Button asChild variant="outline" className="h-14 px-10 rounded-2xl border-2 border-slate-200 font-black text-xs uppercase tracking-widest text-slate-600 hover:bg-slate-50">
-                <Link href="/professor/alunos">
-                  Limpar busca
-                </Link>
-              </Button>
-            ) : (
-              <Button asChild className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20">
-                <Link href="/professor/alunos/novo">
-                  Cadastrar Primeiro Aluno
-                </Link>
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+                        <span className="block text-slate-500 md:hidden">
+                          {contrato.nivel_atual ? `${contrato.nivel_atual}, ` : ''}
+                          {contrato.aulas_restantes} de {contrato.aulas_totais} aulas restantes
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="hidden px-4 py-4 text-slate-700 md:table-cell">{contrato?.nivel_atual || '–'}</td>
+                    <td className="hidden px-4 py-4 text-slate-700 lg:table-cell">{contrato?.livro_atual || '–'}</td>
+                    <td className="hidden whitespace-nowrap px-4 py-4 tabular-nums text-slate-700 md:table-cell">
+                      {contrato ? `${contrato.aulas_restantes} de ${contrato.aulas_totais}` : '–'}
+                      {contrato?.planos?.freq_semana ? (
+                        <span className="text-slate-500">, {contrato.planos.freq_semana}x por semana</span>
+                      ) : null}
+                    </td>
+                    <td className="w-px whitespace-nowrap px-4 py-4 text-right md:px-6 md:text-left">
+                      <Badge variant={payment.variant}>{payment.label}</Badge>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <Pagination page={requestedPage} pageCount={pageCount} hrefFor={hrefForPage} label="Páginas de alunos" />
     </div>
   )
 }
-

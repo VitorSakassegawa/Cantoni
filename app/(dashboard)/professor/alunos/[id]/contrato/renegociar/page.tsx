@@ -102,8 +102,8 @@ export default async function ProfessorRenegociarContratoPage({
           ]}
         />
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Renegociação de Contrato</h1>
-          <p className="text-slate-500 font-medium italic">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Renegociação de Contrato</h1>
+          <p className="text-slate-500 italic">
             O histórico já pago é preservado e apenas o saldo em aberto é reorganizado.
           </p>
         </div>

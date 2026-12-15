@@ -74,18 +74,18 @@ export default async function ProfessorEditContratoPage({
           ]}
         />
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Edição Acadêmica</h1>
-          <p className="text-slate-500 font-medium italic">Sincronização automática de pagamentos habilitada.</p>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Edição Acadêmica</h1>
+          <p className="text-slate-500 italic">Sincronização automática de pagamentos habilitada.</p>
         </div>
         {contractWithFlags.has_paid_payments && (openPaymentsCount || 0) > 0 && (
-          <div className="rounded-[2rem] border border-amber-100 bg-amber-50 p-6">
-            <p className="text-xs font-black uppercase tracking-widest text-amber-700">Fluxo recomendado</p>
-            <p className="mt-2 text-sm font-medium text-amber-800/80">
+          <div className="rounded-xl border border-amber-100 bg-amber-50 p-6">
+            <p className="text-xs font-medium text-amber-700">Fluxo recomendado</p>
+            <p className="mt-2 text-sm text-amber-800/80">
               Este contrato já tem parcelas pagas. Para mudar valor, vencimento ou forma de pagamento do saldo restante, use o aditivo de renegociação.
             </p>
             <Link
               href={`/professor/alunos/${aluno_id}/contrato/renegociar?id=${contrato.id}`}
-              className="mt-4 inline-flex h-11 items-center justify-center rounded-2xl bg-amber-700 px-5 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-amber-800"
+              className="mt-4 inline-flex h-11 items-center justify-center rounded-lg bg-amber-700 px-5 text-sm font-medium text-white transition-colors hover:bg-amber-800"
             >
               Abrir renegociação
             </Link>

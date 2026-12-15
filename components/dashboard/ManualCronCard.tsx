@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, Play, CheckCircle2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -75,52 +75,39 @@ export default function ManualCronCard({
   }
 
   return (
-    <div className="rounded-[2rem] border border-slate-200/70 bg-white/90 p-6 shadow-sm shadow-slate-200/50">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          <div className="space-y-2">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-500">{label}</p>
-            <h2 className="text-xl font-black tracking-tight text-slate-900">{title}</h2>
-            <p className="max-w-2xl text-sm font-medium leading-6 text-slate-600">{description}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {badge ? (
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-emerald-700">
-                {badge}
-              </span>
-            ) : null}
-
-            {endpoint ? (
-              <Button
-                type="button"
-                onClick={() => setConfirming(true)}
-                disabled={loading || disabled}
-                className="h-11 rounded-2xl bg-blue-600 px-5 text-xs font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-blue-500/15 hover:bg-blue-700"
-              >
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
-                {loading ? 'Executando...' : actionLabel}
-              </Button>
-            ) : (
-              <div className="inline-flex h-11 items-center rounded-2xl border border-slate-200 bg-slate-50 px-4 text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                <CheckCircle2 className="mr-2 h-4 w-4" />
-                Manual no menu
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-3">
-          {details.map((detail) => (
-            <div
-              key={detail}
-              className="rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-xs font-semibold leading-5 text-slate-600"
-            >
-              {detail}
-            </div>
-          ))}
-        </div>
+    <section className="flex flex-col gap-4 p-5 sm:p-6 md:flex-row md:items-start md:justify-between md:gap-10">
+      <div className="min-w-0 space-y-2">
+        <p className="text-sm text-slate-500">
+          {label}
+          {badge ? `, ${badge.toLowerCase()}` : ''}
+        </p>
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        <p className="max-w-2xl text-sm leading-relaxed text-slate-600">{description}</p>
+        <details className="max-w-2xl text-sm text-slate-600">
+          <summary className="min-h-6 cursor-pointer text-blue-700 hover:underline">Quando usar</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {details.map((detail) => (
+              <li key={detail}>{detail}</li>
+            ))}
+          </ul>
+        </details>
       </div>
+
+      {endpoint ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="shrink-0"
+          onClick={() => setConfirming(true)}
+          disabled={loading || disabled}
+          aria-label={`${actionLabel}: ${title}`}
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {loading ? 'Executando...' : actionLabel}
+        </Button>
+      ) : (
+        <p className="shrink-0 text-sm text-slate-500">Manual no menu</p>
+      )}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
@@ -129,6 +116,6 @@ export default function ManualCronCard({
         confirmLabel="Rodar agora"
         onConfirm={handleRun}
       />
-    </div>
+    </section>
   )
 }

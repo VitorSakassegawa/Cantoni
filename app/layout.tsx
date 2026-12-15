@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Geist } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import ServiceWorkerRegister from '@/components/pwa/ServiceWorkerRegister'
 import { getSupabasePublicEnv } from '@/lib/env'
 import ThemeProvider from '@/components/theme/ThemeProvider'
 import './globals.css'
 
-// The stylesheet always asked for Inter but nothing loaded it, so every device
-// fell back to its own system font. Self-hosted by next/font: no request to Google at runtime.
-const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
+// Self-hosted by next/font: no request to Google at runtime.
+const geist = Geist({ subsets: ['latin'], display: 'swap', variable: '--font-geist' })
 
 export const metadata: Metadata = {
   // Each section sets its own title, so tabs and history entries can be told apart.
@@ -27,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#1e3a8a' },
-    { media: '(prefers-color-scheme: dark)', color: '#080d19' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f7f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0c0e' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -40,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const serializedPublicEnv = JSON.stringify({ url, anonKey })
 
   return (
-    <html lang="pt-BR" className={`h-full ${inter.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`h-full ${geist.variable}`} suppressHydrationWarning>
       <body className="min-h-full">
         <script
           dangerouslySetInnerHTML={{

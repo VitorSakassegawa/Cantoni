@@ -217,7 +217,7 @@ export default function PaymentBrick({
       {loading ? (
         <div className="flex flex-col items-center justify-center space-y-4 p-20">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-          <p className="animate-pulse font-medium text-slate-500">Carregando Mercado Pago...</p>
+          <p className="animate-pulse text-slate-500">Carregando Mercado Pago...</p>
         </div>
       ) : null}
 

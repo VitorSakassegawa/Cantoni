@@ -1,8 +1,9 @@
+import PageHeader from '@/components/dashboard/PageHeader'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
-import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardList, Clock } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Clock } from 'lucide-react'
 import { formatDateOnly } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -47,74 +48,57 @@ export default async function AlunoAtividadesPage() {
 
   return (
     <div className="mx-auto max-w-4xl animate-fade-in space-y-8 pb-16">
-      <Link
-        href="/aluno"
-        className="group inline-flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-indigo-600"
-      >
-        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Voltar para o início
-      </Link>
-
-      <div className="relative overflow-hidden rounded-[2.5rem] bg-indigo-600 p-8 text-white shadow-2xl shadow-indigo-900/20">
-        <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-widest text-indigo-100">
-            <ClipboardList className="h-3.5 w-3.5" /> Atividades
-          </div>
-          <h1 className="text-3xl font-black tracking-tight md:text-4xl">Seus exercícios</h1>
-          <p className="text-sm font-medium text-indigo-100/80">
-            {pendentes.length > 0
-              ? `Você tem ${pendentes.length} atividade(s) esperando por você.`
-              : 'Tudo em dia! Novas atividades aparecem aqui quando o professor atribuir.'}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Atividades"
+        description={
+          pendentes.length > 0
+            ? `${pendentes.length} atividade${pendentes.length === 1 ? '' : 's'} para fazer`
+            : 'Tudo em dia. Novas atividades aparecem aqui quando o professor enviar.'
+        }
+      />
 
       {atribuicoes.length === 0 ? (
-        <div className="rounded-[2rem] border border-dashed border-slate-200 bg-slate-50 p-12 text-center">
-          <ClipboardList className="mx-auto mb-4 h-12 w-12 text-slate-300" />
-          <p className="text-lg font-black tracking-tight text-slate-900">Nenhuma atividade ainda</p>
-          <p className="mt-2 text-sm font-medium text-slate-500">
-            Quando o professor atribuir um exercício, ele aparece aqui.
-          </p>
+        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <h2 className="text-base font-semibold text-slate-900">Nenhuma atividade ainda</h2>
+          <p className="mt-1 text-sm text-slate-600">Quando o professor enviar um exercício, ele aparece aqui.</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {atribuicoes.map((atr) => {
             const meta = STATUS_META[atr.status] || STATUS_META.pendente
             return (
               <Link
                 key={atr.id}
                 href={`/aluno/atividades/${atr.id}`}
-                className="group flex items-center justify-between gap-4 rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm transition-all hover:border-indigo-200 hover:shadow-lg"
+                className="group flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:px-6"
               >
                 <div className="min-w-0 space-y-2">
-                  <p className="truncate text-base font-black tracking-tight text-slate-900">
+                  <p className="truncate text-sm font-medium text-slate-900">
                     {atr.atividades?.titulo}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge className={`border text-[11px] font-black uppercase tracking-widest ${meta.cls}`}>
+                    <Badge className={`border text-xs font-medium ${meta.cls}`}>
                       {meta.label}
                     </Badge>
                     {atr.atividades?.nivel ? (
-                      <Badge variant="outline" className="text-[11px] font-bold text-slate-500">
+                      <Badge variant="outline" className="text-xs font-medium text-slate-500">
                         {atr.atividades.nivel}
                       </Badge>
                     ) : null}
                     {atr.due_date && atr.status === 'pendente' ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
                         <Clock className="h-3 w-3" /> até {formatDateOnly(atr.due_date)}
                       </span>
                     ) : null}
                     {atr.status !== 'pendente' && atr.total_objetivas ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
                         <CheckCircle2 className="h-3 w-3" /> {atr.acertos}/{atr.total_objetivas}
                         {atr.nota !== null ? ` • nota ${Number(atr.nota).toFixed(1)}` : ''}
                       </span>
                     ) : null}
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-indigo-500" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:text-blue-500" />
               </Link>
             )
           })}

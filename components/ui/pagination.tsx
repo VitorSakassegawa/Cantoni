@@ -11,9 +11,9 @@ interface PaginationProps {
 }
 
 const linkClass =
-  'inline-flex h-11 items-center gap-2 rounded-2xl border-2 border-slate-100 bg-white px-4 text-xs font-black uppercase tracking-widest text-slate-600 transition-colors hover:bg-slate-50'
+  'inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50'
 const disabledClass =
-  'inline-flex h-11 items-center gap-2 rounded-2xl border-2 border-slate-100 px-4 text-xs font-black uppercase tracking-widest text-slate-400 opacity-60'
+  'inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-400 opacity-60'
 
 /** Previous / next navigation for server-rendered lists. Renders nothing for a single page. */
 export function Pagination({ page, pageCount, hrefFor, label = 'Paginação' }: PaginationProps) {
@@ -33,7 +33,7 @@ export function Pagination({ page, pageCount, hrefFor, label = 'Paginação' }: 
         </span>
       )}
 
-      <p className="text-xs font-black uppercase tracking-widest text-slate-500" aria-current="page">
+      <p className="text-sm text-slate-600" aria-current="page">
         Página {page} de {pageCount}
       </p>
 

@@ -77,15 +77,15 @@ export default function ManualPaymentButton({ pagamentoId, label, valor, mode }:
         variant="outline"
         size="sm"
         onClick={openDialog}
-        className="mt-3 h-9 w-full rounded-xl text-xs font-black uppercase tracking-widest"
+        className="mt-3 h-9 w-full rounded-lg text-sm font-medium"
       >
         {mode === 'reabrir' ? 'Desfazer pagamento' : 'Marcar como pago'}
       </Button>
 
       <Dialog open={open} onOpenChange={(next) => !loading && setOpen(next)}>
-        <DialogContent className="sm:max-w-[440px] rounded-[2rem]">
+        <DialogContent className="sm:max-w-[440px] rounded-xl">
           <DialogHeader>
-            <DialogTitle className="tracking-tighter">
+            <DialogTitle className="">
               {mode === 'reabrir' ? 'Desfazer pagamento?' : 'Registrar pagamento recebido'}
             </DialogTitle>
             <DialogDescription className="leading-relaxed">

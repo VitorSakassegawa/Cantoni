@@ -11,18 +11,35 @@ ROOT = Path(__file__).resolve().parent.parent
 theme = (ROOT / 'node_modules/tailwindcss/theme.css').read_text()
 orig = dict(re.findall(r'--color-([a-z]+-\d+):\s*([^;]+);', theme))
 
+# Brand ramps that replace Tailwind's own in BOTH themes: near-neutral greys
+# and one sober blue. Emitted as @theme so every utility follows them.
+GREYS = {
+    '50': '#f6f7f8', '100': '#eff0f2', '200': '#e3e5e8', '300': '#cfd2d7',
+    '400': '#9a9fa8', '500': '#6b717b', '600': '#4d525b', '700': '#3a3e46',
+    '800': '#26292f', '900': '#15171a', '950': '#0b0c0e',
+}
+BLUES = {
+    '50': '#eff3fd', '100': '#dfe7fb', '200': '#c3d2f7', '300': '#9db6f1',
+    '400': '#6f93ea', '500': '#4674e4', '600': '#2553c7', '700': '#1e46ac',
+    '800': '#1c3c8d', '900': '#1b336f', '950': '#142247',
+}
+BRAND = {'slate': GREYS, 'gray': GREYS, 'blue': BLUES}
+for _name, _ramp in BRAND.items():
+    for _step, _value in _ramp.items():
+        orig[f'{_name}-{_step}'] = _value
+
 NEUTRALS = ['slate', 'gray']
 HUES = ['red', 'orange', 'amber', 'yellow', 'green', 'emerald', 'sky', 'blue', 'indigo', 'violet', 'purple', 'rose']
 STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']
 
 # Surface that replaces "white" in dark mode.
-CARD = '#111a2e'
+CARD = '#131518'
 
-# Hand-tuned navy ramp, keyed by the light-mode step it replaces.
+# Hand-tuned near-black ramp, keyed by the light-mode step it replaces.
 NEUTRAL_DARK = {
-    '50': '#0c1322', '100': '#18233a', '200': '#24324f', '300': '#324366',
-    '400': '#8794b0', '500': '#9ba8c1', '600': '#b5c0d5', '700': '#cdd5e5',
-    '800': '#e1e7f1', '900': '#eef2f8', '950': '#f8fafc',
+    '50': '#17191d', '100': '#1c1f24', '200': '#24272d', '300': '#3a3e46',
+    '400': '#8e949e', '500': '#a1a6af', '600': '#b9bdc4', '700': '#d0d3d8',
+    '800': '#e3e5e8', '900': '#f2f3f5', '950': '#fafafb',
 }
 
 
@@ -38,6 +55,7 @@ def hue_dark(hue: str, step: str) -> str:
     }[step]
 
 
+theme_vars = [f'  --color-{n}-{s}: {v};' for n, r in BRAND.items() for s, v in r.items()]
 dark, light = [], []
 for name in NEUTRALS:
     for step in STEPS:
@@ -56,7 +74,7 @@ out = f'''/*
  * to a CSS variable (bg-white -> var(--color-white), text-slate-900 ->
  * var(--color-slate-900)), so redefining those variables under .dark flips
  * every screen without touching its classes:
- *   - neutrals (slate, gray) follow a hand-tuned navy ramp, mirrored;
+ *   - neutrals (slate, gray) follow a hand-tuned near-black ramp, mirrored;
  *   - "white" becomes the card surface, so text-white on a bright button
  *     turns into dark text, which is what a bright button needs;
  *   - tints (50-300) become translucent washes over the card, and text/fill
@@ -65,6 +83,10 @@ out = f'''/*
  * .light / .theme-fixed restore the original values for a subtree that must
  * not change (printable documents, e-mail previews, brand banners).
  */
+
+@theme {{
+{NL.join(theme_vars)}
+}}
 
 .dark {{
   --color-white: {CARD};
@@ -76,6 +98,7 @@ out = f'''/*
 .light,
 .theme-fixed,
 .dark .lms-gradient,
+.dark .bg-blue-600,
 .dark .bg-blue-900,
 .dark [class*="bg-[#"],
 .dark [class*="from-[#"] {{

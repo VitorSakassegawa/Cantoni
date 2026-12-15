@@ -94,8 +94,8 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-4">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="text-slate-500 font-medium text-sm">Carregando atividade...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="text-slate-500 text-sm">Carregando atividade...</p>
       </div>
     )
   }
@@ -103,8 +103,8 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
   if (!atividade) {
     return (
       <div className="mx-auto max-w-xl py-24 text-center space-y-4">
-        <p className="text-lg font-black text-slate-700">Atividade não encontrada</p>
-        <Link href="/aluno/atividades" className="inline-flex min-h-6 items-center text-sm font-bold text-indigo-600">Voltar</Link>
+        <p className="text-lg font-semibold text-slate-700">Atividade não encontrada</p>
+        <Link href="/aluno/atividades" className="inline-flex min-h-6 items-center text-sm font-medium text-blue-600">Voltar</Link>
       </div>
     )
   }
@@ -119,45 +119,45 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
 
     return (
       <div className="mx-auto max-w-2xl animate-fade-in space-y-8 py-10 px-4">
-        <div className="rounded-[2.5rem] bg-white p-10 text-center shadow-2xl border border-slate-100 space-y-5">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[1.8rem] bg-emerald-50 text-emerald-600">
+        <div className="rounded-xl bg-white p-10 text-center border border-slate-100 space-y-5">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-10 w-10" />
           </div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">{atividade.titulo}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{atividade.titulo}</h1>
           {total > 0 ? (
-            <p className="text-5xl font-black text-indigo-600">
+            <p className="text-3xl font-semibold text-blue-600">
               {acertos}<span className="text-2xl text-slate-300">/{total}</span>
             </p>
           ) : null}
           {nota !== null ? (
-            <Badge className="bg-indigo-50 text-indigo-700 border-indigo-100 text-sm font-black px-4 py-1">
+            <Badge className="bg-blue-50 text-blue-700 border-blue-100 text-sm font-semibold px-4 py-1">
               Nota {Number(nota).toFixed(1)}
             </Badge>
           ) : null}
           {aguardando ? (
-            <p className="text-sm font-medium text-slate-500">
+            <p className="text-sm text-slate-500">
               Suas respostas dissertativas foram enviadas — o professor vai revisar e te dar um feedback.
             </p>
           ) : null}
           {atividade.resultado?.feedback ? (
-            <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 text-left">
-              <p className="text-xs font-black uppercase tracking-widest text-indigo-500 mb-1">Feedback do professor</p>
-              <p className="text-sm font-medium text-slate-700">{atividade.resultado.feedback}</p>
+            <div className="rounded-lg bg-blue-50/60 border border-blue-100 p-4 text-left">
+              <p className="text-xs font-medium text-blue-500 mb-1">Feedback do professor</p>
+              <p className="text-sm text-slate-700">{atividade.resultado.feedback}</p>
             </div>
           ) : null}
         </div>
 
         {review && review.length > 0 ? (
           <div className="space-y-3">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400 px-1">Revisão das respostas</p>
+            <p className="text-xs font-medium text-slate-400 px-1">Revisão das respostas</p>
             {review.map((item) => {
               const neutra = item.correta === null
               return (
                 <div
                   key={item.id}
-                  className={`rounded-2xl border p-5 ${
+                  className={`rounded-lg border p-5 ${
                     neutra
-                      ? 'border-slate-100 bg-slate-50/60'
+                      ? 'border-slate-100 bg-slate-50'
                       : item.correta
                         ? 'border-emerald-100 bg-emerald-50/60'
                         : 'border-rose-100 bg-rose-50/60'
@@ -165,27 +165,27 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                 >
                   <div className="flex items-start gap-3">
                     {neutra ? (
-                      <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-slate-300" />
+                      <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full border border-slate-300" />
                     ) : item.correta ? (
                       <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                     ) : (
                       <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
                     )}
                     <div className="space-y-2 min-w-0">
-                      <p className="text-sm font-bold text-slate-800">{item.id}. {item.enunciado}</p>
-                      <div className="space-y-1 rounded-xl bg-white/70 p-3">
+                      <p className="text-sm font-medium text-slate-800">{item.id}. {item.enunciado}</p>
+                      <div className="space-y-1 rounded-lg bg-white/70 p-3">
                         <p className={`text-xs font-semibold ${neutra ? 'text-slate-600' : item.correta ? 'text-emerald-700' : 'text-rose-700'}`}>
-                          <span className="mr-2 text-[11px] font-black uppercase tracking-widest opacity-70">Sua resposta:</span>
+                          <span className="mr-2 text-xs font-medium opacity-70">Sua resposta:</span>
                           {item.respostaAluno}
                         </p>
                         {!item.correta && item.respostaCorreta ? (
                           <p className="text-xs font-semibold text-emerald-700">
-                            <span className="mr-2 text-[11px] font-black uppercase tracking-widest opacity-70">Correta:</span>
+                            <span className="mr-2 text-xs font-medium opacity-70">Correta:</span>
                             {item.respostaCorreta}
                           </p>
                         ) : null}
                         {neutra ? (
-                          <p className="text-[11px] font-medium text-slate-400">Resposta aberta — avaliada pelo professor.</p>
+                          <p className="text-xs text-slate-400">Resposta aberta — avaliada pelo professor.</p>
                         ) : null}
                       </div>
                     </div>
@@ -199,7 +199,7 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
         <div className="text-center">
           <Link
             href="/aluno/atividades"
-            className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700"
           >
             <ArrowLeft className="h-4 w-4" /> Voltar para atividades
           </Link>
@@ -212,32 +212,32 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
     <div className="mx-auto max-w-3xl animate-fade-in space-y-8 py-8 px-4 pb-24">
       <Link
         href="/aluno/atividades"
-        className="group inline-flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-indigo-600"
+        className="group inline-flex min-h-6 items-center gap-2 text-xs font-medium text-slate-400 hover:text-blue-600"
       >
-        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Atividades
+        <ArrowLeft className="h-4 w-4 transition-transform" /> Atividades
       </Link>
 
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           {atividade.nivel ? (
-            <Badge className="bg-indigo-50 text-indigo-600 border-indigo-100 text-[11px] font-black uppercase">
+            <Badge className="bg-blue-50 text-blue-600 border-blue-100 text-xs font-medium">
               {atividade.nivel}
             </Badge>
           ) : null}
-          <Badge variant="outline" className="text-[11px] font-bold text-slate-500">
+          <Badge variant="outline" className="text-xs font-medium text-slate-500">
             {atividade.questoes.length} questões
           </Badge>
         </div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">{atividade.titulo}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{atividade.titulo}</h1>
         {atividade.descricao ? (
-          <p className="text-sm font-medium text-slate-500">{atividade.descricao}</p>
+          <p className="text-sm text-slate-500">{atividade.descricao}</p>
         ) : null}
       </div>
 
       <div className="space-y-6">
         {atividade.questoes.map((q) => (
-          <div key={q.id} className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm space-y-4">
-            <p className="text-sm font-black text-slate-900 leading-relaxed">
+          <div key={q.id} className="rounded-xl border border-slate-100 bg-white p-6 space-y-4">
+            <p className="text-sm font-semibold text-slate-900 leading-relaxed">
               {q.id}. {q.enunciado}
             </p>
 
@@ -249,10 +249,10 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                     type="button"
                     onClick={() => setResposta(q.id, idx)}
                     aria-pressed={respostas[q.id] === idx}
-                    className={`rounded-xl border-2 p-3 text-left text-sm font-bold transition-all ${
+                    className={`rounded-lg border p-3 text-left text-sm font-medium transition-colors ${
                       respostas[q.id] === idx
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-100 bg-white text-slate-600 hover:border-indigo-200'
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        : 'border-slate-100 bg-white text-slate-600 hover:border-blue-200'
                     }`}
                   >
                     {opcao}
@@ -272,10 +272,10 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                     type="button"
                     onClick={() => setResposta(q.id, v)}
                     aria-pressed={respostas[q.id] === v}
-                    className={`flex-1 rounded-xl border-2 p-3 text-sm font-black uppercase tracking-wide transition-all ${
+                    className={`flex-1 rounded-lg border p-3 text-sm font-medium transition-colors ${
                       respostas[q.id] === v
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-100 bg-white text-slate-500 hover:border-indigo-200'
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        : 'border-slate-100 bg-white text-slate-500 hover:border-blue-200'
                     }`}
                   >
                     {label}
@@ -289,14 +289,14 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                 value={(respostas[q.id] as string) || ''}
                 onChange={(e) => setResposta(q.id, e.target.value)}
                 placeholder="Digite a palavra que completa a frase"
-                className="h-12 rounded-xl font-bold"
+                className="h-12 rounded-lg font-medium"
                 aria-label={`Resposta da questão ${q.id}`}
               />
             ) : null}
 
             {q.tipo === 'ordenar' && q.itens ? (
               <div className="space-y-3">
-                <p className="text-xs font-bold text-slate-400">
+                <p className="text-xs font-medium text-slate-400">
                   Toque nos itens na ordem correta. Toque de novo para desfazer.
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -309,14 +309,14 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                         type="button"
                         onClick={() => toggleOrdemItem(q, shuffledIdx)}
                         aria-pressed={selected}
-                        className={`relative rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-all ${
+                        className={`relative rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors ${
                           selected
-                            ? 'border-indigo-600 bg-indigo-600 text-white'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
+                            ? 'border-blue-600 bg-blue-600 text-white'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'
                         }`}
                       >
                         {selected ? (
-                          <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-700 text-[11px] font-black text-white">
+                          <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-700 text-xs font-semibold text-white">
                             {position + 1}
                           </span>
                         ) : null}
@@ -333,7 +333,7 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                 value={(respostas[q.id] as string) || ''}
                 onChange={(e) => setResposta(q.id, e.target.value)}
                 placeholder="Escreva sua resposta em inglês"
-                className="rounded-xl min-h-[110px] font-medium"
+                className="rounded-lg min-h-[110px]"
                 aria-label={`Resposta da questão ${q.id}`}
               />
             ) : null}
@@ -345,7 +345,7 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
         <Button
           onClick={() => void handleSubmit()}
           disabled={submitting}
-          className="w-full h-16 rounded-[1.8rem] lms-gradient text-white font-black text-sm uppercase tracking-[0.2em] shadow-2xl shadow-blue-500/30 flex items-center justify-center gap-3"
+          className="w-full h-11 rounded-xl lms-gradient text-white font-medium text-sm flex items-center justify-center gap-3"
         >
           {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           {submitting ? 'Corrigindo...' : 'Enviar respostas'}

@@ -25,11 +25,11 @@ export default function WhatsAppLinkButton({
       onClick={(event) => event.stopPropagation()}
       className={cn(
         buttonVariants({ variant: 'outline' }),
-        'border-emerald-200 bg-emerald-50 text-xs font-black uppercase tracking-widest text-emerald-700 hover:bg-emerald-100',
+        'h-9 px-3',
         className
       )}
     >
-      <MessageCircle className="h-4 w-4" />
+      <MessageCircle className="h-4 w-4" aria-hidden="true" />
       {label}
     </a>
   )

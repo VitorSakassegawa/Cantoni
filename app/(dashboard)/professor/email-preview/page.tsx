@@ -1,6 +1,6 @@
+import PageHeader from '@/components/dashboard/PageHeader'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { Eye, Mail, Sparkles } from 'lucide-react'
+
 import { createClient } from '@/lib/supabase/server'
 import { getEmailTemplatePreviews } from '@/lib/resend'
 
@@ -21,62 +21,28 @@ export default async function EmailPreviewPage() {
 
   return (
     <div className="space-y-8 animate-fade-in pb-20">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-black uppercase tracking-widest text-blue-600">
-            <Eye className="h-3 w-3" />
-            Preview editorial
-          </div>
-          <h1 className="text-4xl font-black tracking-tighter text-slate-900">Templates de E-mail</h1>
-          <p className="max-w-3xl text-sm font-medium text-slate-500">
-            Pré-visualização dos e-mails transacionais da Cantoni English School com branding, copy e hierarquia visual
-            finais.
-          </p>
-        </div>
+      <PageHeader title="E-mails" description="Como cada e-mail automático chega para o aluno" />
 
-        <Link
-          href="/professor"
-          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600 shadow-sm transition-colors hover:border-blue-200 hover:text-blue-700"
-        >
-          <Sparkles className="h-4 w-4" />
-          Voltar ao início
-        </Link>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-x-10 sm:grid-cols-2">
         {templates.map((template) => (
-          <a
-            key={template.slug}
-            href={`#${template.slug}`}
-            className="glass-card min-w-0 rounded-[2rem] border-none p-6 shadow-lg shadow-blue-900/5 transition-transform hover:-translate-y-1"
-          >
-            <div className="mb-4 flex items-center gap-3">
-              <div className="rounded-2xl bg-blue-50 p-3 text-blue-600">
-                <Mail className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-black tracking-tight text-slate-900">{template.name}</p>
-                <p className="truncate text-xs font-black uppercase tracking-widest text-slate-400">
-                  {template.subject}
-                </p>
-              </div>
-            </div>
-            <p className="text-xs font-medium leading-relaxed text-slate-500">
-              Clique para ir direto à visualização completa deste template.
-            </p>
-          </a>
+          <li key={template.slug} className="min-w-0 border-t border-slate-200">
+            <a href={`#${template.slug}`} className="block py-3 hover:underline">
+              <span className="block truncate text-sm font-medium text-slate-900">{template.name}</span>
+              <span className="block truncate text-sm text-slate-600">{template.subject}</span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <div className="space-y-10">
         {templates.map((template) => (
           <section key={template.slug} id={template.slug} className="space-y-4 scroll-mt-24">
-            <div className="rounded-[2rem] border border-slate-200 bg-white/80 p-6 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-500">{template.name}</p>
-              <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">{template.subject}</h2>
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">{template.name}</h2>
+              <p className="text-sm text-slate-600">Assunto: {template.subject}</p>
             </div>
 
-            <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-blue-900/5">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <iframe
                 title={template.name}
                 srcDoc={template.html}

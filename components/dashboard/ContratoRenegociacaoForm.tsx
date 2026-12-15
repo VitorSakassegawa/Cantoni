@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertTriangle, Calendar, CreditCard, FileText, RefreshCcw } from 'lucide-react'
+import { AlertTriangle, Calendar, CreditCard, FileText } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -92,59 +92,55 @@ export default function ContratoRenegociacaoForm({
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div className="bg-amber-50 border-2 border-amber-100 rounded-[2rem] p-6 flex items-start gap-4">
+      <div className="bg-amber-50 border border-amber-100 rounded-xl p-6 flex items-start gap-4">
         <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <h4 className="font-black text-amber-900 uppercase text-xs tracking-widest">Aditivo financeiro</h4>
-          <p className="text-amber-800/80 text-sm font-medium leading-relaxed">
+          <h4 className="font-medium text-amber-900 text-xs">Aditivo financeiro</h4>
+          <p className="text-amber-800/80 text-sm leading-relaxed">
             Esta operação preserva o histórico já pago e recria apenas as parcelas em aberto. O contrato original continua como referência, mas o saldo restante passa a seguir este novo acordo.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none bg-white shadow-xl shadow-slate-200/40 rounded-[2rem]">
+        <Card className="border-none bg-white rounded-xl">
           <CardHeader className="pb-3">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400">Já pago</CardTitle>
+            <CardTitle className="text-base font-semibold text-slate-900">Já pago</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(paidValue)}</p>
-            <p className="text-xs font-medium text-slate-400 mt-2">Esse valor é mantido sem alterações.</p>
+            <p className="text-2xl font-semibold text-slate-900 tracking-tight">{formatCurrency(paidValue)}</p>
+            <p className="text-xs text-slate-400 mt-2">Esse valor é mantido sem alterações.</p>
           </CardContent>
         </Card>
 
-        <Card className="border-none bg-white shadow-xl shadow-slate-200/40 rounded-[2rem]">
+        <Card className="border-none bg-white rounded-xl">
           <CardHeader className="pb-3">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400">Saldo atual em aberto</CardTitle>
+            <CardTitle className="text-base font-semibold text-slate-900">Saldo atual em aberto</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(currentOpenValue)}</p>
-            <p className="text-xs font-medium text-slate-400 mt-2">
+            <p className="text-2xl font-semibold text-slate-900 tracking-tight">{formatCurrency(currentOpenValue)}</p>
+            <p className="text-xs text-slate-400 mt-2">
               {currentOpenInstallments} parcela(s) aberta(s), a partir de {formatDateOnly(firstOpenDueDate)}.
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-none bg-blue-50 shadow-xl shadow-blue-100/40 rounded-[2rem]">
+        <Card className="border-none bg-blue-50 rounded-xl">
           <CardHeader className="pb-3">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-blue-500">Novo cenário</CardTitle>
+            <CardTitle className="text-base font-semibold text-slate-900">Novo cenário</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-black text-blue-700 tracking-tight">{formatCurrency(parsedOpenValue)}</p>
-            <p className="text-xs font-medium text-blue-600/80 mt-2">
+            <p className="text-2xl font-semibold text-blue-700 tracking-tight">{formatCurrency(parsedOpenValue)}</p>
+            <p className="text-xs text-blue-600/80 mt-2">
               {parsedInstallments} parcela(s) de aproximadamente {formatCurrency(previewInstallmentValue || 0)}.
             </p>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-none overflow-hidden bg-white shadow-2xl shadow-blue-900/10 rounded-[2.5rem]">
-        <div className="lms-gradient h-2" />
+      <Card className="border-none overflow-hidden bg-white rounded-xl">
         <CardHeader className="p-8 pb-4">
-          <CardTitle className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <RefreshCcw className="w-5 h-5" />
-            </div>
+          <CardTitle className="text-base font-semibold text-slate-900">
             Renegociação de Saldo
           </CardTitle>
         </CardHeader>
@@ -152,11 +148,11 @@ export default function ContratoRenegociacaoForm({
           <form onSubmit={handleSubmit} className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-3">
-                <Label htmlFor="reneg-saldo" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400 pl-1">
+                <Label htmlFor="reneg-saldo" className="text-sm font-medium text-slate-700">
                   Novo saldo em aberto
                 </Label>
                 <Input
-                  className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold"
+                  className="h-11 rounded-lg border-slate-300 bg-white font-medium"
                   id="reneg-saldo" value={newOpenValue}
                   onChange={(e) => setNewOpenValue(maskCurrency(e.target.value))}
                   required
@@ -164,13 +160,13 @@ export default function ContratoRenegociacaoForm({
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="reneg-parcelas" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400 pl-1">
+                <Label htmlFor="reneg-parcelas" className="text-sm font-medium text-slate-700">
                   Novo número de parcelas
                 </Label>
                 <Select
                   id="reneg-parcelas" value={newInstallments}
                   onChange={(e) => setNewInstallments(e.target.value)}
-                  className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold"
+                  className="h-11 rounded-lg border-slate-300 bg-white font-medium"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((option) => (
                     <option key={option} value={String(option)}>
@@ -181,12 +177,12 @@ export default function ContratoRenegociacaoForm({
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="reneg-data" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400 pl-1 flex items-center gap-2">
+                <Label htmlFor="reneg-data" className="text-xs font-medium text-slate-400 pl-1 flex items-center gap-2">
                   <Calendar className="w-3.5 h-3.5" /> Primeira nova parcela
                 </Label>
                 <Input
                   type="date"
-                  className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold"
+                  className="h-11 rounded-lg border-slate-300 bg-white font-medium"
                   id="reneg-data" value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
@@ -194,13 +190,13 @@ export default function ContratoRenegociacaoForm({
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="reneg-pagamento" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400 pl-1 flex items-center gap-2">
+                <Label htmlFor="reneg-pagamento" className="text-xs font-medium text-slate-400 pl-1 flex items-center gap-2">
                   <CreditCard className="w-3.5 h-3.5" /> Forma de pagamento
                 </Label>
                 <Select
                   id="reneg-pagamento" value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold"
+                  className="h-11 rounded-lg border-slate-300 bg-white font-medium"
                 >
                   <option value="pix">PIX</option>
                   <option value="cartao">Cartão</option>
@@ -211,7 +207,7 @@ export default function ContratoRenegociacaoForm({
             </div>
 
             <div className="space-y-3">
-              <Label htmlFor="reneg-obs" className="text-xs font-black uppercase tracking-[0.15em] text-slate-400 pl-1 flex items-center gap-2">
+              <Label htmlFor="reneg-obs" className="text-xs font-medium text-slate-400 pl-1 flex items-center gap-2">
                 <FileText className="w-3.5 h-3.5" /> Observações do aditivo
               </Label>
               <textarea
@@ -219,14 +215,14 @@ export default function ContratoRenegociacaoForm({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={4}
-                className="w-full rounded-[1.5rem] border border-slate-100 bg-slate-50 px-5 py-4 text-sm font-medium text-slate-700 outline-none transition-all focus:border-blue-200 focus:ring-2 focus:ring-blue-100 resize-none"
+                className="w-full rounded-xl border border-slate-100 bg-slate-50 px-5 py-4 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-200 focus:ring-2 focus:ring-blue-100 resize-none"
                 placeholder="Ex.: ajuste de cronograma, concessão comercial, mudança temporária de frequência..."
               />
             </div>
 
             <Button
               type="submit"
-              className="w-full h-16 rounded-[2rem] lms-gradient text-white font-black text-sm uppercase tracking-[0.3em] shadow-2xl shadow-blue-500/30 hover:scale-[1.01] active:scale-95 transition-all disabled:opacity-50"
+              className="w-full h-11 rounded-xl lms-gradient text-white font-medium text-sm transition-all disabled:opacity-50"
               disabled={loading}
             >
               {loading ? 'Aplicando aditivo...' : 'Concluir renegociação'}
