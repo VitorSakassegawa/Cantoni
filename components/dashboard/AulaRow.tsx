@@ -315,7 +315,7 @@ export default function AulaRow({
               Meet
             </a>
           ) : (
-            <span className="text-slate-200">—</span>
+            <span className="text-slate-400">—</span>
           )}
         </td>
         <td className="py-6 text-xs text-slate-500 max-w-[300px]">

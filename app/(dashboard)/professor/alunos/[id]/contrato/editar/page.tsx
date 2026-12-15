@@ -85,7 +85,7 @@ export default async function ProfessorEditContratoPage({
             </p>
             <Link
               href={`/professor/alunos/${aluno_id}/contrato/renegociar?id=${contrato.id}`}
-              className="mt-4 inline-flex h-11 items-center justify-center rounded-2xl bg-amber-500 px-5 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-amber-600"
+              className="mt-4 inline-flex h-11 items-center justify-center rounded-2xl bg-amber-700 px-5 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-amber-800"
             >
               Abrir renegociação
             </Link>

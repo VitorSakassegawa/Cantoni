@@ -223,6 +223,7 @@ export default function ProfessorNivelamentoPage() {
           <input 
             type="text" 
             placeholder="Buscar aluno..."
+            aria-label="Buscar aluno"
             className="w-full pl-12 pr-6 py-4 rounded-2xl bg-white border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-sm shadow-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -286,7 +287,7 @@ export default function ProfessorNivelamentoPage() {
           {!selectedStudent ? (
             <div className="h-[600px] bg-slate-50 rounded-[3.5rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-500 gap-4">
               <Target className="w-16 h-16 stroke-[1.5] text-blue-500/50" />
-              <p className="font-black tracking-tighter text-xl uppercase tracking-widest opacity-50">Selecione um aluno</p>
+              <p className="font-black tracking-tighter text-xl uppercase tracking-widest text-slate-500">Selecione um aluno</p>
               <p className="text-sm font-medium text-slate-400">para visualizar o histórico completo</p>
             </div>
           ) : (
@@ -317,7 +318,7 @@ export default function ProfessorNivelamentoPage() {
                         <div className="flex items-center gap-2">
                           <Button
                             onClick={() => handleRevoke(selectedStudent)}
-                            className="h-10 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-[11px] uppercase tracking-widest"
+                            className="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] uppercase tracking-widest"
                           >
                             Confirmar
                           </Button>
@@ -452,7 +453,7 @@ export default function ProfessorNivelamentoPage() {
                                 {group.items.map((ans, idx) => (
                                   <div key={idx} className={`p-5 rounded-3xl border-2 ${ans.correct ? 'bg-emerald-50/50 border-emerald-100' : 'bg-rose-50/50 border-rose-100'} text-sm shadow-sm`}>
                                     <div className="flex items-start gap-3">
-                                      <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white ${ans.correct ? 'bg-emerald-500' : 'bg-rose-500'} mt-0.5`}>
+                                      <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white ${ans.correct ? 'bg-emerald-700' : 'bg-rose-600'} mt-0.5`}>
                                         {idx + 1}
                                       </span>
                                       <div className="space-y-3 flex-1">

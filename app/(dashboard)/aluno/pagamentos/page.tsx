@@ -40,10 +40,10 @@ function paymentStatusLabel(status: PaymentWithEffectiveStatus['effectiveStatus'
 
 function paymentStatusBadgeClass(status: PaymentWithEffectiveStatus['effectiveStatus']) {
   return status === 'pago'
-    ? 'bg-emerald-500 text-white'
+    ? 'bg-emerald-700 text-white'
     : status === 'atrasado'
-      ? 'bg-rose-500 text-white'
-      : 'bg-amber-400 text-white'
+      ? 'bg-rose-600 text-white'
+      : 'bg-amber-700 text-white'
 }
 
 export default async function AlunoPagamentosPage() {
@@ -118,7 +118,7 @@ export default async function AlunoPagamentosPage() {
     <div className="mx-auto max-w-6xl space-y-10 animate-fade-in pb-20">
       <Link
         href="/aluno"
-        className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
+        className="group flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
         Voltar para o início
@@ -229,7 +229,7 @@ export default async function AlunoPagamentosPage() {
                     Vencida em {formatDate(item.dataVencimento)} • valor {formatCurrency(item.valor)}
                   </p>
                 </div>
-                <Badge className="w-fit border-none bg-rose-500 px-3 py-1 text-xs font-black uppercase tracking-widest text-white">
+                <Badge className="w-fit border-none bg-rose-600 px-3 py-1 text-xs font-black uppercase tracking-widest text-white">
                   Em atraso
                 </Badge>
               </div>

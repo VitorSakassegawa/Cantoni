@@ -117,7 +117,7 @@ export default async function AlunoNivelamentoPage() {
     <div className="mx-auto max-w-7xl animate-fade-in space-y-10 pb-16">
       <Link
         href="/aluno"
-        className="group inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
+        className="group inline-flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
         Voltar para o início

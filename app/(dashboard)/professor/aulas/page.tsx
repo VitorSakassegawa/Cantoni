@@ -66,7 +66,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 pb-20 animate-fade-in">
-      <Link href="/professor" className="flex items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-black text-xs uppercase tracking-widest group">
+      <Link href="/professor" className="flex min-h-6 items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-black text-xs uppercase tracking-widest group">
         <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
         Voltar para o início
       </Link>
@@ -82,6 +82,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
             <Input 
               name="search" 
+              aria-label="Buscar aluno"
               defaultValue={search} 
               placeholder="Buscar aluno..." 
               className="h-10 pl-10 w-64 rounded-xl border-slate-50 bg-slate-50 focus:bg-white transition-all text-xs font-bold" 
@@ -122,7 +123,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
 
       <Card className="glass-card border-none overflow-hidden">
         <CardHeader className="p-8 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-400 uppercase tracking-[0.2em] flex items-center gap-3">
+          <CardTitle className="text-xs font-black text-blue-600 uppercase tracking-[0.2em] flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
               <BookOpen className="w-4 h-4" />
             </div>

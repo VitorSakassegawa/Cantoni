@@ -132,7 +132,7 @@ export default function PerfilPage() {
 
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">
+          <CardTitle className="text-xs font-black text-blue-600 flex items-center gap-2 uppercase tracking-[0.2em]">
             Configurações da Conta
           </CardTitle>
         </CardHeader>
@@ -199,7 +199,7 @@ export default function PerfilPage() {
         </div>
         <div className="space-y-1">
           <p className="font-black text-amber-900 text-sm uppercase tracking-tight">Privacidade e Dados</p>
-          <p className="text-xs text-amber-800/70 font-medium leading-relaxed">
+          <p className="text-xs text-amber-800 font-medium leading-relaxed">
             Garantimos a proteção dos seus dados cadastrais (CPF e Nascimento) conforme a LGPD. Estas informações são necessárias para a emissão de contratos e controle acadêmico.
           </p>
         </div>
@@ -207,7 +207,7 @@ export default function PerfilPage() {
 
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">Segurança</CardTitle>
+          <CardTitle className="text-xs font-black text-blue-600 flex items-center gap-2 uppercase tracking-[0.2em]">Segurança</CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
           <form onSubmit={handleUpdatePassword} className="space-y-6">
@@ -251,10 +251,10 @@ export default function PerfilPage() {
             >
               Baixar meus dados
             </a>
-            <a href="/privacidade" className="text-sm font-semibold text-blue-700 hover:underline">
+            <a href="/privacidade" className="inline-flex min-h-6 items-center text-sm font-semibold text-blue-700 hover:underline">
               Política de Privacidade
             </a>
-            <a href="/termos" className="text-sm font-semibold text-blue-700 hover:underline">
+            <a href="/termos" className="inline-flex min-h-6 items-center text-sm font-semibold text-blue-700 hover:underline">
               Termos de Uso
             </a>
           </div>

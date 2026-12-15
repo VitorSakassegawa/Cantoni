@@ -149,7 +149,8 @@ textarea {
 }
 
 .lms-gradient {
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  /* Ends at blue-600 so white label text keeps 4.5:1 across the whole button. */
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
 }
 
 .lms-gradient-soft {
@@ -356,4 +357,142 @@ textarea {
   *::after {
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Text contrast floor (WCAG 2.2 AA: 4.5:1 for small text).
+ *
+ * The light shades below read as "muted" or "accent" labels all over the app,
+ * but on a white card they sit between 1.5:1 and 4.3:1. Instead of rewriting
+ * hundreds of class names (and re-breaking it with the next text-slate-400),
+ * the text utilities resolve through these variables: each theme sets the
+ * lightest value that still passes on its own surfaces, and a surface that is
+ * dark by construction gives the original shade back to its subtree.
+ * Only `color` is affected: backgrounds and borders keep the real palette.
+ */
+:root,
+.light,
+.theme-fixed {
+  --floor-slate-300: #56677f;
+  --floor-slate-400: #56677f;
+  --floor-slate-500: #506079;
+  --floor-blue-500: var(--color-blue-600);
+  --floor-indigo-500: var(--color-indigo-600);
+  --floor-emerald-600: var(--color-emerald-700);
+  --floor-amber-500: var(--color-amber-700);
+  --floor-amber-600: var(--color-amber-700);
+  --floor-orange-600: var(--color-orange-700);
+  --floor-rose-500: var(--color-rose-700);
+  --floor-rose-600: var(--color-rose-700);
+  --floor-red-500: var(--color-red-700);
+  --floor-red-600: var(--color-red-700);
+  --floor-gray-400: #56677f;
+  --floor-gray-500: #506079;
+  --floor-indigo-400: var(--color-indigo-600);
+  --floor-emerald-500: var(--color-emerald-700);
+  --floor-green-600: var(--color-green-700);
+  --floor-orange-500: var(--color-orange-700);
+  --floor-purple-500: var(--color-purple-700);
+}
+
+.dark {
+  --floor-slate-300: var(--color-slate-400);
+  --floor-slate-400: var(--color-slate-400);
+  --floor-slate-500: var(--color-slate-500);
+  --floor-blue-500: var(--color-blue-400);
+  --floor-indigo-500: var(--color-indigo-400);
+  --floor-emerald-600: var(--color-emerald-600);
+  --floor-amber-500: var(--color-amber-500);
+  --floor-amber-600: var(--color-amber-600);
+  --floor-orange-600: var(--color-orange-600);
+  --floor-rose-500: var(--color-rose-500);
+  --floor-rose-600: var(--color-rose-600);
+  --floor-red-500: var(--color-red-500);
+  --floor-red-600: var(--color-red-600);
+  --floor-gray-400: var(--color-gray-400);
+  --floor-gray-500: var(--color-gray-500);
+  --floor-indigo-400: var(--color-indigo-400);
+  --floor-emerald-500: var(--color-emerald-500);
+  --floor-green-600: var(--color-green-600);
+  --floor-orange-500: var(--color-orange-500);
+  --floor-purple-500: var(--color-purple-500);
+}
+
+/* Surfaces that are dark in every theme: light shades are the right text here. */
+.lms-gradient,
+.bg-slate-900,
+.bg-slate-800,
+.bg-blue-900,
+[class~="bg-[#1e3a8a]"],
+[class~="bg-[#1e3a5f]"],
+[class~="bg-[#312e81]"],
+[class~="bg-[#9a3412]"],
+[class~="bg-[#065f46]"] {
+  --floor-slate-300: var(--color-slate-300);
+  --floor-slate-400: var(--color-slate-400);
+  --floor-slate-500: var(--color-slate-500);
+  --floor-blue-500: var(--color-blue-500);
+  --floor-indigo-500: var(--color-indigo-500);
+  --floor-emerald-600: var(--color-emerald-600);
+  --floor-amber-500: var(--color-amber-500);
+  --floor-amber-600: var(--color-amber-600);
+  --floor-orange-600: var(--color-orange-600);
+  --floor-rose-500: var(--color-rose-500);
+  --floor-rose-600: var(--color-rose-600);
+  --floor-red-500: var(--color-red-500);
+  --floor-red-600: var(--color-red-600);
+  --floor-gray-400: var(--color-gray-400);
+  --floor-gray-500: var(--color-gray-500);
+  --floor-indigo-400: var(--color-indigo-400);
+  --floor-emerald-500: var(--color-emerald-500);
+  --floor-green-600: var(--color-green-600);
+  --floor-orange-500: var(--color-orange-500);
+  --floor-purple-500: var(--color-purple-500);
+}
+
+/* Tailwind reads `--text-color-*` before `--color-*` for text utilities only,
+   so every variant (hover:, md:, placeholder:) follows the floor as well. */
+@theme inline {
+  --text-color-slate-300: var(--floor-slate-300);
+  --text-color-slate-400: var(--floor-slate-400);
+  --text-color-slate-500: var(--floor-slate-500);
+  --text-color-blue-500: var(--floor-blue-500);
+  --text-color-indigo-500: var(--floor-indigo-500);
+  --text-color-emerald-600: var(--floor-emerald-600);
+  --text-color-amber-500: var(--floor-amber-500);
+  --text-color-amber-600: var(--floor-amber-600);
+  --text-color-orange-600: var(--floor-orange-600);
+  --text-color-rose-500: var(--floor-rose-500);
+  --text-color-rose-600: var(--floor-rose-600);
+  --text-color-red-500: var(--floor-red-500);
+  --text-color-red-600: var(--floor-red-600);
+  --text-color-gray-400: var(--floor-gray-400);
+  --text-color-gray-500: var(--floor-gray-500);
+  --text-color-indigo-400: var(--floor-indigo-400);
+  --text-color-emerald-500: var(--floor-emerald-500);
+  --text-color-green-600: var(--floor-green-600);
+  --text-color-orange-500: var(--floor-orange-500);
+  --text-color-purple-500: var(--floor-purple-500);
+}
+
+/* First stop for keyboard users: jump past the menu. */
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.35);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }

@@ -296,7 +296,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
       <div className="space-y-5">
         <Link
           href="/professor/alunos"
-          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
+          className="inline-flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
         >
           <ChevronLeft className="h-4 w-4" />
           Voltar para alunos
@@ -339,16 +339,16 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
             </div>
 
             <div className="flex flex-wrap gap-3 xl:max-w-[540px] xl:justify-end">
-              <Link href={`/professor/alunos/${id}/perfil`}>
-                <Button variant="outline" className="h-11 rounded-2xl border-slate-200 px-4 text-xs font-black uppercase tracking-widest text-slate-600">
+              <Button asChild variant="outline" className="h-11 rounded-2xl border-slate-200 px-4 text-xs font-black uppercase tracking-widest text-slate-600">
+                <Link href={`/professor/alunos/${id}/perfil`}>
                   Editar perfil
-                </Button>
-              </Link>
-              <Link href={`/documentos/relatorio-mensal/${id}`}>
-                <Button variant="outline" className="h-11 rounded-2xl border-slate-200 px-4 text-xs font-black uppercase tracking-widest text-slate-600">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-11 rounded-2xl border-slate-200 px-4 text-xs font-black uppercase tracking-widest text-slate-600">
+                <Link href={`/documentos/relatorio-mensal/${id}`}>
                   Relatório mensal
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <ResendAccessButton
                 alunoId={id}
                 className="h-11 rounded-2xl border-slate-200 px-4 text-xs font-black uppercase tracking-widest text-slate-600"
@@ -387,17 +387,17 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                 </>
               ) : null}
               {contrato && paidPaymentsCount > 0 && openPaymentsCount > 0 ? (
-                <Link href={`/professor/alunos/${id}/contrato/renegociar?id=${contrato.id}`}>
-                  <Button variant="outline" className="h-11 rounded-2xl border-amber-200 bg-amber-50 px-4 text-xs font-black uppercase tracking-widest text-amber-700 hover:bg-amber-100">
+                <Button asChild variant="outline" className="h-11 rounded-2xl border-amber-200 bg-amber-50 px-4 text-xs font-black uppercase tracking-widest text-amber-700 hover:bg-amber-100">
+                  <Link href={`/professor/alunos/${id}/contrato/renegociar?id=${contrato.id}`}>
                     Renegociar saldo
-                  </Button>
-                </Link>
-              ) : null}
-              <Link href={`/professor/alunos/${id}/contrato/novo`}>
-                <Button className="h-11 rounded-2xl lms-gradient px-5 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-blue-500/20">
-                  Novo contrato
+                  </Link>
                 </Button>
-              </Link>
+              ) : null}
+              <Button asChild className="h-11 rounded-2xl lms-gradient px-5 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-blue-500/20">
+                <Link href={`/professor/alunos/${id}/contrato/novo`}>
+                  Novo contrato
+                </Link>
+              </Button>
             </div>
           </div>
 
@@ -651,11 +651,11 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                           <StatusContratoSelect contrato={contrato} />
                         </div>
                         <div className="flex flex-wrap items-center gap-3">
-                          <Link href={`/professor/alunos/${id}/contrato/editar`}>
-                            <Button variant="ghost" size="sm" className="h-9 rounded-xl px-0 text-xs font-black uppercase tracking-widest text-blue-600 hover:bg-transparent">
+                          <Button asChild variant="ghost" size="sm" className="h-9 rounded-xl px-0 text-xs font-black uppercase tracking-widest text-blue-600 hover:bg-transparent">
+                            <Link href={`/professor/alunos/${id}/contrato/editar`}>
                               Editar contrato
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                           <CancelContractButton
                             contractId={contrato.id}
                             studentId={id}
@@ -748,7 +748,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
               <div className="flex flex-col items-center gap-4 rounded-[2.5rem] border border-amber-100 bg-amber-50 p-10 text-center">
                 <AlertCircle className="h-12 w-12 text-amber-500" />
                 <h3 className="text-xl font-black tracking-tight text-amber-900">Finalizar cadastro: novo contrato</h3>
-                <p className="max-w-md font-medium text-amber-800/70">
+                <p className="max-w-md font-medium text-amber-800">
                   Para que o aluno possa acessar aulas, pagamentos e documentos, configure abaixo o contrato inicial.
                 </p>
               </div>
@@ -1036,11 +1036,11 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                           </Badge>
                         </td>
                         <td className="px-6 py-5 text-right">
-                          <Link href={`/professor/alunos/${id}/contrato/editar?id=${entry.id}`}>
-                            <Button variant="ghost" size="sm" className="h-8 rounded-xl text-xs font-black uppercase text-blue-600 hover:bg-blue-50">
+                          <Button asChild variant="ghost" size="sm" className="h-8 rounded-xl text-xs font-black uppercase text-blue-600 hover:bg-blue-50">
+                            <Link href={`/professor/alunos/${id}/contrato/editar?id=${entry.id}`}>
                               Detalhes
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                         </td>
                       </tr>
                     ))}
@@ -1071,7 +1071,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
             </CardContent>
           </Card>
 
-          <div className="flex flex-col gap-6 border-t border-slate-100 pt-10 opacity-70 transition-opacity hover:opacity-100 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-6 border-t border-slate-100 pt-10 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
                 <Trash2 className="h-5 w-5" />

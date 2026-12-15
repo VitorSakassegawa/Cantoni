@@ -892,7 +892,7 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
               <Label htmlFor="motivo-ajuste" className="text-xs font-black uppercase tracking-[0.15em] text-amber-700 flex items-center gap-2">
                 <AlertTriangle className="w-3.5 h-3.5" /> Justificativa do desconto (obrigatória)
               </Label>
-              <p className="text-[11px] font-medium text-amber-800/70">
+              <p className="text-[11px] font-medium text-amber-800">
                 O valor final ({formatCurrency(grossFinalValue)}) está abaixo do preço-padrão ({formatCurrency(baseValue)}). Explique o motivo do ajuste para registro.
               </p>
               <textarea
@@ -927,7 +927,7 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
               ) : placementData ? (
                 <div className="bg-blue-50/50 p-6 rounded-[2.5rem] border border-blue-100 flex flex-col md:flex-row gap-6 items-center">
                   <div className="text-center md:border-r border-blue-100 md:pr-8 space-y-1">
-                    <p className="text-[11px] font-black text-blue-400 uppercase tracking-widest">Nível Sugerido</p>
+                    <p className="text-[11px] font-black text-blue-600 uppercase tracking-widest">Nível Sugerido</p>
                     <div className="text-4xl font-black text-blue-600">{placementData.cefr_level}</div>
                     <Button 
                       onClick={() => setNivel(placementData.cefr_level.toLowerCase())}

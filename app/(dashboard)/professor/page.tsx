@@ -282,13 +282,13 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
             <div className="p-4 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-md">
               <p className="text-xs font-bold text-blue-200 uppercase tracking-tighter">Conflitos Detectados</p>
               <p className="text-2xl font-black mt-1">{solicitacoesRemarcacao.length}</p>
-              <p className="text-xs text-blue-300/70 mt-2 italic leading-relaxed">
+              <p className="text-xs text-blue-100 mt-2 italic leading-relaxed">
                 Existem {solicitacoesRemarcacao.length} solicitações de remarcação aguardando sua aprovação ou sugestão de horário.
               </p>
             </div>
             
             <div className="space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-blue-400">Sugestões Prioritárias</h4>
+              <h4 className="text-xs font-black uppercase tracking-widest text-blue-300">Sugestões Prioritárias</h4>
               <div className="space-y-2">
                 {attentionCandidates.slice(0, 3).map((candidate) => (
                   <Link
@@ -300,14 +300,14 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
                       <Clock className="w-4 h-4 text-blue-400 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-bold truncate">{candidate.studentName}</p>
-                        <p className="text-[11px] text-blue-200/70 truncate">{candidate.reasons[0]}</p>
+                        <p className="text-[11px] text-blue-100 truncate">{candidate.reasons[0]}</p>
                       </div>
                     </div>
                     <ChevronRight className="w-3 h-3 text-white/40 group-hover:translate-x-1 transition-all" />
                   </Link>
                 ))}
                 {attentionCandidates.length === 0 && (
-                  <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-xs font-bold text-blue-200/70">
+                  <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-xs font-bold text-blue-100">
                     Nenhum aluno com risco alto identificado hoje.
                   </div>
                 )}
@@ -395,7 +395,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
                         )
                       })
                     ) : (
-                      <div className="flex-1 flex items-center justify-center text-[11px] font-black text-slate-400 uppercase tracking-widest opacity-40">
+                      <div className="flex-1 flex items-center justify-center text-[11px] font-black text-slate-400 uppercase tracking-widest">
                         Livre
                       </div>
                     )}
@@ -489,11 +489,11 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
                             </p>
                           </div>
                         </div>
-                        <Link href={`/professor/alunos/${contrato.aluno_id}`} aria-label={`Abrir pendência de ${contrato.profiles?.full_name ?? 'aluno'}`}>
-                          <Button variant="ghost" size="icon" className="w-8 h-8 rounded-xl hover:bg-red-100 text-red-600 transition-all">
+                        <Button asChild variant="ghost" size="icon" className="w-8 h-8 rounded-xl hover:bg-red-100 text-red-600 transition-all">
+                          <Link href={`/professor/alunos/${contrato.aluno_id}`} aria-label={`Abrir pendência de ${contrato.profiles?.full_name ?? 'aluno'}`}>
                             <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       </div>
                     )
                   })}
@@ -529,7 +529,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
               <CardTitle className="text-xs font-black text-slate-400 flex items-center gap-2 uppercase tracking-[0.2em]">
                 Meus Alunos
               </CardTitle>
-              <Link href="/professor/alunos" className="text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
+              <Link href="/professor/alunos" className="inline-flex min-h-6 items-center text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
                 Ver Todos
               </Link>
             </CardHeader>

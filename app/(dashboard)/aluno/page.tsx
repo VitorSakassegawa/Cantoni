@@ -201,7 +201,7 @@ export default async function AlunoDashboard() {
             </h1>
             <div className="flex flex-wrap items-center gap-3 font-medium text-blue-100/80">
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5">
-                <Badge className="border-none bg-blue-500 text-xs font-black uppercase text-white">
+                <Badge className="border-none bg-blue-600 text-xs font-black uppercase text-white">
                   {profile?.nivel || 'Nível não definido'}
                 </Badge>
               </div>
@@ -272,7 +272,7 @@ export default async function AlunoDashboard() {
             <Video className="h-24 w-24 text-blue-900" />
           </div>
           <CardHeader className="pb-4">
-            <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-blue-400">Próxima aula</CardTitle>
+            <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-blue-600">Próxima aula</CardTitle>
           </CardHeader>
           <CardContent>
             {proximaAula ? (
@@ -440,7 +440,7 @@ export default async function AlunoDashboard() {
 
                 <Link
                   href="/aluno/pagamentos"
-                  className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-blue-600 hover:text-blue-700"
+                  className="inline-flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-blue-600 hover:text-blue-700"
                 >
                   Ver detalhes financeiros
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -584,7 +584,7 @@ export default async function AlunoDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-2xl bg-amber-500 px-4 py-4 text-white">
+            <div className="rounded-2xl bg-amber-700 px-4 py-4 text-white">
               <p className="text-xs font-black uppercase tracking-widest text-amber-100">Sequência atual</p>
               <p className="text-3xl font-black tracking-tight">{profile?.streak_count || 0} dias</p>
             </div>
@@ -594,7 +594,7 @@ export default async function AlunoDashboard() {
             </div>
             <Link
               href="/aluno/jornada"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-amber-500/20 transition-all hover:bg-amber-600"
+              className="inline-flex items-center gap-2 rounded-2xl bg-amber-700 px-5 py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-amber-500/20 transition-all hover:bg-amber-800"
             >
               Abrir jornada
               <ArrowRight className="h-4 w-4" />

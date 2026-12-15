@@ -200,7 +200,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setAuthMode('login')}
-                    className="text-xs font-black uppercase tracking-widest text-gray-400 transition-colors hover:text-slate-900"
+                    className="inline-flex min-h-6 items-center text-xs font-black uppercase tracking-widest text-gray-400 transition-colors hover:text-slate-900"
                   >
                     Voltar para o login
                   </button>

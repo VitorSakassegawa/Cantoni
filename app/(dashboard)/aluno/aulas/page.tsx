@@ -105,7 +105,7 @@ export default async function AlunoAulasPage() {
     <div className="mx-auto max-w-6xl space-y-10 animate-fade-in pb-20">
       <Link
         href="/aluno"
-        className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
+        className="group flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
         Voltar para o início
@@ -204,7 +204,7 @@ export default async function AlunoAulasPage() {
 
         <Card className="glass-card overflow-hidden border-none">
           <CardHeader className="border-b border-slate-100/50 bg-slate-50/50 p-8">
-            <CardTitle className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] text-blue-400">
+            <CardTitle className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] text-blue-600">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                 <BookOpen className="h-4 w-4" />
               </div>
