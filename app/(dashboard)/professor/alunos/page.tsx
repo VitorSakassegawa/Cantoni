@@ -107,21 +107,21 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
                         {aluno.full_name.charAt(0).toUpperCase()}
                       </div>
                     </div>
-                    <div>
-                      <h3 className="text-xl font-black text-slate-900 tracking-tight leading-none mb-1 group-hover:text-blue-600 transition-colors">{aluno.full_name}</h3>
+                    <div className="min-w-0">
+                      <h3 className="break-words text-xl font-black text-slate-900 tracking-tight leading-none mb-1 group-hover:text-blue-600 transition-colors">{aluno.full_name}</h3>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <span className="flex items-center gap-1.5 text-xs font-black uppercase text-slate-400 tracking-widest">
+                        <span className="flex min-w-0 max-w-full items-center gap-1.5 break-all text-xs font-black uppercase text-slate-400 tracking-widest">
                           <Mail className="w-3 h-3" />
                           {aluno.email}
                         </span>
                         {aluno.phone && (
-                          <span className="flex items-center gap-1.5 text-xs font-black uppercase text-slate-400 tracking-widest">
+                          <span className="flex min-w-0 max-w-full items-center gap-1.5 break-all text-xs font-black uppercase text-slate-400 tracking-widest">
                             <Phone className="w-3 h-3" />
                             {aluno.phone}
                           </span>
                         )}
                         {aluno.birth_date && (
-                          <span className="flex items-center gap-1.5 text-xs font-black uppercase text-slate-400 tracking-widest">
+                          <span className="flex min-w-0 max-w-full items-center gap-1.5 break-all text-xs font-black uppercase text-slate-400 tracking-widest">
                             <Calendar className="w-3 h-3" />
                             {formatDateOnly(aluno.birth_date)}
                           </span>

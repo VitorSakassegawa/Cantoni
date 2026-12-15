@@ -84,7 +84,7 @@ export default function ManualCronCard({
             <p className="max-w-2xl text-sm font-medium leading-6 text-slate-600">{description}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {badge ? (
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-emerald-700">
                 {badge}
