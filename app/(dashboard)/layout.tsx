@@ -85,7 +85,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Logo src="/logo-cantoni.svg" fallbackAvatar="C" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-black tracking-tight text-slate-900">{profile?.full_name}</p>
+              <p className="truncate text-sm font-black tracking-tight text-slate-900" title={profile?.full_name ?? undefined}>
+                <span className="sm:hidden">{profile?.full_name?.trim().split(/\s+/)[0]}</span>
+                <span className="hidden sm:inline">{profile?.full_name}</span>
+              </p>
               <p className="text-xs font-black uppercase tracking-widest text-blue-500">
                 {isProfessor ? 'Professor' : 'Aluno'}
               </p>
@@ -97,10 +100,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <form action="/api/auth/signout" method="POST">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-3 py-2 text-xs font-black uppercase tracking-widest text-rose-600"
+              aria-label="Sair"
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-3 py-2 text-xs font-black uppercase tracking-widest text-rose-600"
             >
-              <LogOut className="h-4 w-4" />
-              Sair
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden min-[400px]:inline">Sair</span>
             </button>
           </form>
         </div>

@@ -104,7 +104,7 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
     return (
       <div className="mx-auto max-w-xl py-24 text-center space-y-4">
         <p className="text-lg font-black text-slate-700">Atividade não encontrada</p>
-        <Link href="/aluno/atividades" className="text-sm font-bold text-indigo-600">Voltar</Link>
+        <Link href="/aluno/atividades" className="inline-flex min-h-6 items-center text-sm font-bold text-indigo-600">Voltar</Link>
       </div>
     )
   }
@@ -212,7 +212,7 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
     <div className="mx-auto max-w-3xl animate-fade-in space-y-8 py-8 px-4 pb-24">
       <Link
         href="/aluno/atividades"
-        className="group inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-indigo-600"
+        className="group inline-flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-indigo-600"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Atividades
       </Link>
@@ -316,7 +316,7 @@ export default function ResponderAtividadePage({ params }: { params: Promise<{ i
                         }`}
                       >
                         {selected ? (
-                          <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] font-black text-white">
+                          <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-700 text-[11px] font-black text-white">
                             {position + 1}
                           </span>
                         ) : null}

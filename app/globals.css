@@ -386,6 +386,13 @@ textarea {
   --floor-rose-600: var(--color-rose-700);
   --floor-red-500: var(--color-red-700);
   --floor-red-600: var(--color-red-700);
+  --floor-gray-400: #56677f;
+  --floor-gray-500: #506079;
+  --floor-indigo-400: var(--color-indigo-600);
+  --floor-emerald-500: var(--color-emerald-700);
+  --floor-green-600: var(--color-green-700);
+  --floor-orange-500: var(--color-orange-700);
+  --floor-purple-500: var(--color-purple-700);
 }
 
 .dark {
@@ -402,6 +409,13 @@ textarea {
   --floor-rose-600: var(--color-rose-600);
   --floor-red-500: var(--color-red-500);
   --floor-red-600: var(--color-red-600);
+  --floor-gray-400: var(--color-gray-400);
+  --floor-gray-500: var(--color-gray-500);
+  --floor-indigo-400: var(--color-indigo-400);
+  --floor-emerald-500: var(--color-emerald-500);
+  --floor-green-600: var(--color-green-600);
+  --floor-orange-500: var(--color-orange-500);
+  --floor-purple-500: var(--color-purple-500);
 }
 
 /* Surfaces that are dark in every theme: light shades are the right text here. */
@@ -427,6 +441,13 @@ textarea {
   --floor-rose-600: var(--color-rose-600);
   --floor-red-500: var(--color-red-500);
   --floor-red-600: var(--color-red-600);
+  --floor-gray-400: var(--color-gray-400);
+  --floor-gray-500: var(--color-gray-500);
+  --floor-indigo-400: var(--color-indigo-400);
+  --floor-emerald-500: var(--color-emerald-500);
+  --floor-green-600: var(--color-green-600);
+  --floor-orange-500: var(--color-orange-500);
+  --floor-purple-500: var(--color-purple-500);
 }
 
 /* Tailwind reads `--text-color-*` before `--color-*` for text utilities only,
@@ -445,6 +466,13 @@ textarea {
   --text-color-rose-600: var(--floor-rose-600);
   --text-color-red-500: var(--floor-red-500);
   --text-color-red-600: var(--floor-red-600);
+  --text-color-gray-400: var(--floor-gray-400);
+  --text-color-gray-500: var(--floor-gray-500);
+  --text-color-indigo-400: var(--floor-indigo-400);
+  --text-color-emerald-500: var(--floor-emerald-500);
+  --text-color-green-600: var(--floor-green-600);
+  --text-color-orange-500: var(--floor-orange-500);
+  --text-color-purple-500: var(--floor-purple-500);
 }
 
 /* First stop for keyboard users: jump past the menu. */

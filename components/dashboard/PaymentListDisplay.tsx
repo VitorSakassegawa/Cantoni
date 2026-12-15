@@ -226,10 +226,10 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
                             <Badge
                               className={`border-none px-2 py-0.5 text-[11px] font-black uppercase tracking-widest ${
                                 installment.status === 'pago'
-                                  ? 'bg-emerald-500 text-white'
+                                  ? 'bg-emerald-700 text-white'
                                   : installment.status === 'atrasado'
-                                    ? 'bg-rose-500 text-white'
-                                    : 'bg-amber-400 text-white'
+                                    ? 'bg-rose-600 text-white'
+                                    : 'bg-amber-700 text-white'
                               }`}
                             >
                               {installment.status}

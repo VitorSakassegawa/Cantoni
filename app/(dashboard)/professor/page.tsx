@@ -288,7 +288,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
             </div>
             
             <div className="space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-blue-400">Sugestões Prioritárias</h4>
+              <h4 className="text-xs font-black uppercase tracking-widest text-blue-300">Sugestões Prioritárias</h4>
               <div className="space-y-2">
                 {attentionCandidates.slice(0, 3).map((candidate) => (
                   <Link
@@ -489,11 +489,11 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
                             </p>
                           </div>
                         </div>
-                        <Link href={`/professor/alunos/${contrato.aluno_id}`} aria-label={`Abrir pendência de ${contrato.profiles?.full_name ?? 'aluno'}`}>
-                          <Button variant="ghost" size="icon" className="w-8 h-8 rounded-xl hover:bg-red-100 text-red-600 transition-all">
+                        <Button asChild variant="ghost" size="icon" className="w-8 h-8 rounded-xl hover:bg-red-100 text-red-600 transition-all">
+                          <Link href={`/professor/alunos/${contrato.aluno_id}`} aria-label={`Abrir pendência de ${contrato.profiles?.full_name ?? 'aluno'}`}>
                             <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       </div>
                     )
                   })}
@@ -529,7 +529,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
               <CardTitle className="text-xs font-black text-slate-400 flex items-center gap-2 uppercase tracking-[0.2em]">
                 Meus Alunos
               </CardTitle>
-              <Link href="/professor/alunos" className="text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
+              <Link href="/professor/alunos" className="inline-flex min-h-6 items-center text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
                 Ver Todos
               </Link>
             </CardHeader>

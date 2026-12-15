@@ -45,12 +45,12 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
           <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Gestão de Alunos</h1>
           <p className="text-slate-500 font-medium">Visualize e gerencie todos os alunos matriculados na Cantoni English School.</p>
         </div>
-        <Link href="/professor/alunos/novo">
-          <Button className="h-14 px-8 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all">
+        <Button asChild className="h-14 px-8 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all">
+          <Link href="/professor/alunos/novo">
             <UserPlus className="w-4 h-4 mr-2" />
             Matricular Aluno
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       {/* Search Bar */}
@@ -157,16 +157,16 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
                           PENDENTE
                         </Badge>
                       ) : contrato && (
-                        <Badge className="bg-emerald-500 text-white border-none px-3 py-1 text-xs font-black uppercase tracking-widest shadow-lg shadow-emerald-500/10">
+                        <Badge className="bg-emerald-700 text-white border-none px-3 py-1 text-xs font-black uppercase tracking-widest shadow-lg shadow-emerald-500/10">
                           EM DIA
                         </Badge>
                       )}
                       
-                      <Link href={`/professor/alunos/${aluno.id}`} aria-label={`Abrir detalhes de ${aluno.full_name}`}>
-                        <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm">
+                      <Button asChild variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm">
+                        <Link href={`/professor/alunos/${aluno.id}`} aria-label={`Abrir detalhes de ${aluno.full_name}`}>
                           <ExternalLink className="w-5 h-5" aria-hidden="true" />
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -197,17 +197,17 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
                 : 'Comece cadastrando seu primeiro aluno na plataforma.'}
             </p>
             {query ? (
-              <Link href="/professor/alunos">
-                <Button variant="outline" className="h-14 px-10 rounded-2xl border-2 border-slate-200 font-black text-xs uppercase tracking-widest text-slate-600 hover:bg-slate-50">
+              <Button asChild variant="outline" className="h-14 px-10 rounded-2xl border-2 border-slate-200 font-black text-xs uppercase tracking-widest text-slate-600 hover:bg-slate-50">
+                <Link href="/professor/alunos">
                   Limpar busca
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             ) : (
-              <Link href="/professor/alunos/novo">
-                <Button className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20">
+              <Button asChild className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20">
+                <Link href="/professor/alunos/novo">
                   Cadastrar Primeiro Aluno
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             )}
           </div>
         )}

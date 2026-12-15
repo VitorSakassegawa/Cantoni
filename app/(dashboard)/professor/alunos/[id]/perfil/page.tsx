@@ -101,7 +101,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
 
   return (
     <div className="max-w-3xl mx-auto space-y-10 pb-20 animate-fade-in">
-      <Link href={`/professor/alunos/${id}`} className="flex items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-black text-xs uppercase tracking-widest group">
+      <Link href={`/professor/alunos/${id}`} className="flex min-h-6 items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-black text-xs uppercase tracking-widest group">
         <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
         Voltar para Detalhes
       </Link>
@@ -124,7 +124,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
 
       <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
         <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-400 flex items-center gap-2 uppercase tracking-[0.2em]">
+          <CardTitle className="text-xs font-black text-blue-600 flex items-center gap-2 uppercase tracking-[0.2em]">
             Informações Cadastrais
           </CardTitle>
         </CardHeader>
@@ -196,7 +196,7 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
         </div>
         <div className="space-y-1">
           <p className="font-black text-blue-900 text-sm uppercase tracking-tight">Gestão do Aluno</p>
-          <p className="text-xs text-blue-800/70 font-medium leading-relaxed">
+          <p className="text-xs text-blue-800 font-medium leading-relaxed">
             Como professor, você tem autonomia para atualizar os dados cadastrais e o nível do aluno. Isso garante que contratos e certificados sejam emitidos corretamente.
           </p>
         </div>

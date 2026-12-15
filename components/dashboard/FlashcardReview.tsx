@@ -150,7 +150,7 @@ export default function FlashcardReview({ cards }: { cards: Flashcard[] }) {
         {xpFlash ? (
           <div
             key={xpFlash.key}
-            className="animate-xp pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-black text-white shadow-lg shadow-emerald-500/30"
+            className="animate-xp pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-emerald-700 px-4 py-1.5 text-sm font-black text-white shadow-lg shadow-emerald-500/30"
           >
             +{xpFlash.amount} XP
           </div>

@@ -53,7 +53,7 @@ function rarityClasses(rarity: AchievementRarity, unlocked: boolean) {
     case 'legendary':
       return {
         card: 'border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-white shadow-xl shadow-amber-200/40',
-        icon: 'bg-amber-500 text-white',
+        icon: 'bg-amber-700 text-white',
         badge: 'warning' as const,
         glow: 'animate-pulse',
       }
@@ -276,7 +276,7 @@ export default async function AlunoJornadaPage() {
       title: 'Ontem + hoje = sequência crescendo',
       description: streakRules[2] || 'Se você manteve atividade ontem e faz algo hoje, a sequência continua subindo.',
       tone: 'border-amber-100 bg-amber-50/80 text-amber-700',
-      iconTone: 'bg-amber-500 text-white',
+      iconTone: 'bg-amber-700 text-white',
     },
     {
       id: 'break-rule',
@@ -327,7 +327,7 @@ export default async function AlunoJornadaPage() {
         <div className="rounded-[2rem] border border-amber-200 bg-gradient-to-r from-amber-50 via-yellow-50 to-white p-6 shadow-xl shadow-amber-200/25">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-500/20">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-700 text-white shadow-lg shadow-amber-500/20">
                 <Trophy className="h-6 w-6" />
               </div>
               <div>

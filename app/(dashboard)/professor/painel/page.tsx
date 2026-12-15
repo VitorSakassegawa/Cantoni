@@ -467,7 +467,7 @@ export default function ProfessorPainelPage() {
             {state.timer.endsAt === null ? (
               <Button onClick={timerStart} className="h-12 px-6 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-widest gap-2"><Play className="w-4 h-4" /> Iniciar</Button>
             ) : (
-              <Button onClick={timerPause} className="h-12 px-6 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs uppercase tracking-widest gap-2"><Pause className="w-4 h-4" /> Pausar</Button>
+              <Button onClick={timerPause} className="h-12 px-6 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-black text-xs uppercase tracking-widest gap-2"><Pause className="w-4 h-4" /> Pausar</Button>
             )}
             <Button variant="ghost" onClick={() => timerReset()} className="h-12 px-4 rounded-xl border border-slate-200 font-black text-xs uppercase gap-2"><RotateCcw className="w-4 h-4" /> Zerar</Button>
           </div>

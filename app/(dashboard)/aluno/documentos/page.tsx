@@ -85,7 +85,7 @@ export default async function AlunoDocumentosPage() {
     <div className="mx-auto max-w-6xl animate-fade-in space-y-10 pb-20">
       <Link
         href="/aluno"
-        className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
+        className="group flex min-h-6 items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-blue-600"
       >
         <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
         Voltar para o início

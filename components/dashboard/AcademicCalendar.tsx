@@ -142,9 +142,9 @@ export default function AcademicCalendar({ isProfessor = false }: Props) {
                       key={dIdx} 
                       className={`
                         aspect-square flex items-center justify-center text-xs font-bold rounded-lg transition-all relative cursor-default
-                        ${status?.tipo === 'recesso' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 
-                          status?.tipo === 'feriado' ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20' : 
-                          isSun ? 'text-slate-200' : 'text-slate-600 hover:bg-slate-50'
+                        ${status?.tipo === 'recesso' ? 'bg-orange-700 text-white shadow-lg shadow-orange-500/20' : 
+                          status?.tipo === 'feriado' ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/20' : 
+                          isSun ? 'text-slate-400 font-medium' : 'text-slate-600 hover:bg-slate-50'
                         }
                         ${isCurrent ? 'ring-2 ring-blue-400 ring-offset-1' : ''}
                       `}
