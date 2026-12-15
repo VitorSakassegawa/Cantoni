@@ -1,5 +1,6 @@
 'use client'
 
+import type { Route } from 'next'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -61,7 +62,7 @@ export default function DesktopDashboardNav({ items }: { items: NavItem[] }) {
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={item.href as Route}
             aria-current={isActive ? 'page' : undefined}
             className={`group flex items-center gap-4 rounded-2xl px-4 py-3.5 text-sm font-bold transition-all ${
               isActive

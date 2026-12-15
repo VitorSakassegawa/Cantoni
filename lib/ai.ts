@@ -2,24 +2,8 @@ import { STUDENT_TOKEN, pseudonymizeStudent, restoreStudent } from './pseudonymi
 import 'server-only'
 import { ApiError, GoogleGenAI } from '@google/genai'
 import { normalizeSkillScores } from './lesson-skills'
+import { lessonAnalysisSchema, parseAIPayload } from './ai-schemas'
 
-type LessonAnalysisParsed = {
-  summary_en?: string | null
-  summary_pt?: string | null
-  vocabulary?: Array<{
-    word: string
-    translation: string
-    example?: string
-  }>
-  homework?: string | null
-  due_date?: string | null
-  skill_scores?: {
-    speaking?: number | null
-    listening?: number | null
-    reading?: number | null
-    writing?: number | null
-  } | null
-}
 
 function getGenAI() {
   const apiKey = process.env.GEMINI_API_KEY || ''
@@ -457,7 +441,8 @@ export async function generateLessonAnalysisV2(notes: string, studentInfo: Lesso
   `
   const rawResponse = await generateAIContent(prompt, PRIMARY_MODEL, 'application/json')
   const response = rawResponse ? restoreStudent(rawResponse, studentInfo.name, { asJson: true }) : rawResponse
-  const parsed = extractAndParseJSON<LessonAnalysisParsed>(response)
+  // Shape-checked: malformed vocabulary entries or fields are dropped, not stored.
+  const parsed = parseAIPayload(lessonAnalysisSchema, extractAndParseJSON(response), 'o resumo da aula')
 
   return {
     ...parsed,

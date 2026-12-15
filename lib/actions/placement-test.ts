@@ -1,6 +1,7 @@
 'use server'
 
 import { generateAIContent, extractAndParseJSON } from '@/lib/ai'
+import { parseAIPayload, placementInsightsSchema, placementQuestionsSchema } from '@/lib/ai-schemas'
 import { getCachedOrGenerateAudio } from '@/lib/placement-audio-cache'
 import type { PlacementModuleSubmission, PlacementSelection } from '@/lib/dashboard-types'
 import { gradePlacementSelections, validateGeneratedQuestions } from '@/lib/placement-test-utils'
@@ -91,7 +92,7 @@ export async function generatePlacementQuestions(
     const response = await generateAIContent(prompt, undefined, 'application/json')
     if (!response) throw new Error('AI returned empty response')
 
-    const parsed = extractAndParseJSON(response) as { text?: unknown; questions?: unknown }
+    const parsed = parseAIPayload(placementQuestionsSchema, extractAndParseJSON(response), 'as questões')
 
     // Validação estrutural: descarta itens malformados da IA antes de exibir (#3).
     const validQuestions = validateGeneratedQuestions(parsed?.questions)
@@ -223,7 +224,9 @@ async function generateAIInsights(
 
   try {
     const response = await generateAIContent(prompt, undefined, 'application/json')
-    const parsed = response ? (extractAndParseJSON(response) as Partial<StructuredInsights>) : null
+    const parsed = response
+      ? parseAIPayload(placementInsightsSchema, extractAndParseJSON(response), 'a análise')
+      : null
     const toStrings = (value: unknown): string[] =>
       Array.isArray(value)
         ? value.filter((v): v is string => typeof v === 'string' && v.trim().length > 0).slice(0, 4)

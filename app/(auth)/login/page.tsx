@@ -1,5 +1,6 @@
 'use client'
 
+import type { Route } from 'next'
 export const dynamic = 'force-dynamic'
 
 import Image from 'next/image'
@@ -43,7 +44,8 @@ export default function LoginPage() {
       }
 
       toast.success('Bem-vindo de volta!')
-      router.push(data.redirectTo || '/aluno')
+      // The API only returns in-app paths it built itself.
+      router.push((data.redirectTo || '/aluno') as Route)
     } catch (error: unknown) {
       const message = getErrorMessage(error, 'Erro na autenticação.')
       setError(message)

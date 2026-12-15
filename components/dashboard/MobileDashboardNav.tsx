@@ -1,5 +1,6 @@
 'use client'
 
+import type { Route } from 'next'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
@@ -70,7 +71,7 @@ export default function MobileDashboardNav({ items }: { items: NavItem[] }) {
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={item.href as Route}
             ref={isActive ? activeRef : undefined}
             aria-current={isActive ? 'page' : undefined}
             className={`inline-flex shrink-0 snap-start items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-black uppercase tracking-widest shadow-sm transition-all ${
