@@ -185,6 +185,7 @@ export function buildAttentionCandidate(
 
 export function buildProfessorNotifications(input: {
   pendingReschedules: number
+  lessonsAwaitingCompletion: number
   overduePayments: number
   renewalsSoon: RenewalCandidate[]
   attentionStudents: AttentionCandidate[]
@@ -203,6 +204,20 @@ export function buildProfessorNotifications(input: {
       severity: 'warning',
       href: '/professor#remarcacoes',
       actionLabel: 'Revisar',
+    })
+  }
+
+  if (input.lessonsAwaitingCompletion > 0) {
+    items.push({
+      id: 'lessons-awaiting-completion',
+      title: 'Aulas aguardando conclusão',
+      description:
+        input.lessonsAwaitingCompletion === 1
+          ? '1 aula já passou. Marque se ela foi concluída ou se o aluno faltou.'
+          : `${input.lessonsAwaitingCompletion} aulas já passaram. Marque se foram concluídas ou se o aluno faltou.`,
+      severity: 'warning',
+      href: '/professor/aulas?grupo=aguardando',
+      actionLabel: 'Ver aulas',
     })
   }
 
