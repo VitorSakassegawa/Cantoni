@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { updateLessonHomework } from '@/lib/actions/homework'
+import { extractVisibleLessonNotes, hasImportedTranscript, looksLikePastedTranscript } from '@/lib/lesson-notes'
 import { getLessonNotes } from '@/lib/actions/lesson-texts'
 import { concluirAula, marcarFalta } from '@/lib/actions/aulas'
 import { enviarResumoAI, getAIAnalysisV2 } from '@/lib/actions/ai-summary'
@@ -94,6 +95,18 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
   const [aiResult, setAiResult] = useState<LessonAnalysisResult | null>(null)
   const [editedSummaryPt, setEditedSummaryPt] = useState('')
   const [editedSummaryEn, setEditedSummaryEn] = useState('')
+
+  const notesHint = useMemo(() => {
+    if (hasImportedTranscript(formData.class_notes)) {
+      return extractVisibleLessonNotes(formData.class_notes)
+        ? 'A transcrição só aparece para você. O aluno vê as notas escritas acima dela.'
+        : 'A transcrição só aparece para você.'
+    }
+    if (looksLikePastedTranscript(formData.class_notes)) {
+      return 'Este texto parece uma transcrição, então só aparece para você.'
+    }
+    return 'O aluno vê estas notas nos detalhes da aula. Se você colar uma transcrição, ela só aparece para você.'
+  }, [formData.class_notes])
 
   const homeworkHint = useMemo(() => {
     if (!formData.has_homework) return 'Esta aula ficará registrada sem tarefa.'
@@ -302,6 +315,9 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
                       : 'Carregando a transcrição...'
                 }
               />
+              {notesReady ? (
+                <p className="text-xs text-slate-500">{notesHint}</p>
+              ) : null}
               {notesFailed && !notesReady ? (
                 <p role="alert" className="text-xs text-red-700">
                   Não foi possível carregar a transcrição. Feche e abra de novo para editar as notas. Salvar agora não
