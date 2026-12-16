@@ -71,7 +71,8 @@ export default function PwaInstallPrompt() {
   }
 
   return (
-    <div className="mobile-safe-top mb-4 surface p-4">
+    // A phone and tablet hint: with a mouse there is no home screen to add it to.
+    <div className="mobile-safe-top mb-4 surface p-4 pointer-fine:hidden">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="mt-1 text-sm font-semibold text-slate-900">

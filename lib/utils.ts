@@ -176,3 +176,10 @@ export function maskCurrency(value: string): string {
     currency: 'BRL',
   }).format(numberValue)
 }
+
+/** Contract levels are stored as keys such as `a1_beginner`; people read "A1". */
+export function formatLevel(level: string | null | undefined) {
+  if (!level) return ''
+  if (level === 'b1_intermediate') return 'B1+'
+  return /^[abc][12](_|$)/i.test(level) ? level.slice(0, 2).toUpperCase() : level
+}

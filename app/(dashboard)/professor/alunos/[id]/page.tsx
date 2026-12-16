@@ -36,7 +36,7 @@ import { averageSkillScores, hasAnySkillScore, type SkillScores } from '@/lib/le
 import { extractTeacherOnlySections } from '@/lib/lesson-summary-filter'
 import { withEffectivePaymentStatus } from '@/lib/payments'
 import { resolveCpf } from '@/lib/cpf-security'
-import { formatCurrency, formatDate, formatDateOnly, formatDateTime } from '@/lib/utils'
+import { formatCurrency, formatDate, formatDateOnly, formatDateTime, formatLevel } from '@/lib/utils'
 import {
   buildFirstAccessWhatsAppMessage,
   buildGeneralWhatsAppMessage,
@@ -620,7 +620,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
                             {contrato.planos?.freq_semana}x / semana
                           </Badge>
                           <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                            <GraduationCap className="h-4 w-4 text-blue-500" /> {contrato.nivel_atual}
+                            <GraduationCap className="h-4 w-4 text-blue-500" /> {formatLevel(contrato.nivel_atual)}
                           </span>
                         </div>
                       </div>
@@ -711,7 +711,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
             </Card>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-8 2xl:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-8 2xl:grid-cols-2">
             <NotificationFeed
               title="Histórico operacional"
               items={activityItems}

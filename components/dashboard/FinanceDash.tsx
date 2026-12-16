@@ -58,6 +58,9 @@ export default function FinanceDash({ mrr, arrecadadoMes, pendenteTotal, project
       </Section>
 
       <Section title="Parcelas por mês de vencimento">
+        {projectionData.every((item) => item.value === 0) ? (
+          <p className="text-sm text-slate-600">Nenhuma parcela vence nos próximos meses.</p>
+        ) : (
         <div className="h-56 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%">
               <BarChart data={projectionData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -97,6 +100,7 @@ export default function FinanceDash({ mrr, arrecadadoMes, pendenteTotal, project
               </BarChart>
           </ResponsiveContainer>
         </div>
+        )}
       </Section>
     </div>
   )

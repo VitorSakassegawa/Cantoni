@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
 import { Search } from 'lucide-react'
 import { withEffectivePaymentStatus } from '@/lib/payments'
+import { formatLevel } from '@/lib/utils'
 import type { ProfessorContractSummary, StudentListProfile } from '@/lib/dashboard-types'
 
 const PAGE_SIZE = 24
@@ -149,12 +150,12 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
                       </span>
                       {contrato ? (
                         <span className="block text-slate-500 md:hidden">
-                          {contrato.nivel_atual ? `${contrato.nivel_atual}, ` : ''}
+                          {contrato.nivel_atual ? `${formatLevel(contrato.nivel_atual)}, ` : ''}
                           {contrato.aulas_restantes} de {contrato.aulas_totais} aulas restantes
                         </span>
                       ) : null}
                     </td>
-                    <td className="hidden px-4 py-4 text-slate-700 md:table-cell">{contrato?.nivel_atual || '–'}</td>
+                    <td className="hidden px-4 py-4 text-slate-700 md:table-cell">{formatLevel(contrato?.nivel_atual) || '–'}</td>
                     <td className="hidden px-4 py-4 text-slate-700 lg:table-cell">{contrato?.livro_atual || '–'}</td>
                     <td className="hidden whitespace-nowrap px-4 py-4 tabular-nums text-slate-700 md:table-cell">
                       {contrato ? `${contrato.aulas_restantes} de ${contrato.aulas_totais}` : '–'}

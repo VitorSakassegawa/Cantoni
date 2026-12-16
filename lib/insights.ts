@@ -124,7 +124,7 @@ export function buildAttentionCandidate(
     contract.pagamentos?.filter((payment) => getEffectivePaymentStatus(payment) === 'atrasado')
       .length || 0
   if (overduePayments > 0) {
-    reasons.push(`${overduePayments} pagamento(s) em atraso`)
+    reasons.push(`${overduePayments} ${overduePayments === 1 ? 'pagamento' : 'pagamentos'} em atraso`)
     score += 3
   }
 
@@ -135,13 +135,21 @@ export function buildAttentionCandidate(
 
   const daysRemaining = getDaysRemaining(contract.data_fim, now)
   if (daysRemaining !== null && daysRemaining <= 14) {
-    reasons.push(`contrato termina em ${daysRemaining} dia(s)`)
+    const days = Math.abs(daysRemaining)
+    const daysLabel = `${days} ${days === 1 ? 'dia' : 'dias'}`
+    reasons.push(
+      daysRemaining < 0
+        ? `contrato vencido há ${daysLabel}`
+        : daysRemaining === 0
+          ? 'contrato termina hoje'
+          : `contrato termina em ${daysLabel}`
+    )
     score += 2
   }
 
   const streak = contract.profiles?.streak_count ?? 0
   if (streak <= 2) {
-    reasons.push('streak muito baixo')
+    reasons.push('sequência de estudo baixa')
     score += 1
   }
 
