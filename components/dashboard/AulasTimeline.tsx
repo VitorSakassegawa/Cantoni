@@ -6,7 +6,21 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import AulaRow from './AulaRow'
 import type { TimelineAula } from '@/lib/dashboard-types'
 
-type TimelineFilter = 'upcoming' | 'reschedules' | 'completed'
+type TimelineFilter = 'upcoming' | 'awaiting' | 'reschedules' | 'completed'
+
+const MATCHES: Record<TimelineFilter, (aula: TimelineAula) => boolean> = {
+  upcoming: (aula) => ['agendada', 'confirmada'].includes(aula.status) && !aula.awaiting_completion,
+  awaiting: (aula) => Boolean(aula.awaiting_completion),
+  reschedules: (aula) => ['remarcada', 'pendente_remarcacao', 'pendente_remarcacao_rejeitada'].includes(aula.status),
+  completed: (aula) => ['dada', 'finalizado'].includes(aula.status),
+}
+
+const EMPTY_MESSAGE: Record<TimelineFilter, string> = {
+  upcoming: 'Nenhuma próxima aula registrada',
+  awaiting: 'Nenhuma aula aguardando conclusão',
+  reschedules: 'Nenhuma remarcação encontrada',
+  completed: 'Nenhuma aula concluída encontrada',
+}
 
 interface Props {
   aulas: TimelineAula[]
@@ -24,63 +38,29 @@ export default function AulasTimeline({
   defaultFilter = 'upcoming',
 }: Props) {
   const [showAll, setShowAll] = useState(false)
-  const [activeFilter, setActiveFilter] = useState<TimelineFilter>(defaultFilter)
+  const [activeFilter, setActiveFilter] = useState<TimelineFilter>(() =>
+    // With nothing ahead, open on the lessons that still need closing instead of an empty tab.
+    defaultFilter === 'upcoming' && !aulas.some(MATCHES.upcoming) && aulas.some(MATCHES.awaiting)
+      ? 'awaiting'
+      : defaultFilter
+  )
   const initialCount = 5
 
-  const filteredAulas = useMemo(() => {
-    if (activeFilter === 'upcoming') {
-      return aulas.filter((aula) => ['agendada', 'confirmada'].includes(aula.status))
-    }
-
-    if (activeFilter === 'reschedules') {
-      return aulas.filter((aula) =>
-        ['remarcada', 'pendente_remarcacao', 'pendente_remarcacao_rejeitada'].includes(aula.status)
-      )
-    }
-
-    return aulas.filter((aula) => ['dada', 'finalizado'].includes(aula.status))
-  }, [activeFilter, aulas])
+  const filteredAulas = useMemo(() => aulas.filter(MATCHES[activeFilter]), [activeFilter, aulas])
 
   const displayedAulas = showAll ? filteredAulas : filteredAulas.slice(0, initialCount)
 
-  const summary = useMemo(() => {
-    const upcoming = aulas.filter((aula) => ['agendada', 'confirmada'].includes(aula.status)).length
-    const reschedules = aulas.filter((aula) =>
-      ['remarcada', 'pendente_remarcacao', 'pendente_remarcacao_rejeitada'].includes(aula.status)
-    ).length
-    const completed = aulas.filter((aula) => ['dada', 'finalizado'].includes(aula.status)).length
+  const countOf = (filter: TimelineFilter) => aulas.filter(MATCHES[filter]).length
+  const awaitingCount = countOf('awaiting')
 
-    return { upcoming, reschedules, completed }
-  }, [aulas])
-
-  const filterCards: Array<{
-    key: TimelineFilter
-    label: string
-    count: number
-  }> = [
-    {
-      key: 'upcoming',
-      label: 'Próximas',
-      count: summary.upcoming,
-    },
-    {
-      key: 'reschedules',
-      label: 'Remarcações',
-      count: summary.reschedules,
-    },
-    {
-      key: 'completed',
-      label: 'Concluídas',
-      count: summary.completed,
-    },
+  const filterCards: Array<{ key: TimelineFilter; label: string; count: number }> = [
+    { key: 'upcoming', label: 'Próximas', count: countOf('upcoming') },
+    ...(awaitingCount > 0 || activeFilter === 'awaiting'
+      ? [{ key: 'awaiting' as const, label: 'Aguardando conclusão', count: awaitingCount }]
+      : []),
+    { key: 'reschedules', label: 'Remarcações', count: countOf('reschedules') },
+    { key: 'completed', label: 'Concluídas', count: countOf('completed') },
   ]
-
-  const emptyMessage =
-    activeFilter === 'upcoming'
-      ? 'Nenhuma próxima aula registrada'
-      : activeFilter === 'reschedules'
-        ? 'Nenhuma remarcação encontrada'
-        : 'Nenhuma aula concluída encontrada'
 
   return (
     <div className="space-y-4">
@@ -104,6 +84,14 @@ export default function AulasTimeline({
           </button>
         ))}
       </div>
+
+      {activeFilter === 'awaiting' && awaitingCount > 0 ? (
+        <p className="px-4 text-sm text-slate-600 sm:px-6">
+          {isProfessor
+            ? 'O horário destas aulas já passou. Abra "Gerenciar Aula" para marcar como concluída ou falta.'
+            : 'O horário destas aulas já passou. O professor ainda vai confirmar se elas aconteceram.'}
+        </p>
+      ) : null}
 
       <div className="overflow-hidden rounded-xl border-none">
         <div className="overflow-x-auto">
@@ -162,7 +150,7 @@ export default function AulasTimeline({
 
           {filteredAulas.length === 0 ? (
             <div className="py-20 text-center">
-              <p className="text-sm text-slate-600">{emptyMessage}</p>
+              <p className="text-sm text-slate-600">{EMPTY_MESSAGE[activeFilter]}</p>
             </div>
           ) : null}
         </div>

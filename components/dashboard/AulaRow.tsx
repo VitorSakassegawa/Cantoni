@@ -151,8 +151,11 @@ export default function AulaRow({
     }
   }, [searchParams, aula.id, status, isProfessor, aula.data_hora_solicitada])
 
-  const canCancel = ['agendada', 'confirmada'].includes(status)
-  const canRemark = ['agendada', 'confirmada', 'cancelada', 'pendente_remarcacao', 'pendente_remarcacao_rejeitada'].includes(status)
+  const isAwaiting = Boolean(aula.awaiting_completion) && ['agendada', 'confirmada'].includes(status)
+  // Once the class time is over only the teacher can change the lesson (the server checks it too).
+  const isLocked = isAwaiting && !isProfessor
+  const canCancel = !isLocked && ['agendada', 'confirmada'].includes(status)
+  const canRemark = !isLocked && ['agendada', 'confirmada', 'cancelada', 'pendente_remarcacao', 'pendente_remarcacao_rejeitada'].includes(status)
   const hasActionButtons =
     isProfessor ||
     canCancel ||
@@ -296,10 +299,16 @@ export default function AulaRow({
             )}
           </div>
         </td>
-        <td className="py-6">
-          <Badge variant={STATUS_BADGE[status] || 'outline'} className="capitalize text-xs font-medium px-3 py-1 whitespace-nowrap rounded-lg">
-            {status === 'dada' ? 'FINALIZADO' : status.replace('_', ' ')}
-          </Badge>
+        <td className="py-6 pr-4">
+          {isAwaiting ? (
+            <Badge variant="warning" className="text-xs font-medium px-3 py-1 whitespace-nowrap rounded-lg">
+              Aguardando conclusão
+            </Badge>
+          ) : (
+            <Badge variant={STATUS_BADGE[status] || 'outline'} className="capitalize text-xs font-medium px-3 py-1 whitespace-nowrap rounded-lg">
+              {status === 'dada' ? 'FINALIZADO' : status.replace('_', ' ')}
+            </Badge>
+          )}
         </td>
         <td className="py-6">
           {aula.meet_link ? (

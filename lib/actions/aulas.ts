@@ -18,6 +18,7 @@ import { registerStudentActivityBestEffort } from '@/lib/streak'
 import { getXpReward } from '@/lib/gamification'
 import {
   assertLessonIsOpen,
+  assertStudentCanCancel,
   evaluateMonthlyRescheduleLimit,
   parseFutureLessonDate,
 } from '@/lib/lesson-reschedule'
@@ -42,6 +43,7 @@ export async function cancelarAula(aulaId: number) {
   })
 
   assertLessonIsOpen(aula.status)
+  if (!isProfessor) assertStudentCanCancel(aula.data_hora)
 
   const horas = horasAteAula(aula.data_hora)
   const avisoSuficiente = horas >= 2

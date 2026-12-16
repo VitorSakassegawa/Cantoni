@@ -53,6 +53,30 @@ export function assertLessonIsOpen(status: string | null | undefined) {
   }
 }
 
+/**
+ * The class time is over but nobody closed the lesson. Only the teacher knows
+ * whether it was given or missed, so it waits for them instead of looking like a
+ * future one. A lesson in progress still counts as upcoming (the student needs
+ * the Meet link).
+ */
+export function isAwaitingCompletion(
+  lesson: { status: string; data_hora: string; duracao_minutos?: number | null },
+  now: Date = new Date()
+) {
+  if (!['agendada', 'confirmada'].includes(lesson.status)) return false
+  return new Date(lesson.data_hora).getTime() + (lesson.duracao_minutos || 45) * 60_000 <= now.getTime()
+}
+
+/**
+ * Cancelling late counts as a given lesson, so a student could spend a credit on
+ * a class that already happened. From its start on, only the teacher changes it.
+ */
+export function assertStudentCanCancel(dataHora: string, now: Date = new Date()) {
+  if (new Date(dataHora).getTime() <= now.getTime()) {
+    throw new Error('Esta aula já começou ou já passou. Fale com o professor para alterá-la.')
+  }
+}
+
 /** Parses the requested new date and requires it to be a valid future instant. */
 export function parseFutureLessonDate(value: unknown, now: Date = new Date()) {
   const parsed = typeof value === 'string' || value instanceof Date ? new Date(value) : null

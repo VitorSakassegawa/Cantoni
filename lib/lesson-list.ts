@@ -1,4 +1,5 @@
 import type { TimelineAula } from '@/lib/dashboard-types'
+import { isAwaitingCompletion } from './lesson-reschedule.ts'
 import { extractVisibleLessonNotes, hasTranscript } from './lesson-notes.ts'
 
 /**
@@ -15,5 +16,6 @@ export function toLessonListItem<T extends TimelineAula>(lesson: T): T {
     ai_summary_pt: null,
     ai_summary_en: null,
     has_summary: Boolean(lesson.ai_summary_pt || lesson.ai_summary_en),
+    awaiting_completion: isAwaitingCompletion(lesson),
   }
 }
