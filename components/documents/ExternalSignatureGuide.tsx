@@ -14,7 +14,7 @@ export default function ExternalSignatureGuide({
 }) {
   if (compact) {
     return (
-      <details className="rounded-xl border border-slate-200 bg-white px-6 py-4 text-sm text-slate-600">
+      <details className="surface px-6 py-4 text-sm text-slate-600">
         <summary className="min-h-6 cursor-pointer font-medium text-slate-900">
           Como enviar o contrato para assinatura no ZapSign
         </summary>
@@ -31,7 +31,7 @@ export default function ExternalSignatureGuide({
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6">
+    <section className="space-y-3 surface p-6">
       <h3 className="text-base font-semibold text-slate-900">
         {audience === 'professor' ? 'Assinatura externa via ZapSign' : 'Assinatura formal do contrato'}
       </h3>

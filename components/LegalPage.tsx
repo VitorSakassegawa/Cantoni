@@ -21,7 +21,7 @@ export default function LegalPage({
 }) {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:py-16">
-      <article className="mx-auto max-w-3xl space-y-8 rounded-xl border border-slate-200 bg-white p-6 sm:p-10">
+      <article className="mx-auto max-w-3xl space-y-8 surface p-6 sm:p-10">
         <header className="space-y-2 border-b border-slate-100 pb-6">
           <p className="text-xs font-medium text-blue-700">Cantoni English School</p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>

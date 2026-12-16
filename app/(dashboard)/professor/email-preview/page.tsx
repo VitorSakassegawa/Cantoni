@@ -1,20 +1,14 @@
 import PageHeader from '@/components/dashboard/PageHeader'
 import { redirect } from 'next/navigation'
 
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { getEmailTemplatePreviews } from '@/lib/resend'
 
 export const dynamic = 'force-dynamic'
 
 export default async function EmailPreviewPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (profile?.role !== 'professor') redirect('/aluno')
 
   const templates = getEmailTemplatePreviews()
@@ -23,9 +17,9 @@ export default async function EmailPreviewPage() {
     <div className="space-y-8 animate-fade-in pb-20">
       <PageHeader title="E-mails" description="Como cada e-mail automático chega para o aluno" />
 
-      <ul className="grid gap-x-10 sm:grid-cols-2">
+      <ul className="surface grid gap-x-10 overflow-hidden px-5 sm:grid-cols-2">
         {templates.map((template) => (
-          <li key={template.slug} className="min-w-0 border-t border-slate-200">
+          <li key={template.slug} className="-mt-px min-w-0 border-t border-slate-200">
             <a href={`#${template.slug}`} className="block py-3 hover:underline">
               <span className="block truncate text-sm font-medium text-slate-900">{template.name}</span>
               <span className="block truncate text-sm text-slate-600">{template.subject}</span>
@@ -42,7 +36,7 @@ export default async function EmailPreviewPage() {
               <p className="text-sm text-slate-600">Assunto: {template.subject}</p>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-hidden surface">
               <iframe
                 title={template.name}
                 srcDoc={template.html}

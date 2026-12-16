@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 theme = (ROOT / 'node_modules/tailwindcss/theme.css').read_text()
 orig = dict(re.findall(r'--color-([a-z]+-\d+):\s*([^;]+);', theme))
 
-# Brand ramps that replace Tailwind's own in BOTH themes: near-neutral greys
-# and one sober blue. Emitted as @theme so every utility follows them.
+# Brand ramps that replace Tailwind's own in BOTH themes: greys with a navy
+# cast and one sober blue. Emitted as @theme so every utility follows them.
 GREYS = {
-    '50': '#f6f7f8', '100': '#eff0f2', '200': '#e3e5e8', '300': '#cfd2d7',
-    '400': '#9a9fa8', '500': '#6b717b', '600': '#4d525b', '700': '#3a3e46',
-    '800': '#26292f', '900': '#15171a', '950': '#0b0c0e',
+    '50': '#f5f7fb', '100': '#ebeff6', '200': '#dbe2ec', '300': '#c5cfdd',
+    '400': '#929db0', '500': '#5f6b80', '600': '#465268', '700': '#334056',
+    '800': '#212c40', '900': '#111a2c', '950': '#0a101d',
 }
 BLUES = {
     '50': '#eff3fd', '100': '#dfe7fb', '200': '#c3d2f7', '300': '#9db6f1',
@@ -33,13 +33,14 @@ HUES = ['red', 'orange', 'amber', 'yellow', 'green', 'emerald', 'sky', 'blue', '
 STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']
 
 # Surface that replaces "white" in dark mode.
-CARD = '#131518'
+CARD = '#152036'
 
-# Hand-tuned near-black ramp, keyed by the light-mode step it replaces.
+# Hand-tuned night-blue ramp: page (#0a111f), card, inset and border are four
+# clearly separate steps, so areas read apart without extra lines. Keyed by the light-mode step it replaces.
 NEUTRAL_DARK = {
-    '50': '#17191d', '100': '#1c1f24', '200': '#24272d', '300': '#3a3e46',
-    '400': '#8e949e', '500': '#a1a6af', '600': '#b9bdc4', '700': '#d0d3d8',
-    '800': '#e3e5e8', '900': '#f2f3f5', '950': '#fafafb',
+    '50': '#1b2842', '100': '#22304d', '200': '#2c3b5a', '300': '#455678',
+    '400': '#8f9db5', '500': '#a5b1c6', '600': '#bec8d9', '700': '#d3dae6',
+    '800': '#e4e9f1', '900': '#f3f6fa', '950': '#fafbfd',
 }
 
 
@@ -74,7 +75,7 @@ out = f'''/*
  * to a CSS variable (bg-white -> var(--color-white), text-slate-900 ->
  * var(--color-slate-900)), so redefining those variables under .dark flips
  * every screen without touching its classes:
- *   - neutrals (slate, gray) follow a hand-tuned near-black ramp, mirrored;
+ *   - neutrals (slate, gray) follow a hand-tuned night-blue ramp, mirrored;
  *   - "white" becomes the card surface, so text-white on a bright button
  *     turns into dark text, which is what a bright button needs;
  *   - tints (50-300) become translucent washes over the card, and text/fill

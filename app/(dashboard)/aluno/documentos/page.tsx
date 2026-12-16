@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { FileCheck2, GraduationCap } from 'lucide-react'
 import ExternalSignatureGuide from '@/components/documents/ExternalSignatureGuide'
 import ExternalSignatureStatusBadge from '@/components/documents/ExternalSignatureStatusBadge'
@@ -42,17 +42,8 @@ function humanizeToken(value?: string | null) {
 }
 
 export default async function AlunoDocumentosPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
 
   if (profile?.role === 'professor') redirect('/professor')
 
@@ -96,7 +87,7 @@ export default async function AlunoDocumentosPage() {
 
             return (
               <Card key={contrato.id} className="glass-card overflow-hidden">
-                <CardHeader className="border-b border-slate-100">
+                <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
                   <CardTitle className="text-base font-semibold text-slate-900">
                     Contrato #{contrato.id}
                   </CardTitle>

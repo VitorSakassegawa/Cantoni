@@ -143,8 +143,8 @@ export default function OwnProfileForm({ variant }: { variant: ProfileVariant })
     <div className="max-w-3xl mx-auto space-y-10 pb-20 animate-fade-in">
       <PageHeader title={profile?.full_name || 'Meu perfil'} description={`${profile?.role === 'professor' ? 'Professor' : 'Aluno'}, código ${profile?.id?.slice(0, 8)}`} />
 
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 bg-slate-50 border-b border-slate-100/50">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
             {copy.title}
           </CardTitle>
@@ -231,8 +231,8 @@ export default function OwnProfileForm({ variant }: { variant: ProfileVariant })
         </div>
       )}
 
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 bg-slate-50 border-b border-slate-100/50">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">Segurança</CardTitle>
         </CardHeader>
         <CardContent className="pt-10">
@@ -263,7 +263,7 @@ export default function OwnProfileForm({ variant }: { variant: ProfileVariant })
       </Card>
 
       {variant === 'aluno' ? (
-        <Card className="rounded-xl border-slate-100">
+        <Card>
           <CardContent className="space-y-4 p-8">
             <h2 className="text-sm font-medium text-slate-900">Seus dados</h2>
             <p className="text-sm leading-relaxed text-slate-600">

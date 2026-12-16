@@ -96,14 +96,14 @@ export default function ContratoRenegociacaoForm({
         <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <h4 className="font-medium text-amber-900 text-xs">Aditivo financeiro</h4>
-          <p className="text-amber-800/80 text-sm leading-relaxed">
+          <p className="text-amber-800 text-sm leading-relaxed">
             Esta operação preserva o histórico já pago e recria apenas as parcelas em aberto. O contrato original continua como referência, mas o saldo restante passa a seguir este novo acordo.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none bg-white rounded-xl">
+        <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold text-slate-900">Já pago</CardTitle>
           </CardHeader>
@@ -113,7 +113,7 @@ export default function ContratoRenegociacaoForm({
           </CardContent>
         </Card>
 
-        <Card className="border-none bg-white rounded-xl">
+        <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold text-slate-900">Saldo atual em aberto</CardTitle>
           </CardHeader>
@@ -125,21 +125,21 @@ export default function ContratoRenegociacaoForm({
           </CardContent>
         </Card>
 
-        <Card className="border-none bg-blue-50 rounded-xl">
+        <Card className="border-blue-200 bg-blue-50">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold text-slate-900">Novo cenário</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold text-blue-700 tracking-tight">{formatCurrency(parsedOpenValue)}</p>
-            <p className="text-xs text-blue-600/80 mt-2">
+            <p className="text-xs text-blue-800 mt-2">
               {parsedInstallments} parcela(s) de aproximadamente {formatCurrency(previewInstallmentValue || 0)}.
             </p>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-none overflow-hidden bg-white rounded-xl">
-        <CardHeader className="p-8 pb-4">
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-slate-200 bg-slate-50 px-8 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Renegociação de Saldo
           </CardTitle>

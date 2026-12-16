@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -49,21 +49,50 @@ type RouteParams = Promise<{ id: string }>
 
 export default async function AlunoDetailPage({ params }: { params: RouteParams }) {
   const { id } = await params
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (profile?.role !== 'professor') redirect('/aluno')
 
-  const { data: alunoRow } = await supabase
-    .from('profiles')
-    .select('*, cpf_encrypted')
-    .eq('id', id)
-    .single()
+  // Everything keyed by the student id is asked for at once. The skill scores and
+  // the `lapses` column are optional (pre-migration): on error they show nothing.
+  const [
+    { data: alunoRow },
+    { data: contratos },
+    { data: remarcacoes },
+    { data: avaliacoes },
+    { data: skillRows },
+    { data: leechRows },
+    { data: activityLogs },
+  ] = await Promise.all([
+    supabase.from('profiles').select('*, cpf_encrypted').eq('id', id).single(),
+    supabase.from('contratos').select('*, planos(*)').eq('aluno_id', id).order('created_at', { ascending: false }),
+    supabase.from('remarcacoes_mes').select('*').eq('aluno_id', id).order('mes', { ascending: false }).limit(3),
+    supabase
+      .from('avaliacoes_habilidades')
+      .select('*')
+      .eq('aluno_id', id)
+      .order('mes_referencia', { ascending: false })
+      .limit(1),
+    supabase
+      .from('aula_skill_scores')
+      .select('speaking, listening, reading, writing')
+      .eq('aluno_id', id)
+      .order('created_at', { ascending: false })
+      .limit(8),
+    supabase
+      .from('flashcards')
+      .select('id, word, translation, lapses')
+      .eq('aluno_id', id)
+      .gte('lapses', LEECH_THRESHOLD)
+      .order('lapses', { ascending: false })
+      .limit(10),
+    supabase
+      .from('activity_logs')
+      .select('id, title, description, severity, created_at')
+      .eq('target_user_id', id)
+      .order('created_at', { ascending: false })
+      .limit(6),
+  ])
   const aluno = alunoRow
     ? {
         ...alunoRow,
@@ -72,26 +101,41 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
     : null
   if (!aluno) notFound()
 
-  const { data: contratos } = await supabase
-    .from('contratos')
-    .select('*, planos(*)')
-    .eq('aluno_id', id)
-    .order('created_at', { ascending: false })
-
   const contractList = (contratos as StudentContractSummary[] | null | undefined) || []
   const contrato = contractList.find((entry) => entry.status === 'ativo') || contractList[0]
 
-  const { data: aulas } = await supabase
-    .from('aulas')
-    .select('*, contratos!inner(tipo_contrato)')
-    .eq('contrato_id', contrato?.id || 0)
-    .order('data_hora')
-
-  const { data: pagamentos } = await supabase
-    .from('pagamentos')
-    .select('*')
-    .eq('contrato_id', contrato?.id || 0)
-    .order('parcela_num')
+  const contractIds = contractList.map((entry) => entry.id)
+  const [
+    { data: aulas },
+    { data: pagamentos },
+    { data: addenda },
+    { data: cancellationRecords },
+    { data: documentIssuances },
+  ] = await Promise.all([
+    supabase
+      .from('aulas')
+      .select('*, contratos!inner(tipo_contrato)')
+      .eq('contrato_id', contrato?.id || 0)
+      .order('data_hora'),
+    supabase.from('pagamentos').select('*').eq('contrato_id', contrato?.id || 0).order('parcela_num'),
+    supabase
+      .from('contract_addenda')
+      .select('*')
+      .in('contract_id', contractIds)
+      .order('created_at', { ascending: false })
+      .limit(10),
+    supabase
+      .from('contract_cancellations')
+      .select('*')
+      .in('contract_id', contractIds)
+      .order('created_at', { ascending: false })
+      .limit(10),
+    supabase
+      .from('document_issuances')
+      .select('id, kind, version, status, created_at, external_signature_status')
+      .eq('contract_id', contrato?.id || 0)
+      .order('version', { ascending: false }),
+  ])
 
   const lessonList = (aulas as TimelineAula[] | null | undefined) || []
   const pagamentosComStatus: PaymentWithEffectiveStatus[] = (
@@ -136,41 +180,14 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
       )
     : null
 
-  const { data: remarcacoes } = await supabase
-    .from('remarcacoes_mes')
-    .select('*')
-    .eq('aluno_id', id)
-    .order('mes', { ascending: false })
-    .limit(3)
-
-  const { data: avaliacoes } = await supabase
-    .from('avaliacoes_habilidades')
-    .select('*')
-    .eq('aluno_id', id)
-    .order('mes_referencia', { ascending: false })
-    .limit(1)
-
   const currentAvaliacao = avaliacoes?.[0]
 
   // AI per-skill estimates from recent lessons (rolling average). Tolerant of
   // the table not existing yet (pre-migration) → just shows nothing.
-  const { data: skillRows } = await supabase
-    .from('aula_skill_scores')
-    .select('speaking, listening, reading, writing')
-    .eq('aluno_id', id)
-    .order('created_at', { ascending: false })
-    .limit(8)
   const aiSkillScores = averageSkillScores((skillRows ?? []) as SkillScores[])
 
   // Flashcard leeches (cards the student keeps failing). Tolerant of the
   // `lapses` column not existing yet (pre-migration) → just shows nothing.
-  const { data: leechRows } = await supabase
-    .from('flashcards')
-    .select('id, word, translation, lapses')
-    .eq('aluno_id', id)
-    .gte('lapses', LEECH_THRESHOLD)
-    .order('lapses', { ascending: false })
-    .limit(10)
   const leechCards = (leechRows ?? []) as Array<{ id: string; word: string; translation: string; lapses: number }>
 
   // Next-lesson prep (teacher-only): weakest skill + leech vocab + the AI's
@@ -212,13 +229,6 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
       )
     : null
 
-  const { data: activityLogs } = await supabase
-    .from('activity_logs')
-    .select('id, title, description, severity, created_at')
-    .eq('target_user_id', id)
-    .order('created_at', { ascending: false })
-    .limit(6)
-
   const activityItems: FeedItem[] = (((activityLogs as ActivityLogSummary[] | null | undefined) || []).map((entry) => ({
     id: `prof-student-activity-${entry.id}`,
     title: entry.title,
@@ -226,33 +236,6 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
     severity: entry.severity === 'warning' || entry.severity === 'success' ? entry.severity : 'info',
     meta: formatDateTime(entry.created_at),
   })))
-
-  const contractIds = contractList.map((entry) => entry.id)
-  const { data: addenda } = contractIds.length
-    ? await supabase
-        .from('contract_addenda')
-        .select('*')
-        .in('contract_id', contractIds)
-        .order('created_at', { ascending: false })
-        .limit(10)
-    : { data: [] as ContractAddendumSummary[] }
-
-  const { data: cancellationRecords } = contractIds.length
-    ? await supabase
-        .from('contract_cancellations')
-        .select('*')
-        .in('contract_id', contractIds)
-        .order('created_at', { ascending: false })
-        .limit(10)
-    : { data: [] as ContractCancellationSummary[] }
-
-  const { data: documentIssuances } = contrato
-    ? await supabase
-        .from('document_issuances')
-        .select('id, kind, version, status, created_at, external_signature_status')
-        .eq('contract_id', contrato.id)
-        .order('version', { ascending: false })
-    : { data: [] as DocumentIssuanceSummary[] }
 
   const addendaList = (addenda as ContractAddendumSummary[] | null | undefined) || []
   const cancellationRecordList =
@@ -501,7 +484,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[320px_minmax(0,1fr)]">
         <div className="space-y-8">
           <Card className="overflow-hidden">
-            <CardHeader className="border-b border-slate-100 pb-4">
+            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="text-base font-semibold text-slate-900">Informações pessoais</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
@@ -536,7 +519,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader className="border-b border-slate-100 pb-4">
+            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="text-base font-semibold text-slate-900">
                 Habilidades
               </CardTitle>
@@ -576,7 +559,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
 
           {attentionCandidate ? (
             <Card className="overflow-hidden">
-              <CardHeader className="border-b border-slate-100 pb-4">
+              <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
                 <CardTitle className="text-base font-semibold text-slate-900">Pontos de atenção</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-6">
@@ -708,7 +691,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
 
           {renewalCandidate ? (
             <Card className="overflow-hidden">
-              <CardHeader className="border-b border-slate-100 p-8">
+              <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
                 <CardTitle className="text-base font-semibold text-slate-900">Janela de renovação</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
@@ -735,7 +718,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
               emptyMessage="Sem movimentações registradas para este aluno ainda."
             />
 
-            <details className="group overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <details className="group overflow-hidden surface">
               <summary className="flex cursor-pointer list-none items-center justify-between border-b border-transparent px-6 py-4 transition-colors group-open:border-slate-100 hover:bg-slate-100/60">
                 <span className="text-sm font-medium text-slate-900">Histórico de aditivos</span>
                 <span className="flex items-center gap-2 text-xs font-medium text-slate-400">
@@ -786,7 +769,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
             </details>
           </div>
 
-          <details className="group border-none overflow-hidden rounded-xl bg-white">
+          <details className="group overflow-hidden surface">
             <summary className="flex cursor-pointer list-none items-center justify-between border-b border-transparent px-6 py-4 transition-colors group-open:border-slate-100 hover:bg-slate-100/60">
               <span className="text-sm font-medium text-slate-900">Histórico de cancelamentos</span>
               <span className="flex items-center gap-2 text-xs font-medium text-slate-400">
@@ -848,7 +831,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </details>
 
           <Card className="overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 p-8">
+            <CardHeader className="flex flex-row items-center justify-between border-b px-8 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="flex items-center gap-3 text-base font-semibold text-slate-900">
                 Fluxo de pagamentos
               </CardTitle>
@@ -920,7 +903,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader className="border-b border-slate-100 p-8">
+            <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="flex items-center gap-3 text-base font-semibold text-slate-900">
                 Histórico de contratos
               </CardTitle>
@@ -1001,7 +984,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader className="border-b border-slate-100 p-8">
+            <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="flex items-center gap-3 text-base font-semibold text-slate-900">
                 Timeline de aulas
               </CardTitle>

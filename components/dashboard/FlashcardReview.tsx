@@ -45,7 +45,7 @@ export default function FlashcardReview({ cards }: { cards: Flashcard[] }) {
   // index can never render an undefined card (which would crash the page).
   if (cards.length === 0 || completed || currentIdx >= cards.length) {
     return (
-      <div className="flex flex-col items-center space-y-5 rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+      <div className="flex flex-col items-center space-y-5 surface px-6 py-12 text-center">
         <div className="space-y-2">
           <h3 className="text-base font-semibold text-slate-900">Tudo revisado</h3>
           <p className="text-sm text-slate-500">
@@ -153,7 +153,7 @@ export default function FlashcardReview({ cards }: { cards: Flashcard[] }) {
         ) : null}
         <div className={`relative h-full w-full preserve-3d transition-all ${isFlipped ? 'rotate-y-180' : ''}`}>
           <div className="absolute inset-0 backface-hidden">
-            <Card className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden border-none p-10 text-center glass-card">
+            <Card className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden p-10 text-center glass-card">
               <Badge className="absolute top-6 left-6 border-none bg-slate-100 text-xs font-medium text-slate-400">
                 {cardMode === 'cloze' ? 'Complete' : cardMode === 'audio' ? 'Ouça' : 'Inglês'}
               </Badge>

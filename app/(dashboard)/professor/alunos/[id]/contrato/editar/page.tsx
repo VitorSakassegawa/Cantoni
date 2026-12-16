@@ -80,7 +80,7 @@ export default async function ProfessorEditContratoPage({
         {contractWithFlags.has_paid_payments && (openPaymentsCount || 0) > 0 && (
           <div className="rounded-xl border border-amber-100 bg-amber-50 p-6">
             <p className="text-xs font-medium text-amber-700">Fluxo recomendado</p>
-            <p className="mt-2 text-sm text-amber-800/80">
+            <p className="mt-2 text-sm text-amber-800">
               Este contrato já tem parcelas pagas. Para mudar valor, vencimento ou forma de pagamento do saldo restante, use o aditivo de renegociação.
             </p>
             <Link

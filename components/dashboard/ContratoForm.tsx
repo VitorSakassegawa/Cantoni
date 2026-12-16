@@ -553,15 +553,15 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
           <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h4 className="font-medium text-amber-900 text-xs">Contrato com parcela paga</h4>
-            <p className="text-amber-800/80 text-sm leading-relaxed">
+            <p className="text-amber-800 text-sm leading-relaxed">
               Campos financeiros e datas-base ficam bloqueados para preservar o histórico. Se precisar mudar valor, vencimento, período ou parcelamento, o caminho correto é uma renegociação/aditivo.
             </p>
           </div>
         </div>
       )}
 
-      <Card className="glass-card border-none overflow-hidden transition-colors">
-        <CardHeader className="p-8 pb-4">
+      <Card className="glass-card overflow-hidden transition-colors">
+        <CardHeader className="border-b border-slate-200 bg-slate-50 px-8 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Configuração do Novo Contrato
           </CardTitle>

@@ -4,18 +4,20 @@ import { LogOut } from 'lucide-react'
 import ThemeToggle from '@/components/theme/ThemeToggle'
 import type { DashboardRole } from './nav-config'
 
-/** Who is signed in, the theme switch and sign out. */
+/** Who is signed in and sign out. The phone menu also carries the theme switch. */
 export default function AccountPanel({
   role,
   name,
   onNavigate,
+  showTheme = false,
 }: {
   role: DashboardRole
   name?: string | null
   onNavigate?: () => void
+  showTheme?: boolean
 }) {
   return (
-    <div className="space-y-3">
+    <div className={showTheme ? 'space-y-3' : 'space-y-1'}>
       <Link
         href={(role === 'professor' ? '/professor/perfil' : '/aluno/perfil') as Route}
         onClick={onNavigate}
@@ -23,7 +25,7 @@ export default function AccountPanel({
       >
         <span
           aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-medium text-slate-900"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2f5fd8] text-sm font-semibold text-[#fff]"
         >
           {name?.trim().charAt(0).toUpperCase() || 'C'}
         </span>
@@ -36,11 +38,11 @@ export default function AccountPanel({
       </Link>
 
       <div className="flex items-center justify-between gap-2 px-2">
-        <ThemeToggle />
+        {showTheme ? <ThemeToggle /> : null}
         <form action="/api/auth/signout" method="POST">
           <button
             type="submit"
-            className="inline-flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="inline-flex h-9 items-center gap-2.5 rounded-lg px-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Sair

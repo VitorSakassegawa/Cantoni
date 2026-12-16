@@ -538,16 +538,16 @@ export default function LevelTestPage() {
           description="Três módulos (gramática, leitura e listening) que se ajustam às suas respostas."
         />
 
-        <ul>
+        <ul className="surface divide-y divide-slate-200 px-5 sm:px-6">
           {introHighlights.map((item) => (
-            <li key={item.title} className="border-t border-slate-200 py-4">
+            <li key={item.title} className="py-4">
               <p className="text-sm font-medium text-slate-900">{item.title}</p>
               <p className="text-sm leading-relaxed text-slate-600">{item.description}</p>
             </li>
           ))}
         </ul>
 
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="space-y-4 surface p-5 sm:p-6">
           <div>
             <p className="text-base font-semibold text-slate-900">
               {eligibilityLoading ? 'Verificando se você pode fazer o teste...' : eligibility?.title}
@@ -689,7 +689,7 @@ export default function LevelTestPage() {
                   &quot;{currentModuleData.text}&quot;
                 </div>
               ) : (
-                <div className="p-12 rounded-xl border border-slate-200 bg-white text-slate-900 flex flex-col items-center justify-center gap-6 text-center">
+                <div className="p-12 surface text-slate-900 flex flex-col items-center justify-center gap-6 text-center">
                   <div className="relative z-10 space-y-5">
                     <button
                       onClick={() => void playAudio()}
@@ -743,7 +743,7 @@ export default function LevelTestPage() {
           ) : null}
 
           <Card
-            className={`${currentModuleData?.text ? 'lg:col-span-7' : 'lg:col-span-12'} glass-card border-none rounded-xl overflow-hidden p-12 relative`}
+            className={`${currentModuleData?.text ? 'lg:col-span-7' : 'lg:col-span-12'} glass-card rounded-xl overflow-hidden p-12 relative`}
           >
             {loading ? (
               <div className="absolute inset-0 bg-white/90 z-50 flex flex-col items-center justify-center text-center p-8 animate-in fade-in">

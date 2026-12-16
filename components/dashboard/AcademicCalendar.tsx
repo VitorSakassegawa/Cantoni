@@ -120,7 +120,7 @@ export default function AcademicCalendar({ isProfessor = false }: Props) {
           const blanks = Array.from({ length: startDayOfWeek })
 
           return (
-            <div key={mIdx} className="glass-card border-none p-5 relative overflow-hidden group">
+            <div key={mIdx} className="glass-card p-5 relative overflow-hidden group">
               <h3 className="text-xs font-medium text-blue-600 mb-4 border-b border-blue-50 pb-2">
                 {format(month, 'MMMM', { locale: ptBR })}
               </h3>

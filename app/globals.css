@@ -7,42 +7,46 @@
 
 :root {
   color-scheme: light;
-  --background: #f6f7f8;
-  --foreground: #15171a;
+  --background: #eef2f9;
+  --foreground: #111a2c;
   --card: #ffffff;
-  --muted: #eff0f2;
-  --muted-foreground: #5c616a;
-  --border: #e3e5e8;
+  --muted: #ebeff6;
+  --muted-foreground: #556178;
+  --border: #dbe2ec;
   --ring: #2553c7;
   --primary: #2553c7;
   --primary-foreground: #ffffff;
   --accent: #2553c7;
+  --glow-a: rgb(112 152 240 / 0.3);
+  --glow-b: rgb(120 190 225 / 0.2);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0b0c0e;
-  --foreground: #f2f3f5;
-  --card: #131518;
-  --muted: #1c1f24;
-  --muted-foreground: #a1a6af;
-  --border: #24272d;
+  --background: #0a111f;
+  --foreground: #f3f6fa;
+  --card: #152036;
+  --muted: #22304d;
+  --muted-foreground: #a5b1c6;
+  --border: #2c3b5a;
   --ring: #8fb2ff;
   --primary: #8fb2ff;
-  --primary-foreground: #0b0c0e;
+  --primary-foreground: #0a111f;
   --accent: #8fb2ff;
+  --glow-a: rgb(60 102 205 / 0.26);
+  --glow-b: rgb(30 110 160 / 0.16);
 }
 
 /* A subtree that must stay light inside a dark page. */
 .light,
 .theme-fixed {
   color-scheme: light;
-  --background: #f6f7f8;
-  --foreground: #15171a;
+  --background: #eef2f9;
+  --foreground: #111a2c;
   --card: #ffffff;
-  --muted: #eff0f2;
-  --muted-foreground: #5c616a;
-  --border: #e3e5e8;
+  --muted: #ebeff6;
+  --muted-foreground: #556178;
+  --border: #dbe2ec;
   --ring: #2553c7;
   --primary: #2553c7;
   --primary-foreground: #ffffff;
@@ -51,7 +55,7 @@
 
 .light {
   background: #ffffff;
-  color: #15171a;
+  color: #111a2c;
 }
 
 /* Semantic tokens for the shared UI components (bg-background, border-border…). */
@@ -71,17 +75,37 @@
   --color-primary-foreground: var(--primary-foreground);
 }
 
+/* `clip`, not `hidden`: `hidden` would turn these into scroll containers and
+   switch off every `position: sticky` below them. */
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+html,
+html.light,
+html.dark {
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
   text-rendering: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Soft light behind the panels; it is what the glass bars pick up. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, var(--glow-a), transparent 70%),
+    radial-gradient(50rem 40rem at 20% 110%, var(--glow-b), transparent 70%),
+    var(--background);
 }
 
 button,
@@ -92,16 +116,101 @@ textarea {
   touch-action: manipulation;
 }
 
-/* Flat surfaces: one hairline, no blur, no glow. */
-.glass-panel,
-.glass-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: none;
+/*
+ * Surfaces. Blur is kept for what really floats over content (top bar, phone
+ * bar, menus): behind a panel there is only the soft page light, so a blur
+ * there would cost scrolling performance and show nothing.
+ */
+@layer components {
+  .surface,
+  .glass-card,
+  .glass-panel {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--card);
+    box-shadow:
+      0 1px 2px rgb(17 32 66 / 0.05),
+      0 12px 28px -16px rgb(17 32 66 / 0.16);
+  }
+
+  .dark .surface,
+  .dark .glass-card,
+  .dark .glass-panel {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 16px 32px -20px rgb(0 0 0 / 0.7);
+  }
+
+  /* Bars that float over scrolling content. */
+  .glass-bar {
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    border-color: color-mix(in srgb, var(--border) 80%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+
+  /* Brand navy, the same in both themes. Always paired with the `dark` class so
+     its text and controls use the light-on-dark palette. */
+  .brand-panel {
+    color: #f3f6fa;
+    background:
+      radial-gradient(70% 120% at 100% 0%, rgb(70 116 228 / 0.38), transparent 65%),
+      radial-gradient(60% 110% at 0% 100%, rgb(38 120 170 / 0.28), transparent 65%),
+      #12213f;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 20px 40px -24px rgb(17 32 66 / 0.55);
+  }
+
+  .brand-side {
+    color: #f3f6fa;
+    background:
+      radial-gradient(18rem 16rem at 50% 0%, rgb(70 116 228 / 0.34), transparent 75%),
+      linear-gradient(180deg, #12213f, #0d1830);
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  /* Current page in the menu: solid in the phone sheet, frosted on the navy side. */
+  .nav-active {
+    background: var(--color-blue-50);
+    color: var(--color-blue-700);
+  }
+
+  .brand-side .nav-active {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  /* Frosted tile on top of the brand navy. */
+  .glass-tile {
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Content of a titled panel: the header already draws the first divider. */
+  .panel-body {
+    padding: 0.25rem 1.25rem;
+  }
+
+  .panel-body > :not(ul):first-child {
+    padding-top: 1rem;
+  }
+
+  .panel-body > :not(ul):last-child {
+    padding-bottom: 1rem;
+  }
 }
 
-.glass-card {
-  @apply rounded-xl;
+.panel-body > :first-child,
+.panel-body > ul:first-child > li:first-child {
+  border-top-width: 0;
 }
 
 .glass-input {
@@ -110,11 +219,14 @@ textarea {
 
 /* Primary action. One solid colour in both themes: white label stays above 4.5:1. */
 .lms-gradient {
-  background: #2f62e0;
+  background: linear-gradient(180deg, #3767e6, #2854cc);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 1px 2px rgb(17 32 66 / 0.24);
 }
 
 .lms-gradient:hover {
-  background: #2753c4;
+  background: linear-gradient(180deg, #2f5dd8, #2149b6);
 }
 
 .lms-gradient-soft {
@@ -232,6 +344,10 @@ textarea {
     background-image: none !important;
   }
 
+  body::before {
+    display: none;
+  }
+
   .print-document {
     width: 100%;
     max-width: 190mm;
@@ -306,9 +422,9 @@ textarea {
 :root,
 .light,
 .theme-fixed {
-  --floor-slate-300: #5c616a;
-  --floor-slate-400: #5c616a;
-  --floor-slate-500: #565b64;
+  --floor-slate-300: #556178;
+  --floor-slate-400: #556178;
+  --floor-slate-500: #505c72;
   --floor-blue-500: var(--color-blue-600);
   --floor-indigo-500: var(--color-indigo-600);
   --floor-emerald-600: var(--color-emerald-700);
@@ -319,8 +435,8 @@ textarea {
   --floor-rose-600: var(--color-rose-700);
   --floor-red-500: var(--color-red-700);
   --floor-red-600: var(--color-red-700);
-  --floor-gray-400: #5c616a;
-  --floor-gray-500: #565b64;
+  --floor-gray-400: #556178;
+  --floor-gray-500: #505c72;
   --floor-indigo-400: var(--color-indigo-600);
   --floor-emerald-500: var(--color-emerald-700);
   --floor-green-600: var(--color-green-700);

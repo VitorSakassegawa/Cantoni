@@ -98,7 +98,7 @@ export default function ResetPasswordPage() {
       <div className="relative flex min-h-screen items-center justify-center p-4">
 
         <div className="relative z-10 w-full max-w-md">
-          <Card className="glass-card overflow-hidden border-none">
+          <Card className="glass-card overflow-hidden">
             <CardHeader className="pb-2 text-center">
               <CardTitle className="text-base font-semibold text-slate-900">Validando link</CardTitle>
               <CardDescription className="text-sm text-slate-600">
@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
 
-        <Card className="glass-card overflow-hidden border-none">
+        <Card className="glass-card overflow-hidden">
           <CardHeader className="pb-2 text-center">
             <CardTitle className="text-base font-semibold text-slate-900">Nova senha</CardTitle>
             <CardDescription className="text-sm text-slate-600">

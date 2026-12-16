@@ -123,7 +123,7 @@ export default function AlunoPainelPage() {
       </PageHeader>
 
       {state.active === null ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
+        <div className="surface px-6 py-16 text-center">
           <h2 className="text-base font-semibold text-slate-900">Aguardando o professor</h2>
           <p className="mt-1 text-sm text-slate-600">Deixe esta tela aberta durante a aula.</p>
         </div>
@@ -131,7 +131,7 @@ export default function AlunoPainelPage() {
 
       {/* PRONÚNCIA */}
       {state.active === 'pronuncia' ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center space-y-5">
+        <div className="surface p-10 text-center space-y-5">
           <div className="inline-flex items-center gap-2 text-blue-600 text-xs font-medium"><Volume2 className="h-4 w-4" /> Pronúncia</div>
           <p className="text-2xl md:text-2xl font-semibold text-slate-900 leading-snug">{state.pronuncia.texto || '...'}</p>
           {state.pronuncia.audioSrc ? (
@@ -196,7 +196,7 @@ export default function AlunoPainelPage() {
 
       {/* VOCAB */}
       {state.active === 'vocab' ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center space-y-5">
+        <div className="surface p-12 text-center space-y-5">
           <div className="inline-flex items-center gap-2 text-blue-600 text-xs font-medium"><GraduationCap className="h-4 w-4" /> Vocabulário</div>
           <p className="text-2xl md:text-3xl font-semibold text-slate-900">{state.vocab.palavra || '...'}</p>
           {state.vocab.revelado ? (
@@ -209,7 +209,7 @@ export default function AlunoPainelPage() {
 
       {/* TIMER */}
       {state.active === 'timer' ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center space-y-4">
+        <div className="surface p-12 text-center space-y-4">
           <div className="inline-flex items-center gap-2 text-blue-600 text-xs font-medium"><Timer className="h-4 w-4" /> Timer</div>
           <p className={`font-mono text-7xl md:text-8xl font-semibold tabular-nums ${remaining <= 10 && state.timer.endsAt ? 'text-rose-600' : 'text-slate-900'}`}>{formatClock(remaining)}</p>
           {remaining === 0 && state.timer.endsAt ? <p className="text-2xl font-semibold text-amber-700">Time&apos;s up!</p> : null}

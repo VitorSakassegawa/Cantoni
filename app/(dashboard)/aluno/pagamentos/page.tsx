@@ -1,5 +1,5 @@
 import PageHeader from '@/components/dashboard/PageHeader'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,17 +39,8 @@ function paymentStatusBadgeClass(status: PaymentWithEffectiveStatus['effectiveSt
 }
 
 export default async function AlunoPagamentosPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, email')
-    .eq('id', user.id)
-    .single()
 
   const { data: contratos } = await supabase
     .from('contratos')
@@ -107,17 +98,17 @@ export default async function AlunoPagamentosPage() {
   const userProfile = profile as ProfileSummary | null
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 animate-fade-in pb-20">
+    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in pb-20">
       <PageHeader title="Financeiro" description="Parcelas, vencimentos e pagamentos" />
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         {[
           { label: 'Em aberto', value: formatCurrency(openAmount) },
           { label: 'Pendentes', value: pendingCount },
           { label: 'Atrasadas', value: overdueCount },
           { label: 'Pagas', value: paidCount },
         ].map((item) => (
-          <div key={item.label}>
+          <div key={item.label} className="surface px-5 py-4">
             <dt className="text-sm text-slate-600">{item.label}</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{item.value}</dd>
           </div>
@@ -156,8 +147,8 @@ export default async function AlunoPagamentosPage() {
 
       <div className="space-y-8">
         {pagamentosAgrupados.map(({ contrato, pagamentos }) => (
-          <Card key={contrato.id} className="glass-card overflow-hidden border-none">
-            <CardHeader className="border-b border-slate-200 bg-slate-100/50 p-8">
+          <Card key={contrato.id} className="glass-card overflow-hidden">
+            <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between text-base font-semibold text-slate-900">
                 <div className="flex items-center gap-3">
                   <span>Contrato #{contrato.id}</span>

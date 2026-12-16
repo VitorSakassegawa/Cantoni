@@ -121,8 +121,8 @@ export default function NovoAlunoPage() {
 
       <div className="grid md:grid-cols-3 gap-10">
         <div className="md:col-span-2 space-y-8">
-          <Card className="border-none overflow-hidden bg-white rounded-xl transition-colors">
-            <CardHeader className="pb-8 bg-slate-50 border-b border-slate-100">
+          <Card className="overflow-hidden">
+            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
                 Informações Pessoais
               </CardTitle>
@@ -218,7 +218,7 @@ export default function NovoAlunoPage() {
         </div>
 
         {/* Sidebar Info/Tips */}
-        <div className="space-y-6">
+        <div className="surface h-fit space-y-4 p-6">
           <h2 className="text-base font-semibold text-slate-900">Próximos passos</h2>
           <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-slate-600">
             <li>O aluno recebe o link de primeiro acesso por e-mail e pode instalar o portal no celular.</li>

@@ -71,7 +71,7 @@ export default function PwaInstallPrompt() {
   }
 
   return (
-    <div className="mobile-safe-top mb-4 rounded-xl border border-slate-200 bg-white p-4">
+    <div className="mobile-safe-top mb-4 surface p-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="mt-1 text-sm font-semibold text-slate-900">

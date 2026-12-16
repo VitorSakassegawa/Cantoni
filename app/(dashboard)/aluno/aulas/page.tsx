@@ -1,6 +1,6 @@
 import PageHeader from '@/components/dashboard/PageHeader'
 import { saoPauloMonthStart } from '@/lib/dates'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -32,20 +32,24 @@ type MonthlyRescheduleSummary = {
 }
 
 export default async function AlunoAulasPage() {
-  const supabase = await createClient()
-  const serviceSupabase = await createServiceClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user } = await getSession()
   if (!user) redirect('/login')
+  const serviceSupabase = await createServiceClient()
 
-  const { data: contratos } = await supabase
-    .from('contratos')
-    .select(
-      'id, status, aulas_dadas, aulas_totais, aulas_restantes, data_inicio, data_fim, planos(remarca_max_mes, descricao)'
-    )
-    .eq('aluno_id', user.id)
-    .neq('status', 'cancelado')
+  const [{ data: contratos }, { data: remarcacoesMes }] = await Promise.all([
+    supabase
+      .from('contratos')
+      .select(
+        'id, status, aulas_dadas, aulas_totais, aulas_restantes, data_inicio, data_fim, planos(remarca_max_mes, descricao)'
+      )
+      .eq('aluno_id', user.id)
+      .neq('status', 'cancelado'),
+    supabase
+      .from('remarcacoes_mes')
+      .select('mes, quantidade')
+      .eq('aluno_id', user.id)
+      .order('mes', { ascending: false }),
+  ])
 
   const contratosList: StudentContractSummary[] = (contratos || []).map((contrato) => ({
     ...contrato,
@@ -63,11 +67,6 @@ export default async function AlunoAulasPage() {
     ? Math.round(((contratoAtual.aulas_dadas || 0) / Math.max(1, contratoAtual.aulas_totais || 1)) * 100)
     : 0
 
-  const { data: remarcacoesMes } = await supabase
-    .from('remarcacoes_mes')
-    .select('mes, quantidade')
-    .eq('aluno_id', user.id)
-    .order('mes', { ascending: false })
   const monthlyReschedules: MonthlyRescheduleSummary[] = remarcacoesMes || []
 
   const currentMonth = saoPauloMonthStart()
@@ -107,7 +106,7 @@ export default async function AlunoAulasPage() {
 
       <div className="space-y-8">
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b border-slate-100 pb-4">
+          <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Progresso do contrato
             </CardTitle>
@@ -191,8 +190,8 @@ export default async function AlunoAulasPage() {
           </CardContent>
         </Card>
 
-        <Card className="glass-card overflow-hidden border-none">
-          <CardHeader className="border-b border-slate-100/50 bg-slate-50 p-8">
+        <Card className="glass-card overflow-hidden">
+          <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Timeline de Aulas
             </CardTitle>

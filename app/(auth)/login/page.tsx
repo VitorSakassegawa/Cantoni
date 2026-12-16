@@ -3,7 +3,7 @@
 import type { Route } from 'next'
 export const dynamic = 'force-dynamic'
 
-import Image from 'next/image'
+import { BRAND_TAGLINE, BrandLogo } from '@/components/dashboard/Brand'
 import ThemeToggle from '@/components/theme/ThemeToggle'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -87,29 +87,24 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center p-4">
-      <ThemeToggle className="absolute right-4 top-4 z-20" />
+    <div className="relative grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <ThemeToggle className="absolute right-4 top-4 z-20 bg-white" />
 
-      <div className="relative z-10 w-full max-w-md animate-fade-in">
-        <div className="mb-10 text-center">
-          <div className="mb-4 inline-flex">
-            <Image
-              src="/logo-cantoni.svg"
-              alt="Cantoni English School"
-              width={88}
-              height={88}
-              priority
-              className="h-[88px] w-[88px] dark:invert"
-            />
-          </div>
-          <p className="text-sm text-slate-600">
-            Portal acadêmico
+      {/* Brand side: navy in both themes. On phones it becomes the header. */}
+      <div className="dark brand-panel flex flex-col items-center justify-center gap-5 px-6 pb-16 pt-20 text-center lg:gap-8 lg:p-16">
+        <BrandLogo onNavy className="w-28 lg:w-52" />
+        <div className="max-w-sm space-y-2">
+          <p className="text-lg font-semibold tracking-tight text-slate-900 lg:text-2xl">{BRAND_TAGLINE}</p>
+          <p className="text-sm text-slate-700 max-lg:hidden">
+            Aulas, materiais, agenda e progresso em um só lugar.
           </p>
         </div>
+      </div>
 
-        <Card className="glass-card overflow-hidden border-none">
-          <CardHeader className="pb-2 text-center">
-            <h1 className="text-base font-semibold leading-none tracking-tight text-slate-900">
+      <div className="relative z-10 mx-auto -mt-8 flex w-full max-w-md flex-col justify-center px-4 pb-10 lg:mt-0 lg:px-6">
+        <Card className="glass-card overflow-hidden">
+          <CardHeader className="pb-5">
+            <h1 className="text-xl font-semibold leading-none tracking-tight text-slate-900">
               {authMode === 'login' ? 'Entrar no portal' : 'Recuperar senha'}
             </h1>
             <CardDescription className="text-sm text-slate-600">
@@ -187,6 +182,7 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
+                size="lg"
                 className="w-full"
                 disabled={loading}
               >

@@ -1,7 +1,7 @@
 import Section from '@/components/dashboard/Section'
 import PageHeader from '@/components/dashboard/PageHeader'
 import type { Route } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
@@ -43,18 +43,8 @@ function formatWeekLabel(date: Date) {
 export const dynamic = 'force-dynamic'
 
 export default async function AlunoJornadaPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, full_name, streak_count, best_streak, last_activity_date')
-    .eq('id', user.id)
-    .single()
 
   if (profile?.role === 'professor') redirect('/professor')
 
@@ -69,6 +59,45 @@ export default async function AlunoJornadaPage() {
   const weekStart = startOfWeek(new Date())
   const weekEnd = endOfWeek(new Date())
 
+  const loadWeek = async (index: number): Promise<WeeklyPerformance> => {
+    const baseDate = new Date()
+    baseDate.setDate(baseDate.getDate() - index * 7)
+    const start = startOfWeek(baseDate)
+    const end = endOfWeek(baseDate)
+
+    const [{ count: lessons }, { count: homework }, { count: flashcards }] = await Promise.all([
+      supabase
+        .from('aulas')
+        .select('id', { count: 'exact', head: true })
+        .in('contrato_id', contractIds.length > 0 ? contractIds : [-1])
+        .in('status', ['dada', 'finalizado'])
+        .gte('data_hora', start.toISOString())
+        .lte('data_hora', end.toISOString()),
+      supabase
+        .from('aulas')
+        .select('id', { count: 'exact', head: true })
+        .in('contrato_id', contractIds.length > 0 ? contractIds : [-1])
+        .eq('homework_completed', true)
+        .gte('data_hora', start.toISOString())
+        .lte('data_hora', end.toISOString()),
+      supabase
+        .from('flashcards')
+        .select('id', { count: 'exact', head: true })
+        .eq('aluno_id', user.id)
+        .gte('created_at', start.toISOString())
+        .lte('created_at', end.toISOString()),
+    ])
+
+    const score = (lessons || 0) * 25 + (homework || 0) * 18 + (flashcards || 0) * 4
+    return {
+      label: `${formatWeekLabel(start)} - ${formatWeekLabel(end)}`,
+      score,
+      lessons: lessons || 0,
+      homework: homework || 0,
+      flashcards: flashcards || 0,
+    }
+  }
+
   const [
     { count: dueFlashcardsCount },
     { count: totalFlashcardsCount },
@@ -78,6 +107,7 @@ export default async function AlunoJornadaPage() {
     { count: weeklyFlashcardsCount },
     { count: weeklyHomeworkCount },
     { count: weeklyLessonsCount },
+    ...weeklyHistory
   ] = await Promise.all([
     supabase
       .from('flashcards')
@@ -121,47 +151,13 @@ export default async function AlunoJornadaPage() {
       .in('status', ['dada', 'finalizado'])
       .gte('data_hora', weekStart.toISOString())
       .lte('data_hora', weekEnd.toISOString()),
+    loadWeek(0),
+    loadWeek(1),
+    loadWeek(2),
+    loadWeek(3),
+    loadWeek(4),
+    loadWeek(5),
   ])
-
-  const weeklyHistory: WeeklyPerformance[] = []
-  for (let index = 0; index < 6; index += 1) {
-    const baseDate = new Date()
-    baseDate.setDate(baseDate.getDate() - index * 7)
-    const start = startOfWeek(baseDate)
-    const end = endOfWeek(baseDate)
-
-    const [{ count: lessons }, { count: homework }, { count: flashcards }] = await Promise.all([
-      supabase
-        .from('aulas')
-        .select('id', { count: 'exact', head: true })
-        .in('contrato_id', contractIds.length > 0 ? contractIds : [-1])
-        .in('status', ['dada', 'finalizado'])
-        .gte('data_hora', start.toISOString())
-        .lte('data_hora', end.toISOString()),
-      supabase
-        .from('aulas')
-        .select('id', { count: 'exact', head: true })
-        .in('contrato_id', contractIds.length > 0 ? contractIds : [-1])
-        .eq('homework_completed', true)
-        .gte('data_hora', start.toISOString())
-        .lte('data_hora', end.toISOString()),
-      supabase
-        .from('flashcards')
-        .select('id', { count: 'exact', head: true })
-        .eq('aluno_id', user.id)
-        .gte('created_at', start.toISOString())
-        .lte('created_at', end.toISOString()),
-    ])
-
-    const score = (lessons || 0) * 25 + (homework || 0) * 18 + (flashcards || 0) * 4
-    weeklyHistory.push({
-      label: `${formatWeekLabel(start)} - ${formatWeekLabel(end)}`,
-      score,
-      lessons: lessons || 0,
-      homework: homework || 0,
-      flashcards: flashcards || 0,
-    })
-  }
 
   const snapshot = {
     streakCount: profile?.streak_count || 0,
@@ -211,12 +207,12 @@ export default async function AlunoJornadaPage() {
   ]
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <PageHeader title="Jornada" description={streakSummary.headline} />
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {numbers.map((item) => (
-          <div key={item.label}>
+          <div key={item.label} className="surface px-5 py-4">
             <dt className="text-sm text-slate-600">{item.label}</dt>
             <dd className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{item.value}</dd>
             <dd className="text-sm text-slate-500">{item.detail}</dd>
@@ -224,7 +220,7 @@ export default async function AlunoJornadaPage() {
         ))}
       </dl>
 
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
+      <section className="space-y-4 surface p-5 sm:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 className="text-lg font-semibold text-slate-900">
             Nível {levelSummary.level}, {levelSummary.title}
@@ -236,7 +232,7 @@ export default async function AlunoJornadaPage() {
         {bar('Progresso no nível atual', levelSummary.progressPct)}
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Section title="Metas da semana">
           {weeklyGoalCompleted ? (
             <p className="border-t border-slate-200 py-3 text-sm text-emerald-700">Você concluiu todas as metas da semana.</p>
@@ -294,7 +290,7 @@ export default async function AlunoJornadaPage() {
         </Section>
       </div>
 
-      <div className="grid gap-10 border-t border-slate-200 pt-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Section title="Conquistas">
           <ul>
             {visibleAchievements.map((achievement) => (
@@ -315,7 +311,7 @@ export default async function AlunoJornadaPage() {
           </ul>
         </Section>
 
-        <div className="space-y-8">
+        <div className="space-y-6">
           <Section title="Como ganhar XP">
             <ul>
               {xpRules.map((rule) => (
@@ -332,7 +328,7 @@ export default async function AlunoJornadaPage() {
             </ul>
           </Section>
 
-          <details className="border-t border-slate-200 pt-4 text-sm text-slate-600">
+          <details className="surface px-5 py-4 text-sm text-slate-600">
             <summary className="min-h-6 cursor-pointer font-medium text-slate-900">Como funciona a sequência</summary>
             <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
               {streakRules.map((rule) => (

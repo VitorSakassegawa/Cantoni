@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import PageHeader from '@/components/dashboard/PageHeader'
@@ -12,21 +12,16 @@ import { buildPaymentReminderMessage, buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { PaymentWithEffectiveStatus, StudentPaymentGroup } from '@/lib/dashboard-types'
 
 export default async function PagamentosPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (prof?.role !== 'professor') redirect('/aluno')
+  if (profile?.role !== 'professor') redirect('/aluno')
 
   const { data: pagamentos } = await supabase
     .from('pagamentos')
-    .select('*, contratos(id, aluno_id, profiles(full_name, email, phone))')
+    .select('id, contrato_id, parcela_num, valor, data_vencimento, data_pagamento, status, mercadopago_status, contratos(id, aluno_id, profiles(full_name, phone))')
     .order('data_vencimento')
 
-  const pagamentosComStatus = ((pagamentos || []) as PaymentWithEffectiveStatus[]).map((payment) =>
+  const pagamentosComStatus = ((pagamentos || []) as unknown as PaymentWithEffectiveStatus[]).map((payment) =>
     withEffectivePaymentStatus(payment as PaymentWithEffectiveStatus)
   ) as PaymentWithEffectiveStatus[]
 
@@ -119,13 +114,13 @@ export default async function PagamentosPage() {
   const grandTotal = totals.reduce((acc, item) => acc + item.value, 0)
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <PageHeader title="Financeiro" description="Todas as parcelas, por aluno" />
 
-      <section aria-label="Resumo">
-        <dl className="grid gap-5 sm:grid-cols-3">
+      <section aria-label="Resumo" className="surface p-5 sm:p-6">
+        <dl className="grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-200">
           {totals.map((item) => (
-            <div key={item.label}>
+            <div key={item.label} className="sm:px-6 sm:first:pl-0 sm:last:pr-0">
               <dt className="flex items-center gap-2 text-sm text-slate-600">
                 <span className={`h-2 w-2 rounded-full ${item.bar}`} aria-hidden="true" />
                 {item.label}
@@ -138,7 +133,7 @@ export default async function PagamentosPage() {
           ))}
         </dl>
         {grandTotal > 0 ? (
-          <div className="mt-5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+          <div className="mt-6 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
             {totals.map((item) =>
               item.value > 0 ? (
                 <div key={item.label} className={item.bar} style={{ width: `${(item.value / grandTotal) * 100}%` }} />

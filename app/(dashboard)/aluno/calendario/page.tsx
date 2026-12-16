@@ -1,13 +1,12 @@
 import PageHeader from '@/components/dashboard/PageHeader'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { redirect } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/card'
 import AcademicCalendar from '@/components/dashboard/AcademicCalendar'
 
 
 export default async function AlunoCalendarioPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { user } = await getSession()
   if (!user) redirect('/login')
 
   return (
@@ -18,7 +17,7 @@ export default async function AlunoCalendarioPage() {
         Se uma aula sua cair em um recesso, você recebe um aviso para sugerir outra data.
       </p>
 
-      <Card className="glass-card border-none overflow-hidden transition-colors">
+      <Card className="glass-card overflow-hidden transition-colors">
         <CardContent className="p-4 sm:p-8">
           <AcademicCalendar isProfessor={false} />
         </CardContent>

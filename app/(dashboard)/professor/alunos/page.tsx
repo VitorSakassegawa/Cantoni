@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import type { Route } from 'next'
@@ -15,8 +15,7 @@ import type { ProfessorContractSummary, StudentListProfile } from '@/lib/dashboa
 const PAGE_SIZE = 24
 
 export default async function AlunosPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user } = await getSession()
   if (!user) redirect('/login')
 
   const { q, page: pageParam } = await searchParams
@@ -38,7 +37,7 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
   // The two reads do not depend on each other: run them together.
   const [{ data: alunos, count: totalAlunos }, { data: contratos }] = await Promise.all([
     alunosQuery,
-    supabase.from('contratos').select('*, planos(*), pagamentos(*)').eq('status', 'ativo'),
+    supabase.from('contratos').select('*, planos(freq_semana), pagamentos(status, data_vencimento, data_pagamento, mercadopago_status)').eq('status', 'ativo'),
   ])
   const studentList = (alunos as StudentListProfile[] | null | undefined) || []
   const activeContracts = (contratos as ProfessorContractSummary[] | null | undefined) || []
@@ -101,7 +100,7 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
       </form>
 
       {studentList.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+        <div className="surface px-6 py-12 text-center">
           <h2 className="text-base font-semibold text-slate-900">
             {query ? `Nenhum aluno encontrado para “${query}”` : 'Nenhum aluno cadastrado'}
           </h2>
@@ -110,7 +109,7 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden surface">
           <table className="w-full text-left text-sm">
             <thead className="hidden border-b border-slate-200 text-slate-500 md:table-header-group">
               <tr>

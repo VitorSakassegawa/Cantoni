@@ -31,7 +31,7 @@ export default function FinanceDash({ mrr, arrecadadoMes, pendenteTotal, project
   const percentageCollected = formatPercentage(arrecadadoMes, mrr)
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+    <div className="grid gap-6 lg:grid-cols-2">
       <Section title="Financeiro do mês" action={{ href: '/professor/pagamentos', label: 'Ver financeiro' }}>
         <p className="text-3xl font-semibold tracking-tight text-slate-900">{formatCurrency(arrecadadoMes)}</p>
         <p className="mt-1 text-sm text-slate-600">recebidos de {formatCurrency(mrr)} previstos nos contratos ativos</p>
@@ -45,7 +45,7 @@ export default function FinanceDash({ mrr, arrecadadoMes, pendenteTotal, project
         >
           <div className="h-full rounded-full bg-blue-600" style={{ width: `${Math.min(100, percentageCollected)}%` }} />
         </div>
-        <dl className="mt-6">
+        <dl className="mt-5">
           <div className="flex items-center justify-between border-t border-slate-200 py-3 text-sm">
             <dt className="text-slate-600">Recebido do previsto</dt>
             <dd className="font-medium text-slate-900">{percentageCollected}%</dd>

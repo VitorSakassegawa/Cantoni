@@ -88,7 +88,7 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
         </div>
       </div>
 
-      <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="divide-y divide-slate-200 overflow-hidden surface">
         {visibleGroups.length === 0 ? (
           <p className="px-6 py-8 text-sm text-slate-600">Nenhum aluno neste filtro.</p>
         ) : null}

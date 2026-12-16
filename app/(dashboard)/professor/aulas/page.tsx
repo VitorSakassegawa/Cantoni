@@ -1,5 +1,5 @@
 import PageHeader from '@/components/dashboard/PageHeader'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/card'
@@ -23,12 +23,9 @@ function defaultWindowStart() {
 
 export default async function ProfessorAulasPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams
-  const supabase = await createClient()
-  const serviceSupabase = await createServiceClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const serviceSupabase = await createServiceClient()
   if (profile?.role !== 'professor') redirect('/aluno')
 
   const search = typeof resolvedParams.search === 'string' ? resolvedParams.search : ''
@@ -113,7 +110,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
         </form>
       </div>
 
-      <Card className="glass-card border-none overflow-hidden">
+      <Card className="glass-card overflow-hidden">
         <CardContent className="p-0">
           <div className="border-b border-slate-100 px-6 py-6">
             <ManualTranscriptImportButton />

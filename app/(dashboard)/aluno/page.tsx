@@ -3,16 +3,16 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import CopiarPixBtn from '@/components/dashboard/CopiarPixBtn'
+import Hero, { HeroStats } from '@/components/dashboard/Hero'
 import LoyaltyCard from '@/components/dashboard/LoyaltyCard'
 import NotificationFeed from '@/components/dashboard/NotificationFeed'
-import PageHeader from '@/components/dashboard/PageHeader'
 import Section, { SectionEmpty } from '@/components/dashboard/Section'
 import { Button } from '@/components/ui/button'
 import { SAO_PAULO_TIME_ZONE, toSaoPauloDateString, todayInSaoPaulo } from '@/lib/dates'
 import { getDaysRemaining, type FeedItem } from '@/lib/insights'
 import { getMercadoPagoStatusCopy, hasUsablePix, withEffectivePaymentStatus } from '@/lib/payments'
 import { getStreakSummary } from '@/lib/streak-utils'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { formatCurrency, formatDateOnly, formatDateTime } from '@/lib/utils'
 import type {
   ActivityLogSummary,
@@ -44,14 +44,8 @@ function summaryPreview(markdown: string) {
 }
 
 export default async function AlunoDashboard() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single()
 
   if (profile?.role === 'professor') redirect('/professor')
 
@@ -219,14 +213,71 @@ export default async function AlunoDashboard() {
   ].filter((item) => item !== null)
 
   return (
-    <div className="space-y-8 lg:space-y-10">
-      <PageHeader
+    <div className="space-y-6">
+      <Hero
         title={`${greeting}, ${profile?.full_name?.trim().split(/\s+/)[0] || 'aluno'}`}
         description={`${capitalize(longDate.format(new Date()))}.${hasLessonToday ? ' Você tem aula hoje.' : ''}`}
-      />
+        aside={
+          nextLesson ? (
+            <div className="glass-tile flex flex-col gap-4 p-5 md:min-w-96">
+              <div className="flex items-center gap-5">
+                <p className="text-5xl font-semibold tabular-nums tracking-tight text-slate-900">
+                  {timeFormat.format(new Date(nextLesson.data_hora))}
+                </p>
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">Próxima aula</h2>
+                  <p className="text-sm text-slate-700">
+                    {hasLessonToday ? 'Hoje' : capitalize(longDate.format(new Date(nextLesson.data_hora)))},{' '}
+                    {nextLesson.duracao_minutos || 45} minutos
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                {nextLesson.meet_link ? (
+                  <Button asChild size="lg" className="flex-1">
+                    <a href={nextLesson.meet_link} target="_blank" rel="noopener noreferrer">
+                      Entrar na aula
+                    </a>
+                  </Button>
+                ) : null}
+                <Button asChild variant="outline" size="lg" className="flex-1 border-[rgb(255_255_255/0.2)] bg-transparent hover:bg-[rgb(255_255_255/0.08)]">
+                  <Link href="/aluno/aulas">Ver aulas</Link>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="glass-tile p-5 md:max-w-sm">
+              <h2 className="text-base font-semibold text-slate-900">Nenhuma aula agendada</h2>
+              <p className="mt-1 text-sm text-slate-700">
+                Suas próximas aulas aparecem aqui quando o professor agendar.
+              </p>
+            </div>
+          )
+        }
+      >
+        <HeroStats
+          items={[
+            ...(profile?.cefr_level ? [{ label: 'Nível atual', value: profile.cefr_level }] : []),
+            ...(contrato?.aulas_totais
+              ? [
+                  {
+                    label: 'Aulas do contrato',
+                    value: `${contrato.aulas_dadas || 0} de ${contrato.aulas_totais}`,
+                    progress: ((contrato.aulas_dadas || 0) / contrato.aulas_totais) * 100,
+                  },
+                ]
+              : []),
+            {
+              label: 'Sequência de estudo',
+              value: `${profile?.streak_count || 0} dia${profile?.streak_count === 1 ? '' : 's'}`,
+              detail: `Recorde: ${streakSummary.bestStreak} dia${streakSummary.bestStreak === 1 ? '' : 's'}`,
+            },
+          ]}
+        />
+      </Hero>
 
       {alerts.length > 0 ? (
-        <ul aria-label="Avisos" className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-4 sm:px-6">
+        <ul aria-label="Avisos" className="divide-y divide-slate-200 surface px-4 sm:px-6">
           {alerts.map((alert) => (
             <li key={alert.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
               <div className="flex min-w-0 items-start gap-3">
@@ -247,51 +298,7 @@ export default async function AlunoDashboard() {
         </ul>
       ) : null}
 
-      <section
-        aria-label="Próxima aula"
-        className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-8 md:flex-row md:items-center md:justify-between"
-      >
-        {nextLesson ? (
-          <>
-            <div className="flex items-center gap-5 sm:gap-8">
-              <p className="text-5xl font-semibold tabular-nums tracking-tight text-slate-900 sm:text-6xl">
-                {timeFormat.format(new Date(nextLesson.data_hora))}
-              </p>
-              <div>
-                <h2 className="text-base font-semibold text-slate-900 sm:text-lg">Próxima aula</h2>
-                <p className="text-sm text-slate-600">
-                  {hasLessonToday ? 'Hoje' : capitalize(longDate.format(new Date(nextLesson.data_hora)))},{' '}
-                  {nextLesson.duracao_minutos || 45} minutos
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button asChild variant="outline" size="lg" className="flex-1 md:flex-none">
-                <Link href="/aluno/aulas">Ver aulas</Link>
-              </Button>
-              {nextLesson.meet_link ? (
-                <Button asChild size="lg" className="flex-1 md:flex-none">
-                  <a href={nextLesson.meet_link} target="_blank" rel="noopener noreferrer">
-                    Entrar na aula
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">Nenhuma aula agendada</h2>
-              <p className="text-sm text-slate-600">Suas próximas aulas aparecem aqui quando o professor agendar.</p>
-            </div>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/aluno/calendario">Ver calendário</Link>
-            </Button>
-          </>
-        )}
-      </section>
-
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Section title="Antes da aula" action={{ href: '/aluno/atividades', label: 'Ver atividades' }}>
           {todo.length === 0 ? (
             <SectionEmpty>Nada para fazer agora.</SectionEmpty>
@@ -329,15 +336,7 @@ export default async function AlunoDashboard() {
         </Section>
       </div>
 
-      <div className="grid gap-8 border-t border-slate-200 pt-8 lg:grid-cols-2 lg:gap-14">
-        <Section title="Sequência de estudo" action={{ href: '/aluno/jornada', label: 'Ver jornada' }}>
-          <p className="text-2xl font-semibold tracking-tight text-slate-900">
-            {profile?.streak_count || 0} dia{profile?.streak_count === 1 ? '' : 's'} seguido
-            {profile?.streak_count === 1 ? '' : 's'}
-          </p>
-          <p className="mt-1 text-sm text-slate-600">{streakSummary.headline}</p>
-        </Section>
-
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Section title="Mensalidade" action={{ href: '/aluno/pagamentos', label: 'Ver financeiro' }}>
           {pagamentoPendenteComStatus ? (
             <div className="space-y-4">
@@ -392,9 +391,7 @@ export default async function AlunoDashboard() {
           )}
           <LoyaltyCard alunoId={user.id} />
         </Section>
-      </div>
 
-      <div className="border-t border-slate-200 pt-8">
         <NotificationFeed
           id="historico-recente"
           title="Atividade recente"

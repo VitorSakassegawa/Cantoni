@@ -23,7 +23,7 @@ export default function DashboardNav({
     <nav aria-label={label} className={cn('space-y-5', className)}>
       {navGroups(role).map((group, index) => (
         <div key={group.label ?? index}>
-          {group.label ? <p className="mb-1 px-3 text-xs text-slate-500">{group.label}</p> : null}
+          {group.label ? <p className="mb-1.5 px-3 text-xs font-medium text-slate-500">{group.label}</p> : null}
           <ul className="space-y-0.5">
             {group.items.map(({ href, label: itemLabel, icon: Icon }) => {
               const active = isActivePath(pathname, href)
@@ -34,9 +34,9 @@ export default function DashboardNav({
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:h-9',
+                      'flex h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:h-9',
                       active
-                        ? 'bg-blue-50 font-medium text-blue-700'
+                        ? 'nav-active font-medium'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     )}
                   >

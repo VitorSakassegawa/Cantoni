@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-/** A titled block on the page background: no box around it, so lists and numbers carry the weight. */
+/** A titled panel: one subject per box, with the title on its own strip. */
 export default function Section({
   id,
   title,
@@ -18,9 +18,9 @@ export default function Section({
   children: ReactNode
 }) {
   return (
-    <section id={id} className={cn('min-w-0 scroll-mt-6', className)}>
-      <div className="mb-2 flex min-h-8 items-center justify-between gap-4">
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+    <section id={id} className={cn('surface min-w-0 scroll-mt-20 overflow-hidden', className)}>
+      <div className="flex min-h-13 items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-2">
+        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
         {action ? (
           <Link
             href={action.href as Route}
@@ -30,7 +30,7 @@ export default function Section({
           </Link>
         ) : null}
       </div>
-      {children}
+      <div className="panel-body">{children}</div>
     </section>
   )
 }

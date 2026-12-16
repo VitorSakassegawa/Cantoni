@@ -109,8 +109,8 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
 
       <PageHeader title={profile?.full_name || 'Aluno'} description="Editar dados cadastrais" />
 
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 bg-slate-50 border-b border-slate-100/50">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
             Informações Cadastrais
           </CardTitle>

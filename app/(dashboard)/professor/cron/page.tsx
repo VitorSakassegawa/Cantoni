@@ -1,19 +1,11 @@
 import PageHeader from '@/components/dashboard/PageHeader'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import ManualCronCard from '@/components/dashboard/ManualCronCard'
 
 export default async function ProfessorCronPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect('/login')
-  }
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const { user, profile } = await getSession()
+  if (!user) redirect('/login')
   if (profile?.role !== 'professor') {
     redirect('/aluno')
   }
@@ -27,7 +19,7 @@ export default async function ProfessorCronPage() {
         pagamentos atrasados é automática; lembretes e transcrições dependem de você.
       </p>
 
-      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      <div className="divide-y divide-slate-200 surface">
         <ManualCronCard
           label="Financeiro"
           title="Marcar pagamentos atrasados"

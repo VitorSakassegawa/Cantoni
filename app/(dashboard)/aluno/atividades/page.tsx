@@ -1,5 +1,6 @@
 import PageHeader from '@/components/dashboard/PageHeader'
-import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
@@ -26,10 +27,7 @@ const STATUS_META: Record<string, { label: string; cls: string }> = {
 }
 
 export default async function AlunoAtividadesPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { user } = await getSession()
   if (!user) redirect('/login')
 
   // Service-role read, strictly scoped to this student: the `atividades` table
@@ -58,12 +56,12 @@ export default async function AlunoAtividadesPage() {
       />
 
       {atribuicoes.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+        <div className="surface px-6 py-12 text-center">
           <h2 className="text-base font-semibold text-slate-900">Nenhuma atividade ainda</h2>
           <p className="mt-1 text-sm text-slate-600">Quando o professor enviar um exercício, ele aparece aqui.</p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="divide-y divide-slate-200 overflow-hidden surface">
           {atribuicoes.map((atr) => {
             const meta = STATUS_META[atr.status] || STATUS_META.pendente
             return (

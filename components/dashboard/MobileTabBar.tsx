@@ -21,7 +21,7 @@ export default function MobileTabBar({ role, name }: { role: DashboardRole; name
   const inPrimary = items.some((item) => isActivePath(pathname, item.href))
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 glass-bar border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
       <nav aria-label="Navegação principal">
         <ul className="grid grid-cols-5">
           {items.map(({ href, label, icon: Icon }) => {
@@ -48,10 +48,10 @@ export default function MobileTabBar({ role, name }: { role: DashboardRole; name
                 Mais
               </DialogPrimitive.Trigger>
               <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50 lg:hidden" />
+                <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[rgb(8_14_28)]/50 backdrop-blur-sm lg:hidden" />
                 <DialogPrimitive.Content
                   aria-describedby={undefined}
-                  className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-xl border-t border-slate-200 bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 outline-none lg:hidden"
+                  className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 outline-none lg:hidden"
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <DialogPrimitive.Title className="px-3 text-base font-semibold text-slate-900">
@@ -66,7 +66,7 @@ export default function MobileTabBar({ role, name }: { role: DashboardRole; name
                   </div>
                   <DashboardNav role={role} label="Todas as seções" onNavigate={() => setOpen(false)} />
                   <div className="mt-5 border-t border-slate-200 pt-4">
-                    <AccountPanel role={role} name={name} onNavigate={() => setOpen(false)} />
+                    <AccountPanel role={role} name={name} showTheme onNavigate={() => setOpen(false)} />
                   </div>
                 </DialogPrimitive.Content>
               </DialogPrimitive.Portal>

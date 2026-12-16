@@ -1,6 +1,6 @@
 export default function DashboardLoading() {
   return (
-    <div role="status" aria-live="polite" className="animate-fade-in space-y-8">
+    <div role="status" aria-live="polite" className="animate-fade-in space-y-6">
       <span className="sr-only">Carregando…</span>
 
       {/* Header skeleton */}

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import PageHeader from '@/components/dashboard/PageHeader'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
@@ -40,18 +40,8 @@ const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 export const dynamic = 'force-dynamic'
 
 export default async function AlunoNivelamentoPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, cefr_level, placement_test_completed, full_name')
-    .eq('id', user.id)
-    .single()
 
   if (profile?.role === 'professor') redirect('/professor/nivelamento')
 
@@ -113,7 +103,7 @@ export default async function AlunoNivelamentoPage() {
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[0.95fr_1.05fr]">
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b border-slate-100 pb-4">
+          <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Resumo atual
             </CardTitle>
@@ -184,7 +174,7 @@ export default async function AlunoNivelamentoPage() {
         </Card>
 
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b border-slate-100 pb-4">
+          <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Habilidades
             </CardTitle>
@@ -196,7 +186,7 @@ export default async function AlunoNivelamentoPage() {
       </div>
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b border-slate-100 pb-4">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Quando um novo teste pode acontecer
           </CardTitle>
@@ -214,7 +204,7 @@ export default async function AlunoNivelamentoPage() {
       </Card>
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b border-slate-100 pb-4">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Histórico de testes
           </CardTitle>

@@ -5,8 +5,8 @@ import { addDays, addMonths, format, parseISO, startOfWeek } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import FinanceDash from '@/components/dashboard/FinanceDash'
+import Hero, { HeroStats } from '@/components/dashboard/Hero'
 import NotificationFeed from '@/components/dashboard/NotificationFeed'
-import PageHeader from '@/components/dashboard/PageHeader'
 import ReschedulingRequestsList from '@/components/dashboard/ReschedulingRequestsList'
 import Section, { SectionEmpty } from '@/components/dashboard/Section'
 import TranscriptImportReminder from '@/components/dashboard/TranscriptImportReminder'
@@ -30,8 +30,9 @@ import {
   buildRenewalCandidate,
 } from '@/lib/insights'
 import { withEffectivePaymentStatus } from '@/lib/payments'
-import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { cn, formatDateTime } from '@/lib/utils'
+import { createServiceClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
+import { cn, formatCurrency, formatDateTime } from '@/lib/utils'
 import type {
   ActivityLogSummary,
   MonthlyRescheduleSummary,
@@ -66,11 +67,8 @@ interface PageProps {
 
 export default async function ProfessorDashboard({ searchParams }: PageProps) {
   const resolvedParams = await searchParams
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single()
   if (profile?.role !== 'professor') redirect('/aluno')
   const serviceSupabase = await createServiceClient()
 
@@ -103,17 +101,53 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
   const prevWeek = format(addDays(weekStart, -7), 'yyyy-MM-dd')
   const nextWeek = format(addDays(weekStart, 7), 'yyyy-MM-dd')
 
-  // Fetch classes for the whole week - only for active contracts
-  const { data: aulasSemana } = await supabase
-    .from('aulas')
-    .select('*, contratos!inner(status, profiles(full_name))')
-    .eq('contratos.status', 'ativo')
-    .gte('data_hora', weekStartISO)
-    .lte('data_hora', weekEndISO)
-    .order('data_hora')
+  const today = new Date()
 
+  // None of these reads needs another one's result: ask for all of them at once.
+  const [
+    { data: aulasSemana },
+    { data: allPayments },
+    { data: alunosAtivos },
+    { data: rawSolicitacoes },
+    { data: remarcacoesMes },
+    { data: recentActivity },
+  ] = await Promise.all([
+    // The whole week, only for active contracts
+    supabase
+      .from('aulas')
+      .select('id, status, data_hora, duracao_minutos, meet_link, contratos!inner(status, profiles(full_name))')
+      .eq('contratos.status', 'ativo')
+      .gte('data_hora', weekStartISO)
+      .lte('data_hora', weekEndISO)
+      .order('data_hora'),
+    // Only the columns used here: each row also holds a Pix QR code image.
+    supabase
+      .from('pagamentos')
+      .select('id, contrato_id, valor, status, data_vencimento, data_pagamento, mercadopago_status')
+      .in('status', ['pago', 'pendente', 'atrasado'])
+      .order('data_vencimento', { ascending: false }),
+    supabase
+      .from('contratos')
+      .select('*, profiles(full_name, email, birth_date, nivel, streak_count, last_activity_date), planos(freq_semana, remarca_max_mes), pagamentos(status, parcela_num, valor, data_vencimento)')
+      .eq('status', 'ativo')
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('aulas')
+      .select('*, contratos!inner(aluno_id, profiles(full_name))')
+      .eq('status', 'pendente_remarcacao'),
+    serviceSupabase
+      .from('remarcacoes_mes')
+      .select('aluno_id, quantidade')
+      .gte('mes', saoPauloMonthStart(today))
+      .lte('mes', saoPauloMonthEnd(today)),
+    serviceSupabase
+      .from('activity_logs')
+      .select('id, title, description, severity, target_user_id, created_at')
+      .order('created_at', { ascending: false })
+      .limit(20),
+  ])
 
-  const lessonSchedule = (aulasSemana as ProfessorLessonScheduleItem[] | null | undefined) || []
+  const lessonSchedule = (aulasSemana as unknown as ProfessorLessonScheduleItem[] | null | undefined) || []
   const lessonsByDay = new Map<string, ProfessorLessonScheduleItem[]>(dayKeys.map((key) => [key, []]))
   for (const lesson of lessonSchedule) lessonsByDay.get(toSaoPauloDateString(lesson.data_hora))?.push(lesson)
   const selectedLessons = lessonsByDay.get(selectedKey) ?? []
@@ -121,17 +155,8 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
   const countLessons = (key: string) =>
     (lessonsByDay.get(key) ?? []).filter((lesson) => !inactive.includes(lesson.status)).length
 
-  // Rest of the data
-  const today = new Date()
-
-  // Fetch all relevant payments (Paid, Pending, Overdue)
-  const { data: allPayments } = await supabase
-    .from('pagamentos')
-    .select('*, contratos(profiles(full_name, email))')
-    .in('status', ['pago', 'pendente', 'atrasado'])
-    .order('data_vencimento', { ascending: false })
   const allPaymentsWithStatus: PaymentWithEffectiveStatus[] = (
-    (allPayments as PaymentWithEffectiveStatus[] | null | undefined) || []
+    (allPayments as unknown as PaymentWithEffectiveStatus[] | null | undefined) || []
   ).map((payment) => withEffectivePaymentStatus(payment))
 
   const pagamentosPagos = allPaymentsWithStatus.filter((payment) => payment.effectiveStatus === 'pago')
@@ -143,17 +168,6 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
     .filter((payment) => payment.data_pagamento && payment.data_pagamento.slice(0, 10) >= paidMonthStart)
     .reduce((acc, payment) => acc + Number(payment.valor || 0), 0)
 
-  const { data: alunosAtivos } = await supabase
-    .from('contratos')
-    .select('*, profiles(full_name, email, birth_date, nivel, streak_count, last_activity_date), planos(freq_semana, remarca_max_mes), pagamentos(status, parcela_num, valor, data_vencimento)')
-    .eq('status', 'ativo')
-    .order('created_at', { ascending: false })
-
-  const { data: rawSolicitacoes } = await supabase
-    .from('aulas')
-    .select('*, contratos!inner(aluno_id, profiles(full_name))')
-    .eq('status', 'pendente_remarcacao')
-  
   const activeContracts = (alunosAtivos as ProfessorContractSummary[] | null | undefined) || []
   const solicitacoesRemarcacao = ((rawSolicitacoes as ProfessorRescheduleRequest[] | null | undefined) || []).sort((a, b) => {
     // Priority: with date first
@@ -190,25 +204,6 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
       value: monthValue
     }
   })
-
-  const currentMonthStart = saoPauloMonthStart(today)
-  const currentMonthEnd = saoPauloMonthEnd(today)
-  const activeStudentIds = activeContracts.map((contrato) => contrato.aluno_id).filter(Boolean) as string[]
-
-  const { data: remarcacoesMes } = activeStudentIds.length
-    ? await serviceSupabase
-        .from('remarcacoes_mes')
-        .select('aluno_id, quantidade')
-        .in('aluno_id', activeStudentIds)
-        .gte('mes', currentMonthStart)
-        .lte('mes', currentMonthEnd)
-    : { data: [] as MonthlyRescheduleSummary[] }
-
-  const { data: recentActivity } = await serviceSupabase
-    .from('activity_logs')
-    .select('id, title, description, severity, target_user_id, created_at')
-    .order('created_at', { ascending: false })
-    .limit(20)
 
   const remarcacoesByAluno = new Map(
     ((remarcacoesMes as MonthlyRescheduleSummary[] | null | undefined) || []).map((item) => [item.aluno_id, item.quantidade])
@@ -261,12 +256,20 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
       ? 'Aulas de hoje'
       : `Aulas de ${format(parseISO(selectedKey), "EEEE, d 'de' MMMM", { locale: ptBR })}`
   const todayCount = dayKeys.includes(todayKey) ? countLessons(todayKey) : null
+  const nextLesson =
+    todayCount === null
+      ? null
+      : (lessonSchedule.find(
+          (lesson) =>
+            ['agendada', 'confirmada'].includes(lesson.status) &&
+            new Date(lesson.data_hora).getTime() + (lesson.duracao_minutos || 45) * 60_000 > today.getTime()
+        ) ?? null)
   const iconLink =
     'flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
 
   return (
-    <div className="space-y-10">
-      <PageHeader
+    <div className="space-y-6">
+      <Hero
         title={`${greeting}, ${firstName}`}
         description={`${capitalize(format(parseISO(todayKey), "EEEE, d 'de' MMMM", { locale: ptBR }))}.${
           todayCount === null
@@ -275,16 +278,63 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
               ? ' Nenhuma aula hoje.'
               : ` ${todayCount} aula${todayCount === 1 ? '' : 's'} hoje.`
         }`}
+        action={
+          <Button
+            asChild
+            variant="outline"
+            className="border-[rgb(255_255_255/0.2)] bg-transparent hover:bg-[rgb(255_255_255/0.08)]"
+          >
+            <Link href="/professor/alunos/novo">Novo aluno</Link>
+          </Button>
+        }
+        aside={
+          nextLesson ? (
+            <div className="glass-tile flex items-center gap-5 px-5 py-4 md:min-w-80">
+              <p className="text-3xl font-semibold tabular-nums tracking-tight text-slate-900">
+                {lessonTime.format(new Date(nextLesson.data_hora))}
+              </p>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xs text-slate-700">
+                  Próxima aula,{' '}
+                  {toSaoPauloDateString(nextLesson.data_hora) === todayKey
+                    ? 'hoje'
+                    : format(parseISO(toSaoPauloDateString(nextLesson.data_hora)), 'EEEE', { locale: ptBR })}
+                </h2>
+                <p className="truncate text-sm font-medium text-slate-900">
+                  {nextLesson.contratos?.profiles?.full_name || 'Aluno'}
+                </p>
+              </div>
+              {nextLesson.meet_link ? (
+                <Button asChild size="sm">
+                  <a href={nextLesson.meet_link} target="_blank" rel="noopener noreferrer">
+                    Entrar<span className="sr-only"> na próxima aula</span>
+                  </a>
+                </Button>
+              ) : null}
+            </div>
+          ) : null
+        }
       >
-        <Button asChild>
-          <Link href="/professor/alunos/novo">Novo aluno</Link>
-        </Button>
-      </PageHeader>
+        <HeroStats
+          items={[
+            { label: 'Alunos ativos', value: activeContracts.length },
+            {
+              label: todayCount === null ? 'Aulas na semana escolhida' : 'Aulas nesta semana',
+              value: dayKeys.reduce((total, key) => total + countLessons(key), 0),
+            },
+            { label: 'Remarcações para analisar', value: solicitacoesRemarcacao.length },
+            {
+              label: 'Pagamentos em atraso',
+              value: formatCurrency(pagamentosAtrasados.reduce((total, item) => total + Number(item.valor || 0), 0)),
+            },
+          ]}
+        />
+      </Hero>
 
       <section aria-label="Semana" className="space-y-6">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-base font-semibold text-slate-900">
+        <div className="surface overflow-hidden">
+          <div className="flex min-h-13 items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-2">
+            <h2 className="text-sm font-semibold text-slate-900">
               {format(parseISO(dayKeys[0]), "d 'de' MMM", { locale: ptBR })} a{' '}
               {format(parseISO(dayKeys[6]), "d 'de' MMM", { locale: ptBR })}
             </h2>
@@ -304,20 +354,20 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
             </div>
           </div>
 
-          <ul className="grid grid-cols-7 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <ul className="grid grid-cols-7 gap-1 p-2">
             {dayKeys.map((key) => {
               const selected = key === selectedKey
               const count = countLessons(key)
               return (
-                <li key={key} className="border-l border-slate-200 first:border-l-0">
+                <li key={key}>
                   <Link
                     href={`/professor?week=${dayKeys[0]}&dia=${key}` as Route}
                     scroll={false}
                     aria-current={selected ? 'date' : undefined}
                     aria-label={`${format(parseISO(key), "EEEE, d 'de' MMMM", { locale: ptBR })}, ${count} aula${count === 1 ? '' : 's'}`}
                     className={cn(
-                      'flex h-full flex-col gap-0.5 px-1 py-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:px-4 sm:text-left',
-                      selected ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'
+                      'flex h-full flex-col gap-0.5 rounded-xl px-1 py-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:px-4 sm:text-left',
+                      selected ? 'lms-gradient text-white' : 'text-slate-600 hover:bg-slate-100'
                     )}
                   >
                     <span className="text-xs">
@@ -325,7 +375,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
                       <span className="hidden sm:inline">{format(parseISO(key), 'EEE', { locale: ptBR })}</span>{' '}
                       <span className={cn('block sm:inline', key === todayKey && 'font-semibold')}>{key.slice(8)}</span>
                     </span>
-                    <span className={cn('text-sm font-medium', selected ? 'text-blue-700' : 'text-slate-900')}>
+                    <span className={cn('text-sm font-medium', selected ? 'text-white' : 'text-slate-900')}>
                       {count}
                       <span className="hidden sm:inline"> aula{count === 1 ? '' : 's'}</span>
                     </span>
@@ -336,46 +386,46 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
           </ul>
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <Section title={selectedLabel} action={{ href: '/professor/calendario', label: 'Ver calendário' }}>
-            {selectedLessons.length === 0 ? (
-              <SectionEmpty>Nenhuma aula neste dia.</SectionEmpty>
-            ) : (
-              <ul>
-                {selectedLessons.map((aula) => {
-                  const status = LESSON_STATUS[aula.status]
-                  return (
-                    <li key={aula.id} className="flex min-h-16 items-center gap-4 border-t border-slate-200 py-3">
-                      <span className="w-12 shrink-0 text-sm tabular-nums text-slate-600">
-                        {lessonTime.format(new Date(aula.data_hora))}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-slate-900">
-                          {aula.contratos?.profiles?.full_name || 'Aluno'}
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <Section title={selectedLabel} action={{ href: '/professor/calendario', label: 'Ver calendário' }}>
+              {selectedLessons.length === 0 ? (
+                <SectionEmpty>Nenhuma aula neste dia.</SectionEmpty>
+              ) : (
+                <ul>
+                  {selectedLessons.map((aula) => {
+                    const status = LESSON_STATUS[aula.status]
+                    return (
+                      <li key={aula.id} className="flex min-h-16 items-center gap-4 border-t border-slate-200 py-3">
+                        <span className="w-12 shrink-0 text-sm tabular-nums text-slate-600">
+                          {lessonTime.format(new Date(aula.data_hora))}
                         </span>
-                        <span className="block text-xs text-slate-500">{aula.duracao_minutos || 45} minutos</span>
-                      </span>
-                      {status ? (
-                        <Badge variant={status.variant}>{status.label}</Badge>
-                      ) : aula.meet_link ? (
-                        <Button asChild size="sm" variant="outline">
-                          <a href={aula.meet_link} target="_blank" rel="noopener noreferrer">
-                            Entrar
-                            <span className="sr-only"> na aula de {aula.contratos?.profiles?.full_name}</span>
-                          </a>
-                        </Button>
-                      ) : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </Section>
-
-          <div className="space-y-8">
-            <NotificationFeed title="Precisa de você" items={openTasks} emptyMessage="Nada pendente por enquanto." />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-slate-900">
+                            {aula.contratos?.profiles?.full_name || 'Aluno'}
+                          </span>
+                          <span className="block text-xs text-slate-500">{aula.duracao_minutos || 45} minutos</span>
+                        </span>
+                        {status ? (
+                          <Badge variant={status.variant}>{status.label}</Badge>
+                        ) : aula.meet_link ? (
+                          <Button asChild size="sm" variant="outline">
+                            <a href={aula.meet_link} target="_blank" rel="noopener noreferrer">
+                              Entrar
+                              <span className="sr-only"> na aula de {aula.contratos?.profiles?.full_name}</span>
+                            </a>
+                          </Button>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </Section>
             <TranscriptImportReminder />
           </div>
+
+          <NotificationFeed title="Precisa de você" items={openTasks} emptyMessage="Nada pendente por enquanto." />
         </div>
       </section>
 
@@ -383,16 +433,14 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
         <ReschedulingRequestsList initialSolicitacoes={solicitacoesRemarcacao} />
       ) : null}
 
-      <div className="border-t border-slate-200 pt-8">
-        <FinanceDash
-          mrr={mrr}
-          arrecadadoMes={totalArrecadadoMes}
-          pendenteTotal={pendenteTotal}
-          projectionData={projectionData}
-        />
-      </div>
+      <FinanceDash
+        mrr={mrr}
+        arrecadadoMes={totalArrecadadoMes}
+        pendenteTotal={pendenteTotal}
+        projectionData={projectionData}
+      />
 
-      <div className="grid gap-10 border-t border-slate-200 pt-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Section title="Pendências financeiras" action={{ href: '/professor/pagamentos', label: 'Ver financeiro' }}>
           {financeAlerts.length === 0 ? (
             <SectionEmpty>Todos os alunos ativos estão em dia.</SectionEmpty>

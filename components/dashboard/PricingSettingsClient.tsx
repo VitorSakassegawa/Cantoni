@@ -167,8 +167,8 @@ export default function PricingSettingsClient({
     <div className="max-w-4xl mx-auto space-y-10 pb-20 animate-fade-in">
       <PageHeader title="Planos e preços" description="Valores por tipo de contrato" />
 
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 border-b border-slate-100">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Preços-padrão
           </CardTitle>
@@ -234,8 +234,8 @@ export default function PricingSettingsClient({
       </Card>
 
       {/* Cardápio de durações (mensal → anual) */}
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 border-b border-slate-100">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Cardápio de durações
           </CardTitle>
@@ -319,8 +319,8 @@ export default function PricingSettingsClient({
       </Card>
 
       {/* Reajuste anual (IPCA) */}
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 border-b border-slate-100">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Reajuste anual (IPCA)
           </CardTitle>
@@ -398,8 +398,8 @@ export default function PricingSettingsClient({
       </Card>
 
       {/* Histórico */}
-      <Card className="glass-card border-none overflow-hidden">
-        <CardHeader className="pb-6 border-b border-slate-100">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Histórico de reajustes
           </CardTitle>
