@@ -1,3 +1,4 @@
+import { createServiceClient } from '@/lib/supabase/server'
 import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect, notFound } from 'next/navigation'
@@ -32,6 +33,7 @@ import type {
 } from '@/lib/dashboard-types'
 import { buildAttentionCandidate, buildRenewalCandidate, type FeedItem } from '@/lib/insights'
 import { LEECH_THRESHOLD } from '@/lib/flashcards-srs'
+import { toLessonListItem } from '@/lib/lesson-list'
 import { averageSkillScores, hasAnySkillScore, type SkillScores } from '@/lib/lesson-skills'
 import { extractTeacherOnlySections } from '@/lib/lesson-summary-filter'
 import { withEffectivePaymentStatus } from '@/lib/payments'
@@ -52,6 +54,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
   const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
   if (profile?.role !== 'professor') redirect('/aluno')
+  const serviceSupabase = await createServiceClient()
 
   // Everything keyed by the student id is asked for at once. The skill scores and
   // the `lapses` column are optional (pre-migration): on error they show nothing.
@@ -112,7 +115,8 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
     { data: cancellationRecords },
     { data: documentIssuances },
   ] = await Promise.all([
-    supabase
+    // Notes and summaries are only readable by the server (role checked above).
+    serviceSupabase
       .from('aulas')
       .select('*, contratos!inner(tipo_contrato)')
       .eq('contrato_id', contrato?.id || 0)
@@ -990,7 +994,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <AulasTimeline aulas={aulas || []} showStudentName={false} showContractType isProfessor />
+              <AulasTimeline aulas={lessonList.map(toLessonListItem)} showStudentName={false} showContractType isProfessor />
             </CardContent>
           </Card>
 

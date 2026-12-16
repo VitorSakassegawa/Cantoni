@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import DocumentShell from '@/components/documents/DocumentShell'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { stripTeacherOnlySections } from '@/lib/lesson-summary-filter'
 import type { VocabularyEntry } from '@/lib/dashboard-types'
 
@@ -98,7 +98,7 @@ export default async function LessonReportPage({
 
   const { data: aula } = await supabase
     .from('aulas')
-    .select('id, data_hora, ai_summary_pt, ai_summary_en, vocabulary_json, contratos(aluno_id, profiles:aluno_id(full_name))')
+    .select('id, data_hora, vocabulary_json, contratos(aluno_id, profiles:aluno_id(full_name))')
     .eq('id', id)
     .single()
 
@@ -111,9 +111,16 @@ export default async function LessonReportPage({
   if (!isProfessor && ownerId !== user.id) redirect('/aluno')
 
   const studentName = contrato?.profiles?.full_name || 'Aluno(a)'
+  // Only the server can read the summaries; access to this lesson was checked above.
+  const serviceSupabase = await createServiceClient()
+  const { data: summary } = await serviceSupabase
+    .from('aulas')
+    .select('ai_summary_pt, ai_summary_en')
+    .eq('id', id)
+    .single()
   // Students don't see the corrections / error-pattern sections — teacher-only.
-  const rawPt = aula.ai_summary_pt as string | null
-  const rawEn = aula.ai_summary_en as string | null
+  const rawPt = (summary?.ai_summary_pt ?? null) as string | null
+  const rawEn = (summary?.ai_summary_en ?? null) as string | null
   const summaryPt = isProfessor ? rawPt : rawPt ? stripTeacherOnlySections(rawPt) : rawPt
   const summaryEn = isProfessor ? rawEn : rawEn ? stripTeacherOnlySections(rawEn) : rawEn
   const vocabulary = (aula.vocabulary_json ?? []) as VocabularyEntry[]

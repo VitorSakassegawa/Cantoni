@@ -66,6 +66,9 @@ export type TimelineAula = Aula & {
   homework_image_url?: string | null
   homework_due_date?: string | null
   class_notes?: string | null
+  /** Set by toLessonListItem: the text itself is loaded on demand. */
+  has_transcript?: boolean
+  has_summary?: boolean
   vocabulary_json?: VocabularyEntry[] | null
   remarkBlockReason?: string | null
 }

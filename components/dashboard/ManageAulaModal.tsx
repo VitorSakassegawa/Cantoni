@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { updateLessonHomework } from '@/lib/actions/homework'
+import { getLessonNotes } from '@/lib/actions/lesson-texts'
 import { concluirAula, marcarFalta } from '@/lib/actions/aulas'
 import { enviarResumoAI, getAIAnalysisV2 } from '@/lib/actions/ai-summary'
 import { BookOpen, Link as LinkIcon, Video, CheckCircle2, Send, Loader2, AlertTriangle } from 'lucide-react'
@@ -66,8 +67,30 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
     homework_due_date: aula.homework_due_date ? aula.homework_due_date.split('T')[0] : '',
     meet_link: aula.meet_link || '',
     has_homework: aula.has_homework ?? true,
-    class_notes: aula.class_notes || '',
+    class_notes: aula.has_transcript ? '' : aula.class_notes || '',
   })
+  // The list carries no transcript. Until the full notes arrive they can be neither
+  // edited nor saved, otherwise saving would erase the transcript.
+  const [notesReady, setNotesReady] = useState(!aula.has_transcript)
+  const [notesFailed, setNotesFailed] = useState(false)
+
+  useEffect(() => {
+    if (!open || notesReady) return
+    let active = true
+    getLessonNotes(aula.id).then(
+      (notes) => {
+        if (!active) return
+        setFormData((previous) => ({ ...previous, class_notes: notes }))
+        setNotesFailed(false)
+        setNotesReady(true)
+      },
+      () => active && setNotesFailed(true)
+    )
+    return () => {
+      active = false
+    }
+  }, [open, notesReady, aula.id])
+
   const [aiResult, setAiResult] = useState<LessonAnalysisResult | null>(null)
   const [editedSummaryPt, setEditedSummaryPt] = useState('')
   const [editedSummaryEn, setEditedSummaryEn] = useState('')
@@ -82,7 +105,8 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
   async function handleSave() {
     setLoading(true)
     try {
-      const { success } = await updateLessonHomework(aula.id, formData)
+      const { class_notes, ...fields } = formData
+      const { success } = await updateLessonHomework(aula.id, notesReady ? { ...fields, class_notes } : fields)
       if (success) {
         toast.success('Aula atualizada!')
         onSuccess?.()
@@ -266,11 +290,24 @@ export default function ManageAulaModal({ aula, open, onOpenChange, onSuccess }:
                 id="class-notes"
                 className="min-h-[120px] rounded-lg border-blue-100 bg-white focus:ring-blue-500 text-sm placeholder:text-slate-300"
                 value={formData.class_notes}
+                disabled={!notesReady}
                 onChange={(event) =>
                   setFormData((previous) => ({ ...previous, class_notes: event.target.value }))
                 }
-                placeholder="O que foi discutido hoje? Tópicos principais, erros comuns, novas palavras..."
+                placeholder={
+                  notesReady
+                    ? 'O que foi discutido hoje? Tópicos principais, erros comuns, novas palavras...'
+                    : notesFailed
+                      ? ''
+                      : 'Carregando a transcrição...'
+                }
               />
+              {notesFailed && !notesReady ? (
+                <p role="alert" className="text-xs text-red-700">
+                  Não foi possível carregar a transcrição. Feche e abra de novo para editar as notas. Salvar agora não
+                  altera o que já está guardado.
+                </p>
+              ) : null}
               <div className="flex justify-end pt-2 gap-2">
                 {aiResult ? (
                   <div className="w-full space-y-4 animate-in fade-in slide-in-from-top-4">

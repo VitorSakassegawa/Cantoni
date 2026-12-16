@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import ManualTranscriptImportButton from '@/components/dashboard/ManualTranscriptImportButton'
 import { createServiceClient } from '@/lib/supabase/server'
 import { hydrateHomeworkAttachmentUrls } from '@/lib/homework-storage'
+import { toLessonListItem } from '@/lib/lesson-list'
 import type { TimelineAula } from '@/lib/dashboard-types'
 
 interface PageProps {
@@ -25,8 +26,9 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams
   const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-  const serviceSupabase = await createServiceClient()
   if (profile?.role !== 'professor') redirect('/aluno')
+  // Lesson notes and summaries are only readable by the server (role checked above).
+  const serviceSupabase = await createServiceClient()
 
   const search = typeof resolvedParams.search === 'string' ? resolvedParams.search : ''
   const status = typeof resolvedParams.status === 'string' ? resolvedParams.status : ''
@@ -36,7 +38,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
   const windowStart = defaultWindowStart()
 
   // Fetch classes for the professor's active contracts
-  let query = supabase
+  let query = serviceSupabase
     .from('aulas')
     .select('*, contratos!inner(status, aluno_id, tipo_contrato, profiles!inner(full_name))')
     .eq('contratos.status', 'ativo')
@@ -59,7 +61,7 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
   const { data: aulas } = await query
   const aulasComAnexosAssinados = await hydrateHomeworkAttachmentUrls(
     serviceSupabase,
-    (aulas as TimelineAula[] | null | undefined) || []
+    ((aulas as TimelineAula[] | null | undefined) || []).map(toLessonListItem)
   )
 
   return (
