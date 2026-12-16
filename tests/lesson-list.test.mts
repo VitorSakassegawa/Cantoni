@@ -23,4 +23,24 @@ assert.equal(light.class_notes, 'Só notas')
 assert.equal(light.has_transcript, false)
 assert.equal(light.has_summary, false)
 
+// Pasted by hand: no import header, so it is recognised by its shape.
+const pasted = Array.from({ length: 12 }, (_, i) => `${i % 2 ? 'Teacher' : 'Ana'}: fala colada ${i}`).join('\n')
+for (const notes of [pasted, `Revisar verbos\n\n${pasted}`, `${pasted}\n\n---\n\n## Transcript imported from Google Meet\n\nfala`]) {
+  const item = toLessonListItem({ ...base, class_notes: notes })
+  assert.equal(item.class_notes, null)
+  assert.equal(item.has_transcript, true)
+}
+assert.equal(toLessonListItem({ ...base, class_notes: 'palavra '.repeat(2000) }).class_notes, null)
+
+// The teacher's own notes stay visible, even when they have labels on every line.
+for (const notes of [
+  Array.from({ length: 30 }, (_, i) => `word${i}: tradução ${i}`).join('\n'),
+  'Tema: viagens\nErros: she go, he have\nVocabulário: boarding pass\nPróxima aula: passado simples',
+  'Ana: ótima pronúncia\nAna: revisar o passado\nAna: praticar perguntas',
+]) {
+  const item = toLessonListItem({ ...base, class_notes: notes })
+  assert.equal(item.class_notes, notes)
+  assert.equal(item.has_transcript, false)
+}
+
 console.log('lesson-list tests passed')
