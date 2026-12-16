@@ -12,7 +12,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="Trilha de navegação"
-      className="flex flex-wrap items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-400"
+      className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-400"
     >
       {items.map((item, index) => {
         const isLast = index === items.length - 1

@@ -48,8 +48,8 @@ export default function StatusContratoSelect({ contrato }: StatusContratoSelectP
   if (contrato.status === 'cancelado') {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs font-black uppercase text-slate-400 tracking-widest">Status:</span>
-        <span className="inline-flex h-8 items-center rounded-xl bg-rose-500/10 px-3 text-xs font-black uppercase tracking-widest text-rose-600">
+        <span className="text-xs font-medium text-slate-400">Status:</span>
+        <span className="inline-flex h-8 items-center rounded-lg bg-rose-500/10 px-3 text-sm font-medium text-rose-600">
           Cancelado
         </span>
       </div>
@@ -101,13 +101,13 @@ export default function StatusContratoSelect({ contrato }: StatusContratoSelectP
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs font-black uppercase text-slate-400 tracking-widest">Status:</span>
+      <span className="text-xs font-medium text-slate-400">Status:</span>
       <Select
         value={contrato.status}
         onChange={(e) => requestStatusChange((e.target as HTMLSelectElement).value)}
         disabled={loading}
         aria-label="Status do contrato"
-        className={`h-10 text-xs font-black uppercase tracking-widest border-none ring-0 focus:ring-0 w-32 rounded-xl ${
+        className={`h-10 text-sm font-medium border-none ring-0 focus:ring-0 w-32 rounded-lg ${
           contrato.status === 'ativo' ? 'bg-emerald-500/10 text-emerald-600' :
           contrato.status === 'inativo' ? 'bg-amber-500/10 text-amber-600' :
           'bg-rose-500/10 text-rose-600'
@@ -119,9 +119,9 @@ export default function StatusContratoSelect({ contrato }: StatusContratoSelectP
       </Select>
 
       <Dialog open={pendingStatus !== null} onOpenChange={(next) => { if (!next) setPendingStatus(null) }}>
-        <DialogContent className="sm:max-w-[440px] rounded-[2rem]">
+        <DialogContent className="sm:max-w-[440px] rounded-xl">
           <DialogHeader>
-            <DialogTitle className="tracking-tighter">Alterar status do contrato?</DialogTitle>
+            <DialogTitle className="">Alterar status do contrato?</DialogTitle>
             <DialogDescription className="leading-relaxed">
               Mudar de <strong>Ativo</strong> para{' '}
               <strong>{pendingStatus ? STATUS_LABELS[pendingStatus] ?? pendingStatus : ''}</strong>{' '}
@@ -129,11 +129,11 @@ export default function StatusContratoSelect({ contrato }: StatusContratoSelectP
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col sm:flex-row gap-3">
-            <Button variant="ghost" className="rounded-2xl border-2 border-slate-200 flex-1" onClick={() => setPendingStatus(null)}>
+            <Button variant="ghost" className="rounded-lg border border-slate-200 flex-1" onClick={() => setPendingStatus(null)}>
               Cancelar
             </Button>
             <Button
-              className="rounded-2xl bg-blue-600 flex-1"
+              className="rounded-lg bg-blue-600 flex-1"
               onClick={() => pendingStatus && applyStatusChange(pendingStatus)}
               disabled={loading}
             >

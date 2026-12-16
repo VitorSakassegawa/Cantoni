@@ -8,7 +8,7 @@ import dynamic from 'next/dynamic'
  */
 const SkillsRadarLazy = dynamic(() => import('./SkillsRadar'), {
   ssr: false,
-  loading: () => <div className="h-64 w-full animate-pulse rounded-3xl bg-slate-100" aria-hidden="true" />,
+  loading: () => <div className="h-64 w-full animate-pulse rounded-xl bg-slate-100" aria-hidden="true" />,
 })
 
 export default SkillsRadarLazy

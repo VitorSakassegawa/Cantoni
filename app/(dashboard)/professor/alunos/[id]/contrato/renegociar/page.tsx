@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import ContratoRenegociacaoForm from '@/components/dashboard/ContratoRenegociacaoForm'
 import Breadcrumbs from '@/components/dashboard/Breadcrumbs'
 import ContractUnavailable from '@/components/dashboard/ContractUnavailable'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import type { RenegotiationPaymentSummary } from '@/lib/dashboard-types'
 
 export default async function ProfessorRenegociarContratoPage({
@@ -18,20 +18,8 @@ export default async function ProfessorRenegociarContratoPage({
     ? resolvedSearchParams.id[0]
     : resolvedSearchParams.id
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect('/login')
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
+  const { supabase, user, profile } = await getSession()
+  if (!user) redirect('/login')
 
   if (profile?.role !== 'professor') {
     redirect('/aluno')
@@ -102,8 +90,8 @@ export default async function ProfessorRenegociarContratoPage({
           ]}
         />
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Renegociação de Contrato</h1>
-          <p className="text-slate-500 font-medium italic">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Renegociação de Contrato</h1>
+          <p className="text-slate-500 italic">
             O histórico já pago é preservado e apenas o saldo em aberto é reorganizado.
           </p>
         </div>

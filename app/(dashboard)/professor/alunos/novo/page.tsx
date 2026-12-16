@@ -1,15 +1,16 @@
 'use client'
 export const dynamic = 'force-dynamic'
 
+import PageHeader from '@/components/dashboard/PageHeader'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
+
 import { maskCPF, maskPhone, maskDate } from '@/lib/utils'
-import { User, Mail, Phone, Fingerprint, Calendar, GraduationCap } from 'lucide-react'
+import { User, Mail, Phone, Fingerprint, Calendar } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function NovoAlunoPage() {
@@ -116,22 +117,13 @@ export default function NovoAlunoPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 pb-20 animate-fade-in">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-2">
-          <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-none px-3 py-1 mb-2 text-xs font-black uppercase tracking-widest inline-flex w-max">
-            Matrícula Inicial
-          </Badge>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Matricular Novo Aluno</h1>
-          <p className="text-slate-500 font-medium">Cadastre os dados básicos. O contrato será feito após o teste de nivelamento.</p>
-        </div>
-      </div>
+      <PageHeader title="Matricular aluno" description="Comece pelos dados básicos; o contrato vem depois do teste de nível" />
 
       <div className="grid md:grid-cols-3 gap-10">
         <div className="md:col-span-2 space-y-8">
-          <Card className="border-none overflow-hidden bg-white shadow-xl shadow-slate-200/40 rounded-[2rem] hover:shadow-2xl transition-all">
-            <CardHeader className="pb-8 bg-slate-50/80 border-b border-slate-100">
-              <CardTitle className="text-xs font-black text-blue-600 flex items-center gap-2 uppercase tracking-[0.2em]">
+          <Card className="overflow-hidden">
+            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+              <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
                 Informações Pessoais
               </CardTitle>
             </CardHeader>
@@ -139,11 +131,11 @@ export default function NovoAlunoPage() {
               <form onSubmit={handleCriarAluno} className="space-y-8">
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div className="col-span-2 space-y-2.5">
-                    <Label htmlFor="novo-nome" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nome Completo</Label>
+                    <Label htmlFor="novo-nome" className="text-sm font-medium text-slate-700">Nome Completo</Label>
                     <div className="relative group/input">
                       <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                       <Input
-                        className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900"
+                        className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900"
                         id="novo-nome" value={nome}
                         onChange={e => setNome(e.target.value)}
                         placeholder="Ex: João Silva"
@@ -153,11 +145,11 @@ export default function NovoAlunoPage() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <Label htmlFor="novo-email" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">E-mail</Label>
+                    <Label htmlFor="novo-email" className="text-sm font-medium text-slate-700">E-mail</Label>
                     <div className="relative group/input">
                       <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                       <Input
-                        className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900"
+                        className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900"
                         type="email"
                         id="novo-email" value={email}
                         onChange={e => setEmail(e.target.value)}
@@ -168,11 +160,11 @@ export default function NovoAlunoPage() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <Label htmlFor="novo-phone" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">WhatsApp</Label>
+                    <Label htmlFor="novo-phone" className="text-sm font-medium text-slate-700">WhatsApp</Label>
                     <div className="relative group/input">
                       <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                       <Input
-                        className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900"
+                        className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900"
                         id="novo-phone" value={telefone}
                         onChange={e => setTelefone(maskPhone(e.target.value))}
                         placeholder="(00) 00000-0000"
@@ -181,11 +173,11 @@ export default function NovoAlunoPage() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <Label htmlFor="novo-cpf" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">CPF para Contrato</Label>
+                    <Label htmlFor="novo-cpf" className="text-sm font-medium text-slate-700">CPF para Contrato</Label>
                     <div className="relative group/input">
                       <Fingerprint className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                       <Input
-                        className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900"
+                        className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900"
                         id="novo-cpf" value={cpf}
                         onChange={e => setCpf(maskCPF(e.target.value))}
                         placeholder="000.000.000-00"
@@ -195,11 +187,11 @@ export default function NovoAlunoPage() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <Label htmlFor="novo-birth" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Data de Nascimento</Label>
+                    <Label htmlFor="novo-birth" className="text-sm font-medium text-slate-700">Data de Nascimento</Label>
                     <div className="relative group/input">
                       <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
                       <Input
-                        className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900"
+                        className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900"
                         type="text"
                         placeholder="DD/MM/AAAA"
                         id="novo-birth" value={birthDateDisplay}
@@ -209,15 +201,15 @@ export default function NovoAlunoPage() {
                   </div>
                 </div>
 
-                {error && <p role="alert" className="text-red-500 text-xs font-black uppercase tracking-widest">{error}</p>}
+                {error && <p role="alert" className="text-red-500 text-xs font-medium">{error}</p>}
 
                 <div className="pt-6 flex justify-end gap-3">
                   <Button 
                     type="submit" 
                     disabled={loading}
-                    className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all"
+                    className="h-11 px-10 rounded-lg lms-gradient text-white font-medium text-sm transition-colors"
                   >
-                    {loading ? 'CRIANDO PERFIL...' : 'CADASTRAR E AVANÇAR'}
+                    {loading ? 'Criando perfil...' : 'Cadastrar e avançar'}
                   </Button>
                 </div>
               </form>
@@ -226,15 +218,13 @@ export default function NovoAlunoPage() {
         </div>
 
         {/* Sidebar Info/Tips */}
-        <div className="space-y-6">
-          <div className="bg-blue-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-blue-900/30">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl -mr-16 -mt-16" />
-            <GraduationCap className="w-12 h-12 text-blue-400 mb-6" />
-            <h3 className="font-black text-xl tracking-tight mb-2">Novo Fluxo de Admissão</h3>
-            <p className="text-blue-100/70 text-sm font-medium leading-relaxed">
-              Após criar o peril do aluno, instrua-o a baixar o App PWA e realizar o <strong>Teste de Nivelamento IA</strong>. Somente depois de obter os indicadores exatos você deverá configurar o contrato.
-            </p>
-          </div>
+        <div className="surface h-fit space-y-4 p-6">
+          <h2 className="text-base font-semibold text-slate-900">Próximos passos</h2>
+          <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-slate-600">
+            <li>O aluno recebe o link de primeiro acesso por e-mail e pode instalar o portal no celular.</li>
+            <li>Ele faz o teste de nível.</li>
+            <li>Com o resultado, você configura o contrato.</li>
+          </ol>
         </div>
       </div>
     </div>

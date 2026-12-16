@@ -22,18 +22,18 @@ export default function OfflineStatusBar() {
   if (!isOffline) return null
 
   return (
-    <div className="mobile-safe-top mb-4 rounded-[1.5rem] border border-amber-200 bg-amber-50/95 p-4 shadow-lg shadow-amber-100/40 backdrop-blur-xl">
+    <div className="mobile-safe-top mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-700 text-white shadow-lg shadow-amber-500/20">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-700 text-white">
             <WifiOff className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-widest text-amber-600">Modo offline</p>
-            <p className="mt-1 text-sm font-black tracking-tight text-slate-900">
+            <p className="text-xs font-medium text-amber-600">Modo offline</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">
               Você está sem conexão no momento
             </p>
-            <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600">
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
               Algumas páginas recentes continuam disponíveis, mas dados dinâmicos podem não refletir o estado atual.
             </p>
           </div>
@@ -42,7 +42,7 @@ export default function OfflineStatusBar() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex items-center gap-2 self-start rounded-2xl bg-amber-700 px-4 py-2 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-amber-500/20 transition-all hover:bg-amber-800"
+          className="inline-flex items-center gap-2 self-start rounded-lg bg-amber-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-amber-800"
         >
           <RefreshCw className="h-4 w-4" />
           Tentar de novo

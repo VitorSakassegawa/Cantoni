@@ -62,11 +62,11 @@ export default function PrivacidadePage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                <th scope="col" className="py-2 pr-4 font-bold">Operador</th>
-                <th scope="col" className="py-2 pr-4 font-bold">Finalidade</th>
-                <th scope="col" className="py-2 pr-4 font-bold">Dados</th>
-                <th scope="col" className="py-2 font-bold">Local</th>
+              <tr className="border-b border-slate-200 text-xs text-slate-500">
+                <th scope="col" className="py-2 pr-4 font-medium">Operador</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Finalidade</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Dados</th>
+                <th scope="col" className="py-2 font-medium">Local</th>
               </tr>
             </thead>
             <tbody>

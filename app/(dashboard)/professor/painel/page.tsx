@@ -1,5 +1,6 @@
 'use client'
 
+import PageHeader from '@/components/dashboard/PageHeader'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -22,24 +23,7 @@ import {
   type ReacaoPayload,
   type VotePayload,
 } from '@/lib/painel-types'
-import {
-  BarChart3,
-  Cloud,
-  Dices,
-  Gauge,
-  GraduationCap,
-  Minus,
-  MonitorPlay,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  Timer,
-  Trophy,
-  Users,
-  Volume2,
-  Zap,
-} from 'lucide-react'
+import { BarChart3, Cloud, Dices, Gauge, GraduationCap, Minus, Pause, Play, Plus, RotateCcw, Timer, Trophy, Volume2, Zap } from 'lucide-react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 const WIDGETS: Array<{ key: PainelWidget; label: string; icon: typeof Timer }> = [
@@ -319,23 +303,12 @@ export default function ProfessorPainelPage() {
   const wordMax = wordEntries.length ? wordEntries[0][1] : 1
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white/80 p-10 rounded-[3rem] border border-slate-200 shadow-xl backdrop-blur-md">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 bg-indigo-50 text-indigo-600 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-indigo-100">
-            <MonitorPlay className="w-3.5 h-3.5" /> Ao vivo
-          </div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight">
-            Painel <span className="text-indigo-600">interativo</span>
-          </h1>
-          <p className="text-slate-500 font-medium max-w-lg">
-            O que você ativa aqui aparece na hora na tela do aluno (menu Painel, no portal dele).
-          </p>
-        </div>
-        <Badge variant={online > 0 ? 'success' : 'outline'} className="px-4 py-2 text-xs font-black uppercase tracking-widest flex items-center gap-2 w-fit">
-          <Users className="w-3.5 h-3.5" /> {online} aluno(s) conectado(s)
+    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in">
+      <PageHeader title="Painel ao vivo" description="O que você ativa aqui aparece na hora na tela do aluno">
+        <Badge variant={online > 0 ? 'success' : 'secondary'}>
+          {online === 1 ? '1 aluno conectado' : `${online} alunos conectados`}
         </Badge>
-      </div>
+      </PageHeader>
 
       <div className="flex flex-wrap gap-2">
         {WIDGETS.map(({ key, label, icon: Icon }) => (
@@ -344,15 +317,15 @@ export default function ProfessorPainelPage() {
             type="button"
             onClick={() => broadcast({ ...state, active: key })}
             aria-pressed={state.active === key}
-            className={`flex items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-xs font-black uppercase tracking-widest transition-all ${
-              state.active === key ? 'border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'border-slate-200 bg-white text-slate-500 hover:border-indigo-300'
+            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors ${
+              state.active === key ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300'
             }`}
           >
             <Icon className="w-4 h-4" /> {label}
           </button>
         ))}
         {state.active ? (
-          <button type="button" onClick={() => broadcast({ ...state, active: null })} className="rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 text-xs font-black uppercase tracking-widest text-slate-400 hover:border-rose-200 hover:text-rose-500">
+          <button type="button" onClick={() => broadcast({ ...state, active: null })} className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-400 hover:border-rose-200 hover:text-rose-500">
             Limpar tela
           </button>
         ) : null}
@@ -360,72 +333,72 @@ export default function ProfessorPainelPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* PRONÚNCIA */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'pronuncia' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Volume2 className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Pronúncia ao vivo</h2></div>
-          <Label htmlFor="pron-text" className="text-xs font-bold text-slate-400">Texto em inglês (a voz toca no aparelho do aluno)</Label>
-          <Textarea id="pron-text" value={pronText} onChange={(e) => setPronText(e.target.value)} placeholder="I would have gone if you had told me." className="rounded-xl min-h-[70px] text-sm font-medium" />
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'pronuncia' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Volume2 className="w-5 h-5" /><h2 className="text-sm font-medium">Pronúncia ao vivo</h2></div>
+          <Label htmlFor="pron-text" className="text-xs font-medium text-slate-400">Texto em inglês (a voz toca no aparelho do aluno)</Label>
+          <Textarea id="pron-text" value={pronText} onChange={(e) => setPronText(e.target.value)} placeholder="I would have gone if you had told me." className="rounded-lg min-h-[70px] text-sm" />
           <div className="flex gap-2">
-            <Button onClick={() => void tocarPronuncia()} disabled={pronLoading || !pronText.trim()} className="flex-1 h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-widest gap-2">
+            <Button onClick={() => void tocarPronuncia()} disabled={pronLoading || !pronText.trim()} className="flex-1 h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm gap-2">
               <Volume2 className="w-4 h-4" /> {pronLoading ? 'Gerando...' : 'Tocar para os alunos'}
             </Button>
             {state.pronuncia.audioSrc ? (
-              <Button onClick={repetirPronuncia} variant="ghost" className="h-12 px-4 rounded-xl border border-slate-200 font-black text-xs uppercase gap-2"><RotateCcw className="w-4 h-4" /> Repetir</Button>
+              <Button onClick={repetirPronuncia} variant="ghost" className="h-12 px-4 rounded-lg border border-slate-200 font-medium text-sm gap-2"><RotateCcw className="w-4 h-4" /> Repetir</Button>
             ) : null}
           </div>
         </div>
 
         {/* SEMÁFORO */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'semaforo' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Gauge className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Semáforo de compreensão</h2></div>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'semaforo' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Gauge className="w-5 h-5" /><h2 className="text-sm font-medium">Semáforo de compreensão</h2></div>
           <div className="grid grid-cols-3 gap-3 text-center">
             {[
               { k: 'ok', label: 'Entendi', val: state.semaforo.ok, cls: 'text-emerald-600' },
               { k: 'devagar', label: 'Mais devagar', val: state.semaforo.devagar, cls: 'text-amber-600' },
               { k: 'perdido', label: 'Não entendi', val: state.semaforo.perdido, cls: 'text-rose-600' },
             ].map((c) => (
-              <div key={c.k} className="rounded-2xl bg-slate-50 p-4">
-                <p className={`text-4xl font-black tabular-nums ${c.cls}`}>{c.val}</p>
-                <p className="text-[11px] font-black uppercase tracking-wide text-slate-400 mt-1">{c.label}</p>
+              <div key={c.k} className="rounded-lg bg-slate-50 p-4">
+                <p className={`text-2xl font-semibold tabular-nums ${c.cls}`}>{c.val}</p>
+                <p className="text-xs font-medium text-slate-400 mt-1">{c.label}</p>
               </div>
             ))}
           </div>
           {state.semaforo.aberto ? (
-            <Button onClick={fecharSemaforo} variant="ghost" className="w-full h-11 rounded-xl border border-slate-200 font-black text-xs uppercase">Encerrar ({totalSemaforo} respostas)</Button>
+            <Button onClick={fecharSemaforo} variant="ghost" className="w-full h-11 rounded-lg border border-slate-200 font-medium text-sm">Encerrar ({totalSemaforo} respostas)</Button>
           ) : (
-            <Button onClick={abrirSemaforo} className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-widest">Abrir semáforo</Button>
+            <Button onClick={abrirSemaforo} className="w-full h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm">Abrir semáforo</Button>
           )}
         </div>
 
         {/* QUIZ */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'quiz' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Zap className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Quiz-relâmpago</h2></div>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'quiz' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Zap className="w-5 h-5" /><h2 className="text-sm font-medium">Quiz-relâmpago</h2></div>
           {state.quiz.enunciado ? (
-            <div className="space-y-2 rounded-2xl bg-slate-50 p-4">
-              <p className="text-sm font-black text-slate-800">{state.quiz.enunciado}</p>
+            <div className="space-y-2 rounded-lg bg-slate-50 p-4">
+              <p className="text-sm font-semibold text-slate-800">{state.quiz.enunciado}</p>
               {state.quiz.opcoes.map((op, i) => {
                 const count = state.quiz.votos[i] || 0
                 const pct = totalQuiz > 0 ? Math.round((count / totalQuiz) * 100) : 0
                 const correta = state.quiz.corretaIndice === i
                 return (
                   <div key={i} className="space-y-1">
-                    <div className="flex justify-between text-xs font-bold"><span className={correta ? 'text-emerald-600' : 'text-slate-600'}>{correta ? '✓ ' : ''}{op}</span><span className="text-slate-400">{count} ({pct}%)</span></div>
-                    <div className="h-2 rounded-full bg-slate-200 overflow-hidden"><div className={`h-full rounded-full ${correta ? 'bg-emerald-500' : 'bg-indigo-500'}`} style={{ width: `${pct}%` }} /></div>
+                    <div className="flex justify-between text-xs font-medium"><span className={correta ? 'text-emerald-600' : 'text-slate-600'}>{correta ? '✓ ' : ''}{op}</span><span className="text-slate-400">{count} ({pct}%)</span></div>
+                    <div className="h-2 rounded-full bg-slate-200 overflow-hidden"><div className={`h-full rounded-full ${correta ? 'bg-emerald-500' : 'bg-blue-500'}`} style={{ width: `${pct}%` }} /></div>
                   </div>
                 )
               })}
               {state.quiz.aberta ? (
-                <Button onClick={revelarQuiz} className="w-full h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-widest mt-1">Revelar resposta</Button>
+                <Button onClick={revelarQuiz} className="w-full h-11 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm mt-1">Revelar resposta</Button>
               ) : null}
             </div>
           ) : null}
           <div className="max-h-[180px] overflow-y-auto space-y-1.5 pr-1">
             {quizQuestions.length === 0 ? (
-              <p className="text-xs text-slate-400 font-medium italic">Crie atividades de múltipla escolha no menu Atividades para usá-las aqui.</p>
+              <p className="text-xs text-slate-400 italic">Crie atividades de múltipla escolha no menu Atividades para usá-las aqui.</p>
             ) : (
               quizQuestions.map((q, i) => (
-                <button key={i} type="button" onClick={() => lancarQuiz(q)} className="w-full text-left p-3 rounded-xl border border-slate-100 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all">
-                  <p className="text-xs font-bold text-slate-700 line-clamp-2">{q.enunciado}</p>
-                  <p className="text-[11px] text-slate-400">{q.atividade}</p>
+                <button key={i} type="button" onClick={() => lancarQuiz(q)} className="w-full text-left p-3 rounded-lg border border-slate-100 hover:border-blue-300 hover:bg-blue-50/40 transition-colors">
+                  <p className="text-xs font-medium text-slate-700 line-clamp-2">{q.enunciado}</p>
+                  <p className="text-xs text-slate-400">{q.atividade}</p>
                 </button>
               ))
             )}
@@ -433,115 +406,115 @@ export default function ProfessorPainelPage() {
         </div>
 
         {/* VOCAB */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'vocab' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><GraduationCap className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Vocab blitz</h2></div>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'vocab' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><GraduationCap className="w-5 h-5" /><h2 className="text-sm font-medium">Vocab blitz</h2></div>
           <div className="space-y-2">
-            <Label htmlFor="vocab-aluno" className="text-xs font-bold text-slate-400">Aluno (puxa as palavras que ele mais erra)</Label>
-            <select id="vocab-aluno" value={vocabAluno} onChange={(e) => e.target.value && void carregarVocab(e.target.value)} className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white font-bold text-sm">
+            <Label htmlFor="vocab-aluno" className="text-xs font-medium text-slate-400">Aluno (puxa as palavras que ele mais erra)</Label>
+            <select id="vocab-aluno" value={vocabAluno} onChange={(e) => e.target.value && void carregarVocab(e.target.value)} className="w-full h-11 px-4 rounded-lg border border-slate-200 bg-white font-medium text-sm">
               <option value="">Selecione um aluno...</option>
               {students.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
             </select>
           </div>
           {vocabDeck.length > 0 ? (
             <div className="space-y-3">
-              <div className="rounded-2xl bg-slate-900 p-6 text-center text-white">
-                <p className="text-2xl font-black">{state.vocab.palavra}</p>
-                {state.vocab.revelado ? <p className="text-emerald-300 font-medium italic mt-2 animate-in fade-in">{state.vocab.traducao}</p> : <p className="text-slate-500 text-xs mt-2">tradução oculta</p>}
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center text-slate-900">
+                <p className="text-2xl font-semibold">{state.vocab.palavra}</p>
+                {state.vocab.revelado ? <p className="text-emerald-300 italic mt-2 animate-in fade-in">{state.vocab.traducao}</p> : <p className="text-slate-500 text-xs mt-2">tradução oculta</p>}
               </div>
               <div className="flex gap-2">
-                <Button onClick={vocabRevelar} disabled={state.vocab.revelado} className="flex-1 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase">Revelar</Button>
-                <Button onClick={vocabProxima} variant="ghost" className="h-11 px-5 rounded-xl border border-slate-200 font-black text-xs uppercase">Próxima ({vocabIdx + 1}/{vocabDeck.length})</Button>
+                <Button onClick={vocabRevelar} disabled={state.vocab.revelado} className="flex-1 h-11 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm">Revelar</Button>
+                <Button onClick={vocabProxima} variant="ghost" className="h-11 px-5 rounded-lg border border-slate-200 font-medium text-sm">Próxima ({vocabIdx + 1}/{vocabDeck.length})</Button>
               </div>
             </div>
           ) : null}
         </div>
 
         {/* TIMER */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-5 shadow-xl ${state.active === 'timer' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Timer className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Timer</h2></div>
-          <p className="text-6xl font-black text-slate-900 text-center font-mono tabular-nums">{formatClock(remaining)}</p>
+        <div className={`bg-white rounded-xl border p-8 space-y-5 ${state.active === 'timer' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Timer className="w-5 h-5" /><h2 className="text-sm font-medium">Timer</h2></div>
+          <p className="text-6xl font-semibold text-slate-900 text-center font-mono tabular-nums">{formatClock(remaining)}</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {[1, 3, 5, 10].map((min) => <Button key={min} variant="ghost" onClick={() => timerReset(min * 60)} className="h-10 px-4 rounded-xl border border-slate-200 font-black text-xs">{min} min</Button>)}
+            {[1, 3, 5, 10].map((min) => <Button key={min} variant="ghost" onClick={() => timerReset(min * 60)} className="h-10 px-4 rounded-lg border border-slate-200 font-semibold text-xs">{min} min</Button>)}
           </div>
           <div className="flex items-center justify-center gap-2">
             {state.timer.endsAt === null ? (
-              <Button onClick={timerStart} className="h-12 px-6 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-widest gap-2"><Play className="w-4 h-4" /> Iniciar</Button>
+              <Button onClick={timerStart} className="h-12 px-6 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm gap-2"><Play className="w-4 h-4" /> Iniciar</Button>
             ) : (
-              <Button onClick={timerPause} className="h-12 px-6 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-black text-xs uppercase tracking-widest gap-2"><Pause className="w-4 h-4" /> Pausar</Button>
+              <Button onClick={timerPause} className="h-12 px-6 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium text-sm gap-2"><Pause className="w-4 h-4" /> Pausar</Button>
             )}
-            <Button variant="ghost" onClick={() => timerReset()} className="h-12 px-4 rounded-xl border border-slate-200 font-black text-xs uppercase gap-2"><RotateCcw className="w-4 h-4" /> Zerar</Button>
+            <Button variant="ghost" onClick={() => timerReset()} className="h-12 px-4 rounded-lg border border-slate-200 font-medium text-sm gap-2"><RotateCcw className="w-4 h-4" /> Zerar</Button>
           </div>
         </div>
 
         {/* SORTEADOR */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'sorteio' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Dices className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Sorteador</h2></div>
-          <Textarea value={sorteioText} onChange={(e) => setSorteioText(e.target.value)} placeholder={'past simple\npresent perfect\ntravel vocab'} className="rounded-xl min-h-[80px] text-sm font-medium" aria-label="Itens do sorteio" />
-          {state.sorteio.resultado ? <p className="text-center text-2xl font-black text-indigo-600 bg-indigo-50 rounded-2xl py-3">🎲 {state.sorteio.resultado}</p> : null}
-          <Button onClick={sortear} disabled={sorteioText.split('\n').filter((s) => s.trim()).length < 2} className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-widest">Sortear</Button>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'sorteio' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Dices className="w-5 h-5" /><h2 className="text-sm font-medium">Sorteador</h2></div>
+          <Textarea value={sorteioText} onChange={(e) => setSorteioText(e.target.value)} placeholder={'past simple\npresent perfect\ntravel vocab'} className="rounded-lg min-h-[80px] text-sm" aria-label="Itens do sorteio" />
+          {state.sorteio.resultado ? <p className="text-center text-2xl font-semibold text-blue-600 bg-blue-50 rounded-lg py-3">🎲 {state.sorteio.resultado}</p> : null}
+          <Button onClick={sortear} disabled={sorteioText.split('\n').filter((s) => s.trim()).length < 2} className="w-full h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm">Sortear</Button>
         </div>
 
         {/* ENQUETE */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'enquete' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><BarChart3 className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Enquete</h2></div>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'enquete' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><BarChart3 className="w-5 h-5" /><h2 className="text-sm font-medium">Enquete</h2></div>
           {!state.enquete.aberta ? (
             <div className="space-y-2">
-              <Input value={enquetePergunta} onChange={(e) => setEnquetePergunta(e.target.value)} placeholder="Pergunta" className="h-11 rounded-xl font-bold text-sm" aria-label="Pergunta da enquete" />
-              <Textarea value={enqueteOpcoes} onChange={(e) => setEnqueteOpcoes(e.target.value)} placeholder={'Uma opção por linha'} className="rounded-xl min-h-[60px] text-sm" aria-label="Opções da enquete" />
-              <Button onClick={abrirEnquete} disabled={!enquetePergunta.trim() || enqueteOpcoes.split('\n').filter((s) => s.trim()).length < 2} className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-widest">Abrir votação</Button>
+              <Input value={enquetePergunta} onChange={(e) => setEnquetePergunta(e.target.value)} placeholder="Pergunta" className="h-11 rounded-lg font-medium text-sm" aria-label="Pergunta da enquete" />
+              <Textarea value={enqueteOpcoes} onChange={(e) => setEnqueteOpcoes(e.target.value)} placeholder={'Uma opção por linha'} className="rounded-lg min-h-[60px] text-sm" aria-label="Opções da enquete" />
+              <Button onClick={abrirEnquete} disabled={!enquetePergunta.trim() || enqueteOpcoes.split('\n').filter((s) => s.trim()).length < 2} className="w-full h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm">Abrir votação</Button>
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-sm font-black text-slate-800">{state.enquete.pergunta}</p>
+              <p className="text-sm font-semibold text-slate-800">{state.enquete.pergunta}</p>
               {state.enquete.opcoes.map((op, i) => {
                 const count = state.enquete.votos[i] || 0
                 const pct = totalVotos > 0 ? Math.round((count / totalVotos) * 100) : 0
                 return (
                   <div key={i} className="space-y-1">
-                    <div className="flex justify-between text-xs font-bold text-slate-600"><span>{op}</span><span>{count} ({pct}%)</span></div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-indigo-500" style={{ width: `${pct}%` }} /></div>
+                    <div className="flex justify-between text-xs font-medium text-slate-600"><span>{op}</span><span>{count} ({pct}%)</span></div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
                   </div>
                 )
               })}
-              <Button onClick={fecharEnquete} variant="ghost" className="w-full h-10 rounded-xl border border-slate-200 font-black text-xs uppercase mt-1">Encerrar</Button>
+              <Button onClick={fecharEnquete} variant="ghost" className="w-full h-10 rounded-lg border border-slate-200 font-medium text-sm mt-1">Encerrar</Button>
             </div>
           )}
         </div>
 
         {/* WORDCLOUD */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'wordcloud' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Cloud className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Nuvem de palavras</h2></div>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'wordcloud' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Cloud className="w-5 h-5" /><h2 className="text-sm font-medium">Nuvem de palavras</h2></div>
           {!state.wordcloud.aberto ? (
             <div className="space-y-2">
-              <Input value={wordPrompt} onChange={(e) => setWordPrompt(e.target.value)} placeholder="Tema (ex.: words about travel)" className="h-11 rounded-xl font-bold text-sm" aria-label="Tema da nuvem" />
-              <Button onClick={abrirWordcloud} disabled={!wordPrompt.trim()} className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-widest">Abrir brainstorm</Button>
+              <Input value={wordPrompt} onChange={(e) => setWordPrompt(e.target.value)} placeholder="Tema (ex.: words about travel)" className="h-11 rounded-lg font-medium text-sm" aria-label="Tema da nuvem" />
+              <Button onClick={abrirWordcloud} disabled={!wordPrompt.trim()} className="w-full h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm">Abrir brainstorm</Button>
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm font-black text-slate-800">{state.wordcloud.prompt}</p>
+              <p className="text-sm font-semibold text-slate-800">{state.wordcloud.prompt}</p>
               <div className="flex flex-wrap gap-2 min-h-[60px]">
                 {wordEntries.length === 0 ? <p className="text-xs text-slate-400 italic">Aguardando palavras dos alunos...</p> :
-                  wordEntries.map(([w, c]) => <span key={w} className="font-black text-indigo-600" style={{ fontSize: `${wordCloudSize(c, wordMax)}rem` }}>{w}</span>)}
+                  wordEntries.map(([w, c]) => <span key={w} className="font-semibold text-blue-600" style={{ fontSize: `${wordCloudSize(c, wordMax)}rem` }}>{w}</span>)}
               </div>
-              <Button onClick={fecharWordcloud} variant="ghost" className="w-full h-10 rounded-xl border border-slate-200 font-black text-xs uppercase">Encerrar</Button>
+              <Button onClick={fecharWordcloud} variant="ghost" className="w-full h-10 rounded-lg border border-slate-200 font-medium text-sm">Encerrar</Button>
             </div>
           )}
         </div>
 
         {/* PLACAR */}
-        <div className={`bg-white rounded-[2.5rem] border-2 p-8 space-y-4 shadow-xl ${state.active === 'placar' ? 'border-indigo-300' : 'border-slate-100'}`}>
-          <div className="flex items-center gap-2 text-indigo-600"><Trophy className="w-5 h-5" /><h2 className="text-sm font-black uppercase tracking-widest">Placar</h2></div>
+        <div className={`bg-white rounded-xl border p-8 space-y-4 ${state.active === 'placar' ? 'border-blue-300' : 'border-slate-100'}`}>
+          <div className="flex items-center gap-2 text-blue-600"><Trophy className="w-5 h-5" /><h2 className="text-sm font-medium">Placar</h2></div>
           <div className="grid grid-cols-2 gap-4">
             {(['A', 'B'] as const).map((time) => {
               const nome = time === 'A' ? state.placar.nomeA : state.placar.nomeB
               const pontos = time === 'A' ? state.placar.pontosA : state.placar.pontosB
               return (
-                <div key={time} className="rounded-2xl bg-slate-50 p-5 text-center space-y-3">
-                  <Input value={nome} onChange={(e) => { const placar = { ...state.placar }; if (time === 'A') placar.nomeA = e.target.value; else placar.nomeB = e.target.value; broadcast({ ...state, placar }) }} className="h-9 rounded-lg text-center font-black text-sm" aria-label={`Nome do time ${time}`} />
-                  <p className="text-5xl font-black text-slate-900 tabular-nums">{pontos}</p>
+                <div key={time} className="rounded-lg bg-slate-50 p-5 text-center space-y-3">
+                  <Input value={nome} onChange={(e) => { const placar = { ...state.placar }; if (time === 'A') placar.nomeA = e.target.value; else placar.nomeB = e.target.value; broadcast({ ...state, placar }) }} className="h-9 rounded-lg text-center font-semibold text-sm" aria-label={`Nome do time ${time}`} />
+                  <p className="text-3xl font-semibold text-slate-900 tabular-nums">{pontos}</p>
                   <div className="flex justify-center gap-2">
-                    <Button onClick={() => pontuar(time, -1)} variant="ghost" aria-label={`-1 ponto ${nome}`} className="h-10 w-10 p-0 rounded-xl border border-slate-200"><Minus className="w-4 h-4" /></Button>
-                    <Button onClick={() => pontuar(time, 1)} aria-label={`+1 ponto ${nome}`} className="h-10 w-10 p-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white"><Plus className="w-4 h-4" /></Button>
+                    <Button onClick={() => pontuar(time, -1)} variant="ghost" aria-label={`-1 ponto ${nome}`} className="h-10 w-10 p-0 rounded-lg border border-slate-200"><Minus className="w-4 h-4" /></Button>
+                    <Button onClick={() => pontuar(time, 1)} aria-label={`+1 ponto ${nome}`} className="h-10 w-10 p-0 rounded-lg bg-blue-600 hover:bg-blue-700 text-white"><Plus className="w-4 h-4" /></Button>
                   </div>
                 </div>
               )

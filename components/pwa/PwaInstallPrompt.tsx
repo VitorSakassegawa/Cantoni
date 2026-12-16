@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Download, Smartphone, X } from 'lucide-react'
+import { Download, X } from 'lucide-react'
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -71,17 +71,14 @@ export default function PwaInstallPrompt() {
   }
 
   return (
-    <div className="mobile-safe-top mb-4 rounded-[1.75rem] border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 p-4 shadow-lg shadow-blue-100/40">
+    // A phone and tablet hint: with a mouse there is no home screen to add it to.
+    <div className="mobile-safe-top mb-4 surface p-4 pointer-fine:hidden">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-500/20">
-          {iosMode ? <Smartphone className="h-5 w-5" /> : <Download className="h-5 w-5" />}
-        </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-black uppercase tracking-widest text-blue-500">Adicionar à tela inicial</p>
-          <p className="mt-1 text-sm font-black tracking-tight text-slate-900">
-            Instale a Cantoni English School no seu celular
+          <p className="mt-1 text-sm font-semibold text-slate-900">
+            Adicione o portal à tela inicial
           </p>
-          <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+          <p className="mt-1 text-xs leading-relaxed text-slate-500">
             {iosMode
               ? 'No iPhone ou iPad, toque em Compartilhar e depois em "Adicionar à Tela de Início" para abrir como app.'
               : 'Instale o portal para abrir mais rápido, usar em tela cheia e ter uma experiência melhor no celular.'}
@@ -91,7 +88,7 @@ export default function PwaInstallPrompt() {
               <button
                 type="button"
                 onClick={() => void handleInstall()}
-                className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-4 py-2 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
               >
                 <Download className="h-4 w-4" />
                 Instalar app
@@ -100,7 +97,7 @@ export default function PwaInstallPrompt() {
             <button
               type="button"
               onClick={handleDismiss}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-widest text-slate-500"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-500"
             >
               <X className="h-4 w-4" />
               Agora não

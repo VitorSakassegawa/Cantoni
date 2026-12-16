@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { CalendarClock, CheckCircle2, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import AulaRow from './AulaRow'
 import type { TimelineAula } from '@/lib/dashboard-types'
 
@@ -14,7 +14,6 @@ interface Props {
   showContractType?: boolean
   isProfessor?: boolean
   defaultFilter?: TimelineFilter
-  showFilterHint?: boolean
 }
 
 export default function AulasTimeline({
@@ -23,7 +22,6 @@ export default function AulasTimeline({
   showContractType = true,
   isProfessor = false,
   defaultFilter = 'upcoming',
-  showFilterHint = false,
 }: Props) {
   const [showAll, setShowAll] = useState(false)
   const [activeFilter, setActiveFilter] = useState<TimelineFilter>(defaultFilter)
@@ -59,29 +57,21 @@ export default function AulasTimeline({
     key: TimelineFilter
     label: string
     count: number
-    tone: string
-    icon: typeof CalendarClock
   }> = [
     {
       key: 'upcoming',
       label: 'Próximas',
       count: summary.upcoming,
-      tone: 'bg-blue-50 text-blue-700',
-      icon: CalendarClock,
     },
     {
       key: 'reschedules',
       label: 'Remarcações',
       count: summary.reschedules,
-      tone: 'bg-amber-50 text-amber-700',
-      icon: RotateCcw,
     },
     {
       key: 'completed',
       label: 'Concluídas',
       count: summary.completed,
-      tone: 'bg-emerald-50 text-emerald-700',
-      icon: CheckCircle2,
     },
   ]
 
@@ -93,78 +83,59 @@ export default function AulasTimeline({
         : 'Nenhuma aula concluída encontrada'
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {showFilterHint ? (
-        <div className="mx-6 rounded-2xl border border-slate-100 bg-slate-50/70 px-5 py-4">
-          <p className="text-sm font-semibold text-slate-700">Sua visão começa pelas próximas aulas.</p>
-          <p className="mt-1 text-xs font-medium text-slate-500">
-            Para revisar aulas concluídas, materiais e eventuais remarcações, basta clicar no card correspondente.
-          </p>
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-1 gap-4 px-6 pt-6 md:grid-cols-3">
-        {filterCards.map((card) => {
-          const Icon = card.icon
-          const isActive = activeFilter === card.key
-
-          return (
-            <button
-              key={card.key}
-              type="button"
-              onClick={() => {
-                setActiveFilter(card.key)
-                setShowAll(false)
-              }}
-              className={`rounded-2xl px-5 py-4 text-left transition-all ${
-                isActive
-                  ? `${card.tone} ring-2 ring-current/10 shadow-lg`
-                  : 'bg-slate-50 text-slate-500 hover:bg-white hover:shadow-md'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-widest">{card.label}</p>
-                  <p className="mt-2 text-2xl font-black tracking-tight">{card.count}</p>
-                </div>
-                <Icon className="h-5 w-5" />
-              </div>
-            </button>
-          )
-        })}
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1 px-4 pt-4 sm:px-6">
+        {filterCards.map((card) => (
+          <button
+            key={card.key}
+            type="button"
+            aria-pressed={activeFilter === card.key}
+            onClick={() => {
+              setActiveFilter(card.key)
+              setShowAll(false)
+            }}
+            className={`h-9 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              activeFilter === card.key
+                ? 'bg-blue-50 font-medium text-blue-700'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            {card.label} ({card.count})
+          </button>
+        ))}
       </div>
 
-      <div className="overflow-hidden rounded-[2.5rem] border-none shadow-xl shadow-blue-500/5">
+      <div className="overflow-hidden rounded-xl border-none">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/50 text-slate-400">
-                <th scope="col" className="whitespace-nowrap px-8 py-6 text-center text-xs font-black uppercase tracking-[0.2em]">
+              <tr className="border-b border-slate-100 bg-slate-50 text-slate-400">
+                <th scope="col" className="whitespace-nowrap px-8 py-3 text-center text-sm font-medium">
                   Aula #
                 </th>
-                <th scope="col" className="whitespace-nowrap px-4 py-6 text-xs font-black uppercase tracking-[0.2em]">
+                <th scope="col" className="whitespace-nowrap px-4 py-3 text-sm font-medium">
                   Data e horário
                 </th>
-                <th scope="col" className="whitespace-nowrap px-4 py-6 text-xs font-black uppercase tracking-[0.2em]">
+                <th scope="col" className="whitespace-nowrap px-4 py-3 text-sm font-medium">
                   Status
                 </th>
-                <th scope="col" className="whitespace-nowrap px-4 py-6 text-xs font-black uppercase tracking-[0.2em]">
+                <th scope="col" className="whitespace-nowrap px-4 py-3 text-sm font-medium">
                   Google Meet
                 </th>
-                <th scope="col" className="whitespace-nowrap px-4 py-6 text-xs font-black uppercase tracking-[0.2em]">
+                <th scope="col" className="whitespace-nowrap px-4 py-3 text-sm font-medium">
                   Lição / conteúdo
                 </th>
                 {showContractType ? (
-                  <th scope="col" className="whitespace-nowrap px-4 py-6 text-xs font-black uppercase tracking-[0.2em]">
+                  <th scope="col" className="whitespace-nowrap px-4 py-3 text-sm font-medium">
                     Tipo
                   </th>
                 ) : null}
                 {showStudentName ? (
-                  <th scope="col" className="whitespace-nowrap px-4 py-6 text-xs font-black uppercase tracking-[0.2em]">
+                  <th scope="col" className="whitespace-nowrap px-4 py-3 text-sm font-medium">
                     Aluno
                   </th>
                 ) : null}
-                <th scope="col" className="px-4 py-6 pr-8 text-right text-xs font-black uppercase tracking-[0.2em]">
+                <th scope="col" className="px-4 py-3 pr-8 text-right text-sm font-medium">
                   Ações
                 </th>
               </tr>
@@ -191,18 +162,18 @@ export default function AulasTimeline({
 
           {filteredAulas.length === 0 ? (
             <div className="py-20 text-center">
-              <p className="text-sm font-bold uppercase tracking-widest text-slate-300">{emptyMessage}</p>
+              <p className="text-sm text-slate-600">{emptyMessage}</p>
             </div>
           ) : null}
         </div>
       </div>
 
       {filteredAulas.length > initialCount ? (
-        <div className="flex justify-center border-t border-slate-50 bg-slate-50/30 p-6">
+        <div className="flex justify-center border-t border-slate-50 bg-slate-50 p-6">
           <Button
             variant="ghost"
             onClick={() => setShowAll(!showAll)}
-            className="gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-all hover:text-blue-600"
+            className="gap-2"
           >
             {showAll ? (
               <>

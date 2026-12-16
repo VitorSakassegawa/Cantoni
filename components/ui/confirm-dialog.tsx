@@ -45,11 +45,11 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="max-w-md rounded-3xl">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-black text-slate-900">{title}</DialogTitle>
+          <DialogTitle className="text-lg font-semibold text-slate-900">{title}</DialogTitle>
           <DialogDescription asChild>
-            <div className="text-sm font-medium leading-relaxed text-slate-600">{description}</div>
+            <div className="text-sm leading-relaxed text-slate-600">{description}</div>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">

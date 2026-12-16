@@ -34,12 +34,19 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  let user = null
+  // Every navigation passes here, so the token is verified locally (asymmetric
+  // keys) instead of asking the Auth server; pages still confirm the session with
+  // getUser. /login asks the server: a revoked but unexpired token must reach the
+  // form, not bounce between /login and the portal.
+  let userId: string | null = null
   try {
-    const {
-      data: { user: authUser },
-    } = await supabase.auth.getUser()
-    user = authUser
+    if (isAuthPath) {
+      const { data } = await supabase.auth.getUser()
+      userId = data.user?.id ?? null
+    } else {
+      const { data } = await supabase.auth.getClaims()
+      userId = data?.claims?.sub ?? null
+    }
   } catch (error) {
     if (isInvalidRefreshTokenError(error)) {
       const sanitizedResponse = isAuthPath
@@ -67,17 +74,17 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse
   }
 
-  if (!user && isDashboard) {
+  if (!userId && isDashboard) {
     url.pathname = '/login'
     return NextResponse.redirect(url)
   }
 
-  if (user && isAuth) {
+  if (userId && isAuth) {
     // Get user role and redirect accordingly
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', user.id)
+      .eq('id', userId)
       .single()
 
     url.pathname = profile?.role === 'professor' ? '/professor' : '/aluno'

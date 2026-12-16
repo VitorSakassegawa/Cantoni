@@ -7,69 +7,55 @@
 
 :root {
   color-scheme: light;
-  --background: #eef4ff;
-  --foreground: #0f172a;
+  --background: #eef2f9;
+  --foreground: #111a2c;
   --card: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --ring: #2563eb;
-  --primary: #1e3a8a;
+  --muted: #ebeff6;
+  --muted-foreground: #556178;
+  --border: #dbe2ec;
+  --ring: #2553c7;
+  --primary: #2553c7;
   --primary-foreground: #ffffff;
-  --accent: #2563eb;
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-bg-solid: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(37, 99, 235, 0.18);
-  --glass-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.08), 0 20px 42px -24px rgba(37, 99, 235, 0.14);
-  --page-glow-a: rgba(59, 130, 246, 0.12);
-  --page-glow-b: rgba(30, 58, 138, 0.08);
-  --sidebar-bg: #1e3a8a;
+  --accent: #2553c7;
+  --glow-a: rgb(112 152 240 / 0.3);
+  --glow-b: rgb(120 190 225 / 0.2);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #080d19;
-  --foreground: #e6ecf8;
-  --card: #111a2e;
-  --muted: #18233a;
-  --muted-foreground: #9ba8c1;
-  --border: #24324f;
-  --ring: #6ea0ff;
-  --primary: #6ea0ff;
-  --primary-foreground: #0b1220;
-  --accent: #6ea0ff;
-  --glass-bg: rgba(17, 26, 46, 0.86);
-  --glass-bg-solid: #111a2e;
-  --glass-border: rgba(148, 170, 220, 0.14);
-  --glass-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
-  --page-glow-a: rgba(59, 130, 246, 0.10);
-  --page-glow-b: rgba(79, 70, 229, 0.06);
-  --sidebar-bg: #0c1322;
+  --background: #0a111f;
+  --foreground: #f3f6fa;
+  --card: #152036;
+  --muted: #22304d;
+  --muted-foreground: #a5b1c6;
+  --border: #2c3b5a;
+  --ring: #8fb2ff;
+  --primary: #8fb2ff;
+  --primary-foreground: #0a111f;
+  --accent: #8fb2ff;
+  --glow-a: rgb(60 102 205 / 0.26);
+  --glow-b: rgb(30 110 160 / 0.16);
 }
 
 /* A subtree that must stay light inside a dark page. */
 .light,
 .theme-fixed {
   color-scheme: light;
-  --background: #eef4ff;
-  --foreground: #0f172a;
+  --background: #eef2f9;
+  --foreground: #111a2c;
   --card: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --ring: #2563eb;
-  --primary: #1e3a8a;
+  --muted: #ebeff6;
+  --muted-foreground: #556178;
+  --border: #dbe2ec;
+  --ring: #2553c7;
+  --primary: #2553c7;
   --primary-foreground: #ffffff;
-  --accent: #2563eb;
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-bg-solid: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(37, 99, 235, 0.18);
-  --glass-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.08), 0 20px 42px -24px rgba(37, 99, 235, 0.14);
+  --accent: #2553c7;
 }
 
 .light {
   background: #ffffff;
-  color: #0f172a;
+  color: #111a2c;
 }
 
 /* Semantic tokens for the shared UI components (bg-background, border-border…). */
@@ -89,23 +75,37 @@
   --color-primary-foreground: var(--primary-foreground);
 }
 
+/* `clip`, not `hidden`: `hidden` would turn these into scroll containers and
+   switch off every `position: sticky` below them. */
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+html,
+html.light,
+html.dark {
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
   text-rendering: auto;
-  background-image:
-    radial-gradient(at 0% 0%, var(--page-glow-a) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, var(--page-glow-b) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, var(--page-glow-a) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, var(--page-glow-b) 0px, transparent 50%);
-  background-attachment: scroll;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Soft light behind the panels; it is what the glass bars pick up. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, var(--glow-a), transparent 70%),
+    radial-gradient(50rem 40rem at 20% 110%, var(--glow-b), transparent 70%),
+    var(--background);
 }
 
 button,
@@ -116,45 +116,121 @@ textarea {
   touch-action: manipulation;
 }
 
-.glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px) saturate(135%);
-  -webkit-backdrop-filter: blur(10px) saturate(135%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+/*
+ * Surfaces. Blur is kept for what really floats over content (top bar, phone
+ * bar, menus): behind a panel there is only the soft page light, so a blur
+ * there would cost scrolling performance and show nothing.
+ */
+@layer components {
+  .surface,
+  .glass-card,
+  .glass-panel {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--card);
+    box-shadow:
+      0 1px 2px rgb(17 32 66 / 0.05),
+      0 12px 28px -16px rgb(17 32 66 / 0.16);
+  }
+
+  .dark .surface,
+  .dark .glass-card,
+  .dark .glass-panel {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 16px 32px -20px rgb(0 0 0 / 0.7);
+  }
+
+  /* Bars that float over scrolling content. */
+  .glass-bar {
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    border-color: color-mix(in srgb, var(--border) 80%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+
+  /* Brand navy, the same in both themes. Always paired with the `dark` class so
+     its text and controls use the light-on-dark palette. */
+  .brand-panel {
+    color: #f3f6fa;
+    background:
+      radial-gradient(70% 120% at 100% 0%, rgb(70 116 228 / 0.38), transparent 65%),
+      radial-gradient(60% 110% at 0% 100%, rgb(38 120 170 / 0.28), transparent 65%),
+      #12213f;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 20px 40px -24px rgb(17 32 66 / 0.55);
+  }
+
+  .brand-side {
+    color: #f3f6fa;
+    background:
+      radial-gradient(18rem 16rem at 50% 0%, rgb(70 116 228 / 0.34), transparent 75%),
+      linear-gradient(180deg, #12213f, #0d1830);
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  /* Current page in the menu: solid in the phone sheet, frosted on the navy side. */
+  .nav-active {
+    background: var(--color-blue-50);
+    color: var(--color-blue-700);
+  }
+
+  .brand-side .nav-active {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  /* Frosted tile on top of the brand navy. */
+  .glass-tile {
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Content of a titled panel: the header already draws the first divider. */
+  .panel-body {
+    padding: 0.25rem 1.25rem;
+  }
+
+  .panel-body > :not(ul):first-child {
+    padding-top: 1rem;
+  }
+
+  .panel-body > :not(ul):last-child {
+    padding-bottom: 1rem;
+  }
 }
 
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(8px) saturate(125%);
-  -webkit-backdrop-filter: blur(8px) saturate(125%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  @apply rounded-3xl duration-300 hover:translate-y-[-2px] hover:shadow-xl;
-  transition-property: transform, box-shadow, border-color, background-color;
+.panel-body > :first-child,
+.panel-body > ul:first-child > li:first-child {
+  border-top-width: 0;
 }
 
 .glass-input {
-  @apply border-slate-300/80 bg-white/95 text-slate-900 backdrop-blur-md transition-all duration-300 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white;
+  @apply border-slate-300 bg-white text-slate-900 transition-colors placeholder:text-slate-400 focus:border-blue-500;
 }
 
-/* Glows decorativos do fundo via radial-gradient (barato no scroll) — substitui os
-   antigos divs com filter: blur(), que forçavam repintura pesada ao rolar a página. */
-.app-bg-decor {
-  background-image:
-    radial-gradient(42% 36% at 92% -4%, rgba(59, 130, 246, 0.10), transparent 70%),
-    radial-gradient(38% 34% at 4% 104%, rgba(79, 70, 229, 0.08), transparent 70%),
-    radial-gradient(28% 26% at 22% 26%, rgba(56, 189, 248, 0.06), transparent 72%);
-  background-repeat: no-repeat;
-}
-
+/* Primary action. One solid colour in both themes: white label stays above 4.5:1. */
 .lms-gradient {
-  /* Ends at blue-600 so white label text keeps 4.5:1 across the whole button. */
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(180deg, #3767e6, #2854cc);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 1px 2px rgb(17 32 66 / 0.24);
+}
+
+.lms-gradient:hover {
+  background: linear-gradient(180deg, #2f5dd8, #2149b6);
 }
 
 .lms-gradient-soft {
-  background: linear-gradient(135deg, rgba(30, 58, 138, 0.09) 0%, rgba(59, 130, 246, 0.08) 100%);
+  @apply bg-slate-50;
 }
 
 @keyframes slideUp {
@@ -180,15 +256,11 @@ textarea {
 }
 
 .animate-slide-up {
-  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUp 0.25s ease-out forwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
-}
-
-.sidebar-item-active {
-  @apply bg-white/10 text-white shadow-lg;
+  animation: fadeIn 0.15s ease-out forwards;
 }
 
 .markdown-insights {
@@ -196,11 +268,11 @@ textarea {
 }
 
 .markdown-insights h3 {
-  @apply mt-6 mb-3 flex items-center gap-2 border-b border-blue-100/50 pb-2 text-xs font-black uppercase tracking-widest text-blue-800;
+  @apply mt-6 mb-2 text-sm font-semibold text-slate-900;
 }
 
 .markdown-insights p {
-  @apply mb-4 leading-relaxed font-medium text-slate-600;
+  @apply mb-4 leading-relaxed text-slate-600;
 }
 
 .markdown-insights p:last-child {
@@ -208,7 +280,7 @@ textarea {
 }
 
 .markdown-insights strong {
-  @apply font-black text-slate-800;
+  @apply font-semibold text-slate-900;
 }
 
 .markdown-insights ul {
@@ -220,8 +292,8 @@ textarea {
 }
 
 .markdown-insights li::before {
-  content: "✦";
-  @apply absolute left-0 top-0.5 text-xs font-black text-blue-400;
+  content: "•";
+  @apply absolute left-1 top-0 text-slate-400;
 }
 
 .markdown-insights em {
@@ -272,6 +344,10 @@ textarea {
     background-image: none !important;
   }
 
+  body::before {
+    display: none;
+  }
+
   .print-document {
     width: 100%;
     max-width: 190mm;
@@ -301,33 +377,6 @@ textarea {
   a {
     color: inherit !important;
     text-decoration: none !important;
-  }
-}
-
-@media (hover: none) {
-  .glass-card {
-    transform: none !important;
-  }
-}
-
-@media (max-width: 768px) {
-  .glass-card {
-    @apply rounded-[1.75rem];
-  }
-
-  .glass-card,
-  .glass-panel {
-    backdrop-filter: blur(10px) saturate(125%);
-    -webkit-backdrop-filter: blur(10px) saturate(125%);
-  }
-}
-
-@media (min-width: 1024px) {
-  .glass-card,
-  .glass-panel {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--glass-bg-solid);
   }
 }
 
@@ -373,9 +422,9 @@ textarea {
 :root,
 .light,
 .theme-fixed {
-  --floor-slate-300: #56677f;
-  --floor-slate-400: #56677f;
-  --floor-slate-500: #506079;
+  --floor-slate-300: #556178;
+  --floor-slate-400: #556178;
+  --floor-slate-500: #505c72;
   --floor-blue-500: var(--color-blue-600);
   --floor-indigo-500: var(--color-indigo-600);
   --floor-emerald-600: var(--color-emerald-700);
@@ -386,8 +435,8 @@ textarea {
   --floor-rose-600: var(--color-rose-700);
   --floor-red-500: var(--color-red-700);
   --floor-red-600: var(--color-red-700);
-  --floor-gray-400: #56677f;
-  --floor-gray-500: #506079;
+  --floor-gray-400: #556178;
+  --floor-gray-500: #505c72;
   --floor-indigo-400: var(--color-indigo-600);
   --floor-emerald-500: var(--color-emerald-700);
   --floor-green-600: var(--color-green-700);
@@ -482,12 +531,12 @@ textarea {
   top: 0.75rem;
   z-index: 100;
   transform: translateY(-200%);
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   background: var(--card);
   color: var(--foreground);
   padding: 0.625rem 1rem;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.35);
   outline: 2px solid var(--ring);
   outline-offset: 2px;

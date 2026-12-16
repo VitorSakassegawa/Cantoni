@@ -1,5 +1,6 @@
 'use client'
 
+import PageHeader from '@/components/dashboard/PageHeader'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -36,7 +37,7 @@ import {
   type Questao,
   type QuestaoTipo,
 } from '@/lib/atividades-utils'
-import { ClipboardList, FileUp, Loader2, Minus, Plus, Send, Sparkles, Trash2, Users } from 'lucide-react'
+import { ClipboardList, FileUp, Loader2, Minus, Plus, Send, Trash2, Users } from 'lucide-react'
 
 type AtividadeRow = {
   id: string
@@ -190,20 +191,20 @@ export default function ProfessorAtividadesPage() {
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-black uppercase tracking-widest text-slate-500">
+          <p className="text-xs font-medium text-slate-500">
             Composição {optional ? '(opcional)' : ''}
           </p>
-          <span className="text-xs font-bold text-indigo-600">{totalComposicao} no total</span>
+          <span className="text-xs font-medium text-blue-600">{totalComposicao} no total</span>
         </div>
         {optional ? (
-          <p className="text-[11px] font-medium text-slate-400">
+          <p className="text-xs text-slate-400">
             Deixe tudo em 0 para extrair as questões que já existem no PDF.
           </p>
         ) : null}
         <div className="grid gap-2">
           {QUESTAO_TIPOS.map((tipo) => (
-            <div key={tipo} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white px-4 py-2">
-              <span className="text-sm font-bold text-slate-600">{QUESTAO_TIPO_LABELS[tipo]}</span>
+            <div key={tipo} className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-white px-4 py-2">
+              <span className="text-sm font-medium text-slate-600">{QUESTAO_TIPO_LABELS[tipo]}</span>
               <div className="flex items-center gap-1">
                 <Button
                   type="button"
@@ -215,13 +216,13 @@ export default function ProfessorAtividadesPage() {
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </Button>
-                <span className="w-7 text-center text-sm font-black tabular-nums text-slate-900">{composicao[tipo] || 0}</span>
+                <span className="w-7 text-center text-sm font-semibold tabular-nums text-slate-900">{composicao[tipo] || 0}</span>
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => setTipoQtd(tipo, (composicao[tipo] || 0) + 1)}
                   aria-label={`Mais ${QUESTAO_TIPO_LABELS[tipo]}`}
-                  className="h-8 w-8 p-0 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                  className="h-8 w-8 p-0 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </Button>
@@ -332,39 +333,27 @@ export default function ProfessorAtividadesPage() {
   const atribuicoesDe = (atividadeId: string) => atribuicoes.filter((a) => a.atividade_id === atividadeId)
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white/80 p-10 rounded-[3rem] border border-slate-200 shadow-xl backdrop-blur-md">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 bg-indigo-50 text-indigo-600 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-indigo-100">
-            <Sparkles className="w-3.5 h-3.5" /> Repositório inteligente
-          </div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight">
-            Atividades <span className="text-indigo-600">com IA</span>
-          </h1>
-          <p className="text-slate-500 font-medium max-w-lg">
-            Gere exercícios sob medida, salve como modelos reutilizáveis e atribua aos alunos com correção automática.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in">
+      <PageHeader title="Atividades" description="Exercícios que você cria uma vez e envia para quantos alunos quiser">
         <Button
           onClick={() => {
             setDraft(null)
             setCreateOpen(true)
           }}
-          className="h-14 px-8 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 flex items-center gap-2"
         >
-          <Plus className="w-4 h-4" /> Criar com IA
+          Nova atividade
         </Button>
-      </div>
+      </PageHeader>
 
       {loading ? (
-        <div className="p-16 text-center bg-white rounded-[2.5rem] border border-slate-100 italic text-slate-400">
+        <div className="p-16 text-center bg-white rounded-xl border border-slate-100 italic text-slate-400">
           Carregando repositório...
         </div>
       ) : atividades.length === 0 ? (
-        <div className="p-16 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-200 space-y-3">
-          <ClipboardList className="w-12 h-12 mx-auto text-indigo-300" />
-          <p className="text-lg font-black text-slate-700">Seu repositório está vazio</p>
-          <p className="text-sm text-slate-400 font-medium">
+        <div className="p-16 text-center bg-white rounded-xl border-2 border-dashed border-slate-200 space-y-3">
+          <ClipboardList className="w-12 h-12 mx-auto text-blue-300" />
+          <p className="text-lg font-semibold text-slate-700">Seu repositório está vazio</p>
+          <p className="text-sm text-slate-400">
             Clique em &quot;Criar com IA&quot; e descreva o tema — a primeira atividade fica pronta em segundos.
           </p>
         </div>
@@ -374,18 +363,18 @@ export default function ProfessorAtividadesPage() {
             const atrs = atribuicoesDe(atividade.id)
             const pendentesCorrecao = atrs.filter((a) => a.status === 'entregue').length
             return (
-              <div key={atividade.id} className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl p-8 space-y-5">
+              <div key={atividade.id} className="bg-white rounded-xl border border-slate-100 p-8 space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-2 min-w-0">
-                    <h3 className="text-lg font-black text-slate-900 tracking-tight leading-snug">{atividade.titulo}</h3>
+                    <h3 className="text-lg font-semibold text-slate-900 tracking-tight leading-snug">{atividade.titulo}</h3>
                     <div className="flex flex-wrap gap-2">
-                      <Badge className="bg-indigo-50 text-indigo-600 border-indigo-100 text-[11px] font-black uppercase">
+                      <Badge className="bg-blue-50 text-blue-600 border-blue-100 text-xs font-medium">
                         {atividade.nivel || '—'}
                       </Badge>
-                      <Badge variant="outline" className="text-[11px] font-bold text-slate-500">
+                      <Badge variant="outline" className="text-xs font-medium text-slate-500">
                         {atividade.questoes.length} questões
                       </Badge>
-                      <Badge variant="outline" className="text-[11px] font-bold text-slate-500 uppercase">
+                      <Badge variant="outline" className="text-xs font-medium text-slate-500">
                         {atividade.tipo_fonte}
                       </Badge>
                     </div>
@@ -394,7 +383,7 @@ export default function ProfessorAtividadesPage() {
                     variant="ghost"
                     onClick={() => setConfirmDelete(atividade)}
                     aria-label={`Excluir atividade ${atividade.titulo}`}
-                    className="h-9 w-9 p-0 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50"
+                    className="h-9 w-9 p-0 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
@@ -407,19 +396,19 @@ export default function ProfessorAtividadesPage() {
                       setSelectedAlunos(new Set())
                       setDueDate('')
                     }}
-                    className="h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] uppercase tracking-widest flex items-center gap-2"
+                    className="h-11 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs flex items-center gap-2"
                   >
                     <Send className="w-3.5 h-3.5" /> Atribuir
                   </Button>
                   <Button
                     variant="ghost"
                     onClick={() => setReviewFor(atividade)}
-                    className="h-11 px-5 rounded-xl border border-slate-200 text-slate-600 font-black text-[11px] uppercase tracking-widest flex items-center gap-2"
+                    className="h-11 px-5 rounded-lg border border-slate-200 text-slate-600 font-medium text-xs flex items-center gap-2"
                   >
                     <Users className="w-3.5 h-3.5" />
                     Entregas ({atrs.length})
                     {pendentesCorrecao > 0 ? (
-                      <span className="ml-1 rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 text-[11px] font-black">
+                      <span className="ml-1 rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 text-xs font-semibold">
                         {pendentesCorrecao} p/ corrigir
                       </span>
                     ) : null}
@@ -433,10 +422,10 @@ export default function ProfessorAtividadesPage() {
 
       {/* ---- Criar com IA ---- */}
       <Dialog open={createOpen} onOpenChange={(open) => !generating && setCreateOpen(open)}>
-        <DialogContent className="sm:max-w-[640px] rounded-[2.5rem] border-none shadow-2xl max-h-[85vh] overflow-y-auto bg-white">
+        <DialogContent className="sm:max-w-[640px] rounded-xl border-none max-h-[85vh] overflow-y-auto bg-white">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-600" /> Criar atividade com IA
+            <DialogTitle className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
+              Criar atividade com IA
             </DialogTitle>
             <DialogDescription className="text-sm text-slate-500">
               Descreva o tema e o nível — a IA escreve as questões e você revisa antes de salvar.
@@ -446,8 +435,8 @@ export default function ProfessorAtividadesPage() {
           {!draft ? (
             generating ? (
               <div className="py-12 text-center space-y-4">
-                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mx-auto" />
-                <p key={phraseIdx} className="text-sm font-medium text-slate-500 animate-in fade-in duration-500">
+                <Loader2 className="w-10 h-10 text-blue-600 animate-spin mx-auto" />
+                <p key={phraseIdx} className="text-sm text-slate-500 animate-in fade-in">
                   {GENERATION_PHRASES[phraseIdx % GENERATION_PHRASES.length]}
                 </p>
               </div>
@@ -455,7 +444,7 @@ export default function ProfessorAtividadesPage() {
               <div className="space-y-5">
                 <div className="flex gap-2">
                   {([
-                    { mode: 'ia' as const, label: 'Gerar do zero', icon: Sparkles },
+                    { mode: 'ia' as const, label: 'Gerar do zero', icon: Plus },
                     { mode: 'pdf' as const, label: 'Importar PDF', icon: FileUp },
                   ]).map(({ mode, label, icon: Icon }) => (
                     <button
@@ -463,10 +452,10 @@ export default function ProfessorAtividadesPage() {
                       type="button"
                       onClick={() => setCreateMode(mode)}
                       aria-pressed={createMode === mode}
-                      className={`flex-1 flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-xs font-black uppercase tracking-wide transition-all ${
+                      className={`flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-colors ${
                         createMode === mode
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-100 bg-white text-slate-400 hover:border-indigo-200'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
+                          : 'border-slate-100 bg-white text-slate-400 hover:border-blue-200'
                       }`}
                     >
                       <Icon className="w-4 h-4" /> {label}
@@ -477,7 +466,7 @@ export default function ProfessorAtividadesPage() {
                 {createMode === 'pdf' ? (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="pdf-file" className="text-xs font-black uppercase tracking-widest text-slate-500">
+                      <Label htmlFor="pdf-file" className="text-xs font-medium text-slate-500">
                         Arquivo PDF (até 6 MB)
                       </Label>
                       <Input
@@ -485,21 +474,21 @@ export default function ProfessorAtividadesPage() {
                         type="file"
                         accept="application/pdf"
                         onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-                        className="h-11 rounded-xl pt-2"
+                        className="h-11 rounded-lg pt-2"
                       />
-                      <p className="text-xs font-medium text-slate-400">
+                      <p className="text-xs text-slate-400">
                         A IA lê o documento. Defina a composição abaixo para gerar questões com base no PDF, ou deixe em 0 para extrair as que já existem.
                       </p>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="nivel-pdf" className="text-xs font-black uppercase tracking-widest text-slate-500">
+                      <Label htmlFor="nivel-pdf" className="text-xs font-medium text-slate-500">
                         Nível CEFR
                       </Label>
                       <select
                         id="nivel-pdf"
                         value={nivel}
                         onChange={(e) => setNivel(e.target.value as AtividadeNivel)}
-                        className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white font-bold text-sm"
+                        className="w-full h-11 px-4 rounded-lg border border-slate-200 bg-white font-medium text-sm"
                       >
                         {ATIVIDADE_NIVEIS.map((n) => (
                           <option key={n} value={n}>{n}</option>
@@ -511,7 +500,7 @@ export default function ProfessorAtividadesPage() {
                       <Button
                         onClick={() => void handleImportarPdf()}
                         disabled={!pdfFile}
-                        className="h-12 px-8 rounded-xl lms-gradient text-white font-black text-xs uppercase tracking-widest"
+                        className="h-12 px-8 rounded-lg lms-gradient text-white font-medium text-sm"
                       >
                         <FileUp className="w-4 h-4 mr-2" /> {totalComposicao > 0 ? 'Gerar do PDF' : 'Extrair questões'}
                       </Button>
@@ -520,7 +509,7 @@ export default function ProfessorAtividadesPage() {
                 ) : (
                 <>
                 <div className="space-y-2">
-                  <Label htmlFor="tema" className="text-xs font-black uppercase tracking-widest text-slate-500">
+                  <Label htmlFor="tema" className="text-xs font-medium text-slate-500">
                     Tema / instruções
                   </Label>
                   <Textarea
@@ -528,18 +517,18 @@ export default function ProfessorAtividadesPage() {
                     value={tema}
                     onChange={(e) => setTema(e.target.value)}
                     placeholder="Ex.: Past Simple vs Present Perfect com vocabulário de viagens"
-                    className="rounded-xl min-h-[80px]"
+                    className="rounded-lg min-h-[80px]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="nivel-select" className="text-xs font-black uppercase tracking-widest text-slate-500">
+                  <Label htmlFor="nivel-select" className="text-xs font-medium text-slate-500">
                     Nível CEFR
                   </Label>
                   <select
                     id="nivel-select"
                     value={nivel}
                     onChange={(e) => setNivel(e.target.value as AtividadeNivel)}
-                    className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white font-bold text-sm"
+                    className="w-full h-11 px-4 rounded-lg border border-slate-200 bg-white font-medium text-sm"
                   >
                     {ATIVIDADE_NIVEIS.map((n) => (
                       <option key={n} value={n}>{n}</option>
@@ -551,9 +540,9 @@ export default function ProfessorAtividadesPage() {
                   <Button
                     onClick={() => void handleGerar()}
                     disabled={!tema.trim() || totalComposicao === 0}
-                    className="h-12 px-8 rounded-xl lms-gradient text-white font-black text-xs uppercase tracking-widest"
+                    className="h-12 px-8 rounded-lg lms-gradient text-white font-medium text-sm"
                   >
-                    <Sparkles className="w-4 h-4 mr-2" /> Gerar questões
+                    Gerar questões
                   </Button>
                 </DialogFooter>
                 </>
@@ -563,21 +552,21 @@ export default function ProfessorAtividadesPage() {
           ) : (
             <div className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="draft-titulo" className="text-xs font-black uppercase tracking-widest text-slate-500">
+                <Label htmlFor="draft-titulo" className="text-xs font-medium text-slate-500">
                   Título
                 </Label>
                 <Input
                   id="draft-titulo"
                   value={draft.titulo}
                   onChange={(e) => setDraft({ ...draft, titulo: e.target.value })}
-                  className="h-11 rounded-xl font-bold"
+                  className="h-11 rounded-lg font-medium"
                 />
               </div>
               <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
                 {draft.questoes.map((q) => (
-                  <div key={q.id} className="p-4 rounded-2xl border border-slate-100 bg-slate-50/60 space-y-1.5">
+                  <div key={q.id} className="p-4 rounded-lg border border-slate-100 bg-slate-50 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <Badge variant="outline" className="text-[11px] font-bold text-indigo-600 shrink-0">
+                      <Badge variant="outline" className="text-xs font-medium text-blue-600 shrink-0">
                         {QUESTAO_TIPO_LABELS[q.tipo]}
                       </Badge>
                       <button
@@ -589,7 +578,7 @@ export default function ProfessorAtividadesPage() {
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <p className="text-sm font-bold text-slate-800">{q.id}. {q.enunciado}</p>
+                    <p className="text-sm font-medium text-slate-800">{q.id}. {q.enunciado}</p>
                     {q.tipo === 'multipla_escolha' && q.opcoes ? (
                       <p className="text-xs text-slate-500">
                         {q.opcoes.map((o, i) => (i === q.respostaIndice ? `✓ ${o}` : o)).join(' • ')}
@@ -612,14 +601,14 @@ export default function ProfessorAtividadesPage() {
                   variant="ghost"
                   onClick={() => setDraft(null)}
                   disabled={saving}
-                  className="rounded-xl font-bold text-slate-500"
+                  className="rounded-lg font-medium text-slate-500"
                 >
                   Gerar de novo
                 </Button>
                 <Button
                   onClick={() => void handleSalvarDraft()}
                   disabled={saving || draft.questoes.length === 0}
-                  className="h-12 px-8 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-widest"
+                  className="h-12 px-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm"
                 >
                   {saving ? 'Salvando...' : `Salvar no repositório (${draft.questoes.length})`}
                 </Button>
@@ -631,9 +620,9 @@ export default function ProfessorAtividadesPage() {
 
       {/* ---- Atribuir ---- */}
       <Dialog open={Boolean(assignFor)} onOpenChange={(open) => !open && setAssignFor(null)}>
-        <DialogContent className="sm:max-w-[480px] rounded-[2.5rem] border-none shadow-2xl bg-white">
+        <DialogContent className="sm:max-w-[480px] rounded-xl border-none bg-white">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black text-slate-900">Atribuir &quot;{assignFor?.titulo}&quot;</DialogTitle>
+            <DialogTitle className="text-xl font-semibold text-slate-900">Atribuir &quot;{assignFor?.titulo}&quot;</DialogTitle>
             <DialogDescription className="text-sm text-slate-500">
               Escolha os alunos e (opcional) um prazo de entrega.
             </DialogDescription>
@@ -641,7 +630,7 @@ export default function ProfessorAtividadesPage() {
           <div className="space-y-4">
             <div className="max-h-[240px] overflow-y-auto space-y-1 pr-1">
               {students.map((s) => (
-                <label key={s.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 cursor-pointer">
+                <label key={s.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedAlunos.has(s.id)}
@@ -653,24 +642,24 @@ export default function ProfessorAtividadesPage() {
                         return next
                       })
                     }}
-                    className="h-4 w-4 rounded accent-indigo-600"
+                    className="h-4 w-4 rounded accent-blue-600"
                   />
-                  <span className="text-sm font-bold text-slate-700">{s.full_name}</span>
+                  <span className="text-sm font-medium text-slate-700">{s.full_name}</span>
                 </label>
               ))}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="due-date" className="text-xs font-black uppercase tracking-widest text-slate-500">
+              <Label htmlFor="due-date" className="text-xs font-medium text-slate-500">
                 Prazo (opcional)
               </Label>
-              <Input id="due-date" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="h-11 rounded-xl" />
+              <Input id="due-date" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="h-11 rounded-lg" />
             </div>
           </div>
           <DialogFooter>
             <Button
               onClick={() => void handleAtribuir()}
               disabled={assigning || selectedAlunos.size === 0}
-              className="h-12 px-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-widest"
+              className="h-12 px-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm"
             >
               {assigning ? 'Atribuindo...' : `Atribuir a ${selectedAlunos.size} aluno(s)`}
             </Button>
@@ -680,13 +669,13 @@ export default function ProfessorAtividadesPage() {
 
       {/* ---- Entregas / correção ---- */}
       <Dialog open={Boolean(reviewFor)} onOpenChange={(open) => !open && setReviewFor(null)}>
-        <DialogContent className="sm:max-w-[640px] rounded-[2.5rem] border-none shadow-2xl max-h-[85vh] overflow-y-auto bg-white">
+        <DialogContent className="sm:max-w-[640px] rounded-xl border-none max-h-[85vh] overflow-y-auto bg-white">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black text-slate-900">Entregas — {reviewFor?.titulo}</DialogTitle>
+            <DialogTitle className="text-xl font-semibold text-slate-900">Entregas — {reviewFor?.titulo}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             {reviewFor && atribuicoesDe(reviewFor.id).length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-400 font-medium">Nenhuma atribuição ainda.</p>
+              <p className="py-8 text-center text-sm text-slate-400">Nenhuma atribuição ainda.</p>
             ) : null}
             {reviewFor
               ? atribuicoesDe(reviewFor.id).map((atr) => {
@@ -694,23 +683,23 @@ export default function ProfessorAtividadesPage() {
                   const respostaDe = (qid: number) =>
                     (atr.respostas || []).find((r) => r.id === qid)?.valor as string | undefined
                   return (
-                    <div key={atr.id} className="p-5 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-3">
+                    <div key={atr.id} className="p-5 rounded-lg border border-slate-100 bg-slate-50 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-sm font-black text-slate-800">{studentName(atr.aluno_id)}</p>
+                        <p className="text-sm font-semibold text-slate-800">{studentName(atr.aluno_id)}</p>
                         <div className="flex items-center gap-2">
                           <Badge
                             variant={atr.status === 'corrigida' ? 'success' : atr.status === 'entregue' ? 'warning' : 'secondary'}
-                            className="text-[11px] font-black uppercase"
+                            className="text-xs font-medium"
                           >
                             {atr.status}
                           </Badge>
                           {atr.total_objetivas ? (
-                            <Badge variant="outline" className="text-[11px] font-bold text-slate-500">
+                            <Badge variant="outline" className="text-xs font-medium text-slate-500">
                               {atr.acertos}/{atr.total_objetivas} objetivas
                             </Badge>
                           ) : null}
                           {atr.nota !== null ? (
-                            <Badge variant="outline" className="text-[11px] font-bold text-indigo-600">
+                            <Badge variant="outline" className="text-xs font-medium text-blue-600">
                               Nota {Number(atr.nota).toFixed(1)}
                             </Badge>
                           ) : null}
@@ -722,7 +711,7 @@ export default function ProfessorAtividadesPage() {
                           <button
                             type="button"
                             onClick={() => void toggleReview(atr.id)}
-                            className="text-[11px] font-black uppercase tracking-widest text-indigo-600 hover:text-indigo-800"
+                            className="text-xs font-medium text-blue-600 hover:text-blue-800"
                           >
                             {expandedReview === atr.id ? 'Ocultar respostas' : 'Ver respostas'}
                           </button>
@@ -734,13 +723,13 @@ export default function ProfessorAtividadesPage() {
                                 {(reviewData[atr.id] || []).map((item) => {
                                   const neutra = item.correta === null
                                   return (
-                                    <div key={item.id} className={`rounded-xl border p-3 text-xs ${neutra ? 'border-slate-100 bg-white' : item.correta ? 'border-emerald-100 bg-emerald-50/50' : 'border-rose-100 bg-rose-50/50'}`}>
-                                      <p className="font-bold text-slate-800">{item.id}. {item.enunciado}</p>
+                                    <div key={item.id} className={`rounded-lg border p-3 text-xs ${neutra ? 'border-slate-100 bg-white' : item.correta ? 'border-emerald-100 bg-emerald-50/50' : 'border-rose-100 bg-rose-50/50'}`}>
+                                      <p className="font-medium text-slate-800">{item.id}. {item.enunciado}</p>
                                       <p className={`mt-1 font-semibold ${neutra ? 'text-slate-600' : item.correta ? 'text-emerald-700' : 'text-rose-700'}`}>
-                                        <span className="opacity-60 font-black uppercase tracking-widest mr-1">Marcou:</span>{item.respostaAluno}
+                                        <span className="opacity-60 font-medium mr-1">Marcou:</span>{item.respostaAluno}
                                       </p>
                                       {!item.correta && item.respostaCorreta ? (
-                                        <p className="mt-0.5 font-semibold text-emerald-700"><span className="opacity-60 font-black uppercase tracking-widest mr-1">Correta:</span>{item.respostaCorreta}</p>
+                                        <p className="mt-0.5 font-semibold text-emerald-700"><span className="opacity-60 font-medium mr-1">Correta:</span>{item.respostaCorreta}</p>
                                       ) : null}
                                     </div>
                                   )
@@ -755,8 +744,8 @@ export default function ProfessorAtividadesPage() {
                         <div className="space-y-3 border-t border-slate-200 pt-3">
                           {dissertativas.map((q) => (
                             <div key={q.id} className="space-y-1">
-                              <p className="text-xs font-bold text-slate-500">{q.enunciado}</p>
-                              <p className="text-sm font-medium text-slate-800 bg-white rounded-xl p-3 border border-slate-100">
+                              <p className="text-xs font-medium text-slate-500">{q.enunciado}</p>
+                              <p className="text-sm text-slate-800 bg-white rounded-lg p-3 border border-slate-100">
                                 {respostaDe(q.id) || '(sem resposta)'}
                               </p>
                             </div>
@@ -765,13 +754,13 @@ export default function ProfessorAtividadesPage() {
                             value={feedbacks[atr.id] || ''}
                             onChange={(e) => setFeedbacks((prev) => ({ ...prev, [atr.id]: e.target.value }))}
                             placeholder="Feedback para o aluno (opcional)"
-                            className="rounded-xl min-h-[70px] text-sm"
+                            className="rounded-lg min-h-[70px] text-sm"
                             aria-label={`Feedback para ${studentName(atr.aluno_id)}`}
                           />
                           <Button
                             onClick={() => void handleCorrigir(atr)}
                             disabled={gradingId === atr.id}
-                            className="h-10 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-[11px] uppercase tracking-widest"
+                            className="h-10 px-5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs"
                           >
                             {gradingId === atr.id ? 'Salvando...' : 'Concluir correção'}
                           </Button>
@@ -792,20 +781,20 @@ export default function ProfessorAtividadesPage() {
 
       {/* ---- Confirmar exclusão ---- */}
       <Dialog open={Boolean(confirmDelete)} onOpenChange={(open) => !open && setConfirmDelete(null)}>
-        <DialogContent className="sm:max-w-[420px] rounded-3xl border-none shadow-2xl bg-white">
+        <DialogContent className="sm:max-w-[420px] rounded-xl border-none bg-white">
           <DialogHeader>
-            <DialogTitle className="text-lg font-black text-slate-900">Excluir esta atividade?</DialogTitle>
+            <DialogTitle className="text-lg font-semibold text-slate-900">Excluir esta atividade?</DialogTitle>
             <DialogDescription className="text-sm text-slate-500">
               &quot;{confirmDelete?.titulo}&quot; e todas as atribuições/entregas associadas serão removidas. Esta ação não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="ghost" onClick={() => setConfirmDelete(null)} className="rounded-xl font-bold text-slate-500">
+            <Button variant="ghost" onClick={() => setConfirmDelete(null)} className="rounded-lg font-medium text-slate-500">
               Cancelar
             </Button>
             <Button
               onClick={() => confirmDelete && void handleExcluir(confirmDelete)}
-              className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold"
+              className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium"
             >
               Excluir
             </Button>

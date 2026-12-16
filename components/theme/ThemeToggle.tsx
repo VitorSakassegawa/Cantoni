@@ -28,7 +28,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
       role="radiogroup"
       aria-label="Tema"
       className={cn(
-        'inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white/70 p-1',
+        'inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/70 p-1',
         className
       )}
     >
@@ -45,7 +45,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
             onClick={() => setTheme(value)}
             className={cn(
               'flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-              active && 'bg-blue-600 text-white shadow-sm hover:text-white'
+              active && 'bg-slate-200 text-slate-900'
             )}
           >
             <Icon className="h-4 w-4" />

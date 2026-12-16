@@ -1,9 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
-import { Card, CardContent } from '@/components/ui/card'
+import PageHeader from '@/components/dashboard/PageHeader'
+import Section from '@/components/dashboard/Section'
 import { formatCurrency, formatDateOnly } from '@/lib/utils'
-import { AlertCircle, Calendar, CheckCircle2, DollarSign } from 'lucide-react'
 import PaymentListDisplay from '@/components/dashboard/PaymentListDisplay'
 import WhatsAppLinkButton from '@/components/dashboard/WhatsAppLinkButton'
 import { withEffectivePaymentStatus } from '@/lib/payments'
@@ -12,29 +12,22 @@ import { buildPaymentReminderMessage, buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { PaymentWithEffectiveStatus, StudentPaymentGroup } from '@/lib/dashboard-types'
 
 export default async function PagamentosPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
-
-  const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (prof?.role !== 'professor') redirect('/aluno')
+  if (profile?.role !== 'professor') redirect('/aluno')
 
   const { data: pagamentos } = await supabase
     .from('pagamentos')
-    .select('*, contratos(id, aluno_id, profiles(full_name, email, phone))')
+    .select('id, contrato_id, parcela_num, valor, data_vencimento, data_pagamento, status, mercadopago_status, contratos(id, aluno_id, profiles(full_name, phone))')
     .order('data_vencimento')
 
-  const pagamentosComStatus = ((pagamentos || []) as PaymentWithEffectiveStatus[]).map((payment) =>
+  const pagamentosComStatus = ((pagamentos || []) as unknown as PaymentWithEffectiveStatus[]).map((payment) =>
     withEffectivePaymentStatus(payment as PaymentWithEffectiveStatus)
   ) as PaymentWithEffectiveStatus[]
 
   const atrasados = pagamentosComStatus.filter((payment) => payment.effectiveStatus === 'atrasado')
   const pendentes = pagamentosComStatus.filter((payment) => payment.effectiveStatus === 'pendente')
   const pagos = pagamentosComStatus.filter((payment) => payment.effectiveStatus === 'pago')
-
-  const totalRecebido = pagos.reduce((acc, payment) => acc + payment.valor, 0)
 
   const grouped = pagamentosComStatus.reduce<Record<number, StudentPaymentGroup>>((acc, payment) => {
     const contractId = payment.contrato_id
@@ -111,130 +104,74 @@ export default async function PagamentosPage() {
     .filter((row): row is NonNullable<typeof row> => row !== null)
     .sort((a, b) => b.days - a.days)
 
+  const sum = (payments: PaymentWithEffectiveStatus[]) => payments.reduce((acc, payment) => acc + Number(payment.valor || 0), 0)
+  const invoices = (count: number) => `${count} parcela${count === 1 ? '' : 's'}`
+  const totals = [
+    { label: 'Recebido', value: sum(pagos), detail: invoices(pagos.length), bar: 'bg-blue-600' },
+    { label: 'A vencer', value: sum(pendentes), detail: invoices(pendentes.length), bar: 'bg-slate-300' },
+    { label: 'Em atraso', value: sum(atrasados), detail: invoices(atrasados.length), bar: 'bg-red-500' },
+  ]
+  const grandTotal = totals.reduce((acc, item) => acc + item.value, 0)
+
   return (
-    <div className="space-y-10 pb-20 animate-fade-in">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-black uppercase tracking-widest text-blue-600">
-            <DollarSign className="h-3 w-3" />
-            Gestão estratégica
+    <div className="space-y-6">
+      <PageHeader title="Financeiro" description="Todas as parcelas, por aluno" />
+
+      <section aria-label="Resumo" className="surface p-5 sm:p-6">
+        <dl className="grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-200">
+          {totals.map((item) => (
+            <div key={item.label} className="sm:px-6 sm:first:pl-0 sm:last:pr-0">
+              <dt className="flex items-center gap-2 text-sm text-slate-600">
+                <span className={`h-2 w-2 rounded-full ${item.bar}`} aria-hidden="true" />
+                {item.label}
+              </dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">
+                {formatCurrency(item.value)}
+              </dd>
+              <dd className="text-sm text-slate-500">{item.detail}</dd>
+            </div>
+          ))}
+        </dl>
+        {grandTotal > 0 ? (
+          <div className="mt-6 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+            {totals.map((item) =>
+              item.value > 0 ? (
+                <div key={item.label} className={item.bar} style={{ width: `${(item.value / grandTotal) * 100}%` }} />
+              ) : null
+            )}
           </div>
-          <h1 className="text-4xl font-black tracking-tighter text-slate-900">Fluxo Financeiro</h1>
-          <p className="text-sm font-bold text-slate-400">
-            Resumo consolidado e detalhamento por aluno
-          </p>
-        </div>
-      </div>
+        ) : null}
+      </section>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <Card className="glass-card border-none overflow-hidden group">
-          <CardContent className="p-8">
-            <div className="flex items-start justify-between">
-              <div className="space-y-1">
-                <p className="text-4xl font-black tracking-tighter text-rose-600">
-                  {atrasados.length}
-                </p>
-                <p className="text-xs font-black uppercase tracking-widest text-rose-700">
-                  Faturas em atraso
-                </p>
-              </div>
-              <div className="rounded-2xl bg-rose-50 p-3 text-rose-600">
-                <AlertCircle className="h-5 w-5" />
-              </div>
-            </div>
-            <div className="mt-6 flex items-center justify-between text-[11px] font-bold">
-              <span className="text-slate-400">VALOR TOTAL</span>
-              <span className="text-rose-600">
-                {formatCurrency(atrasados.reduce((acc, payment) => acc + payment.valor, 0))}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card border-none overflow-hidden group">
-          <CardContent className="p-8">
-            <div className="flex items-start justify-between">
-              <div className="space-y-1">
-                <p className="text-4xl font-black tracking-tighter text-amber-600">
-                  {pendentes.length}
-                </p>
-                <p className="text-xs font-black uppercase tracking-widest text-amber-700">
-                  Faturas pendentes
-                </p>
-              </div>
-              <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
-                <Calendar className="h-5 w-5" />
-              </div>
-            </div>
-            <div className="mt-6 flex items-center justify-between text-[11px] font-bold">
-              <span className="text-slate-400">AO VENCER</span>
-              <span className="text-amber-600">
-                {formatCurrency(pendentes.reduce((acc, payment) => acc + payment.valor, 0))}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card border-none overflow-hidden group bg-emerald-50/10">
-          <CardContent className="p-8">
-            <div className="flex items-start justify-between">
-              <div className="space-y-1">
-                <p className="text-4xl font-black tracking-tighter text-emerald-600">
-                  {formatCurrency(totalRecebido)}
-                </p>
-                <p className="text-xs font-black uppercase tracking-widest text-emerald-700">
-                  Total arrecadado
-                </p>
-              </div>
-              <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-600">
-                <CheckCircle2 className="h-5 w-5" />
-              </div>
-            </div>
-            <div className="mt-6 flex items-center justify-between text-[11px] font-bold">
-              <span className="text-slate-400">TRANSAÇÕES PAGAS</span>
-              <span className="text-emerald-600">{pagos.length}</span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {escalationRows.length > 0 && (
-        <Card className="glass-card border-none overflow-hidden">
-          <CardContent className="space-y-4 p-6 sm:p-8">
-            <div>
-              <h2 className="text-lg font-black tracking-tight text-slate-900">Régua de cobrança</h2>
-              <p className="text-xs font-bold text-slate-400">
-                Sugestão de abordagem por tempo de atraso — você revisa a mensagem e envia.
-              </p>
-            </div>
-            <div className="space-y-2">
-              {escalationRows.map((row) => (
-                <div
-                  key={row.id}
-                  className="flex flex-col gap-2 rounded-2xl border border-slate-100 p-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={`shrink-0 rounded-lg border px-2 py-0.5 text-[11px] font-black uppercase tracking-widest ${ESCALATION_META[row.tier].badgeClass}`}>
+      {escalationRows.length > 0 ? (
+        <Section title="Para cobrar">
+          <ul>
+            {escalationRows.map((row) => (
+              <li
+                key={row.id}
+                className="flex flex-col gap-3 border-t border-slate-200 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-900">
+                    {row.studentName}
+                    <span className={`rounded-md border px-2 py-0.5 text-xs font-medium ${ESCALATION_META[row.tier].badgeClass}`}>
                       {ESCALATION_META[row.tier].label}
                     </span>
-                    <div>
-                      <p className="text-sm font-bold text-slate-800">{row.studentName}</p>
-                      <p className="text-xs text-slate-400">
-                        Parcela {row.parcela} · {row.amount} · venceu {row.dueDate} · {row.days} dia{row.days === 1 ? '' : 's'} de atraso
-                      </p>
-                    </div>
-                  </div>
-                  <WhatsAppLinkButton
-                    href={row.href}
-                    label="Cobrar via WhatsApp"
-                    className="h-9 shrink-0 rounded-xl px-3"
-                  />
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    Parcela {row.parcela}, {row.amount}. Venceu em {row.dueDate}, {row.days} dia{row.days === 1 ? '' : 's'}{' '}
+                    de atraso.
+                  </p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                <WhatsAppLinkButton href={row.href} label="Cobrar no WhatsApp" className="shrink-0" />
+              </li>
+            ))}
+          </ul>
+          <p className="border-t border-slate-200 pt-3 text-sm text-slate-500">
+            A mensagem abre pronta no WhatsApp; você revisa antes de enviar.
+          </p>
+        </Section>
+      ) : null}
 
       <PaymentListDisplay groups={sortedGroups} />
     </div>

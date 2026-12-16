@@ -124,7 +124,7 @@ export function buildAttentionCandidate(
     contract.pagamentos?.filter((payment) => getEffectivePaymentStatus(payment) === 'atrasado')
       .length || 0
   if (overduePayments > 0) {
-    reasons.push(`${overduePayments} pagamento(s) em atraso`)
+    reasons.push(`${overduePayments} ${overduePayments === 1 ? 'pagamento' : 'pagamentos'} em atraso`)
     score += 3
   }
 
@@ -135,13 +135,21 @@ export function buildAttentionCandidate(
 
   const daysRemaining = getDaysRemaining(contract.data_fim, now)
   if (daysRemaining !== null && daysRemaining <= 14) {
-    reasons.push(`contrato termina em ${daysRemaining} dia(s)`)
+    const days = Math.abs(daysRemaining)
+    const daysLabel = `${days} ${days === 1 ? 'dia' : 'dias'}`
+    reasons.push(
+      daysRemaining < 0
+        ? `contrato vencido há ${daysLabel}`
+        : daysRemaining === 0
+          ? 'contrato termina hoje'
+          : `contrato termina em ${daysLabel}`
+    )
     score += 2
   }
 
   const streak = contract.profiles?.streak_count ?? 0
   if (streak <= 2) {
-    reasons.push('streak muito baixo')
+    reasons.push('sequência de estudo baixa')
     score += 1
   }
 
@@ -187,10 +195,13 @@ export function buildProfessorNotifications(input: {
   if (input.pendingReschedules > 0) {
     items.push({
       id: 'pending-reschedules',
-      title: 'Solicitações de remarcação aguardando análise',
-      description: `${input.pendingReschedules} aula(s) precisam de aprovação ou nova proposta de horário.`,
+      title: 'Pedidos de remarcação',
+      description:
+        input.pendingReschedules === 1
+          ? '1 aula espera sua aprovação ou um novo horário.'
+          : `${input.pendingReschedules} aulas esperam sua aprovação ou um novo horário.`,
       severity: 'warning',
-      href: '/professor',
+      href: '/professor#remarcacoes',
       actionLabel: 'Revisar',
     })
   }
@@ -198,8 +209,11 @@ export function buildProfessorNotifications(input: {
   if (input.overduePayments > 0) {
     items.push({
       id: 'overdue-payments',
-      title: 'Existem pagamentos em atraso',
-      description: `${input.overduePayments} pagamento(s) exigem contato ou acompanhamento.`,
+      title: 'Pagamentos em atraso',
+      description:
+        input.overduePayments === 1
+          ? '1 parcela vencida para cobrar.'
+          : `${input.overduePayments} parcelas vencidas para cobrar.`,
       severity: 'warning',
       href: '/professor/pagamentos',
       actionLabel: 'Abrir financeiro',
@@ -235,98 +249,6 @@ export function buildProfessorNotifications(input: {
       description: `${input.recentActivityCount} evento(s) recentes estão disponíveis no feed operacional.`,
       severity: 'success',
       href: '/professor#feed-atividade',
-      actionLabel: 'Ver feed',
-    })
-  }
-
-  return items
-}
-
-export function buildStudentNotifications(input: {
-  daysRemaining: number | null
-  hasPendingPayment: boolean
-  hasOverduePayment: boolean
-  hasPendingReschedule: boolean
-  hasUpcomingHomework: boolean
-  upcomingHomeworkLabel?: string | null
-  flashcardsDue: number
-  recentActivityCount: number
-}) {
-  const items: FeedItem[] = []
-
-  if (input.daysRemaining !== null && input.daysRemaining <= 30 && input.daysRemaining >= 0) {
-    items.push({
-      id: 'contract-ending',
-      title: 'Seu contrato está entrando na janela de renovação',
-      description: `Faltam ${input.daysRemaining} dia(s) para o término do contrato atual.`,
-      severity: input.daysRemaining <= 14 ? 'warning' : 'info',
-      href: '/aluno/pagamentos',
-      actionLabel: 'Ver contrato',
-    })
-  }
-
-  if (input.hasOverduePayment) {
-    items.push({
-      id: 'overdue-payment',
-      title: 'Há um pagamento em atraso',
-      description: 'Regularize o financeiro para evitar interrupções e facilitar sua renovação.',
-      severity: 'warning',
-      href: '/aluno/pagamentos',
-      actionLabel: 'Abrir financeiro',
-    })
-  } else if (input.hasPendingPayment) {
-    items.push({
-      id: 'pending-payment',
-      title: 'Você tem um pagamento pendente',
-      description: 'O próximo vencimento já está disponível no portal.',
-      severity: 'info',
-      href: '/aluno/pagamentos',
-      actionLabel: 'Pagar agora',
-    })
-  }
-
-  if (input.hasPendingReschedule) {
-    items.push({
-      id: 'pending-reschedule',
-      title: 'Existe uma remarcação aguardando sua ação',
-      description: 'Abra sua timeline e proponha um novo horário para concluir a remarcação.',
-      severity: 'warning',
-      href: '/aluno/aulas',
-      actionLabel: 'Resolver',
-    })
-  }
-
-  if (input.hasUpcomingHomework) {
-    items.push({
-      id: 'upcoming-homework',
-      title: 'Há homework para sua próxima aula',
-      description: input.upcomingHomeworkLabel
-        ? `Revise e entregue antes da aula: ${input.upcomingHomeworkLabel}`
-        : 'Revise sua tarefa antes do próximo encontro para aproveitar melhor a aula.',
-      severity: 'warning',
-      href: '/aluno/aulas',
-      actionLabel: 'Ver tarefa',
-    })
-  }
-
-  if (input.flashcardsDue > 0) {
-    items.push({
-      id: 'flashcards-due',
-      title: 'Flashcards prontos para a próxima aula',
-      description: `${input.flashcardsDue} flashcard(s) já estão prontos para revisar hoje.`,
-      severity: 'success',
-      href: '/aluno/flashcards',
-      actionLabel: 'Revisar',
-    })
-  }
-
-  if (input.recentActivityCount > 0) {
-    items.push({
-      id: 'recent-activity',
-      title: 'Há atualizações recentes no seu histórico',
-      description: `${input.recentActivityCount} movimentação(ões) novas foram registradas no seu portal.`,
-      severity: 'info',
-      href: '/aluno#historico-recente',
       actionLabel: 'Ver feed',
     })
   }

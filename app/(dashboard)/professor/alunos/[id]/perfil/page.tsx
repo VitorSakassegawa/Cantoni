@@ -1,10 +1,11 @@
 'use client'
 export const dynamic = 'force-dynamic'
 
+import PageHeader from '@/components/dashboard/PageHeader'
 import { use, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Badge } from '@/components/ui/badge'
+
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -101,30 +102,16 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
 
   return (
     <div className="max-w-3xl mx-auto space-y-10 pb-20 animate-fade-in">
-      <Link href={`/professor/alunos/${id}`} className="flex min-h-6 items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-black text-xs uppercase tracking-widest group">
-        <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        Voltar para Detalhes
+      <Link href={`/professor/alunos/${id}`} className="flex min-h-6 items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors font-medium text-xs group">
+        <ChevronLeft className="w-4 h-4 transition-transform" />
+        Voltar para o aluno
       </Link>
 
-      <div className="flex flex-col md:flex-row items-center gap-8 pb-10 border-b border-blue-100/50">
-        <div className="relative group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-[2.5rem] blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200" />
-          <div className="relative w-32 h-32 rounded-[2.5rem] lms-gradient flex items-center justify-center text-white text-5xl font-black shadow-2xl shadow-blue-500/20">
-            {profile?.full_name?.charAt(0)}
-          </div>
-        </div>
-        <div className="text-center md:text-left space-y-2">
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter">{profile?.full_name}</h1>
-          <div className="flex flex-wrap justify-center md:justify-start gap-3">
-            <Badge className="bg-blue-900 text-white border-none px-3 py-1 text-xs font-black uppercase tracking-widest">Aluno</Badge>
-            <Badge variant="outline" className="border-blue-100 text-blue-600 px-3 py-1 text-xs font-black uppercase tracking-widest bg-blue-50/50">Editando Perfil</Badge>
-          </div>
-        </div>
-      </div>
+      <PageHeader title={profile?.full_name || 'Aluno'} description="Editar dados cadastrais" />
 
-      <Card className="glass-card border-none overflow-hidden hover:translate-y-0 hover:shadow-2xl">
-        <CardHeader className="pb-6 bg-slate-50/50 border-b border-slate-100/50">
-          <CardTitle className="text-xs font-black text-blue-600 flex items-center gap-2 uppercase tracking-[0.2em]">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
             Informações Cadastrais
           </CardTitle>
         </CardHeader>
@@ -132,71 +119,70 @@ export default function ProfessorEditAlunoPage({ params }: { params: Promise<{ i
           <form onSubmit={handleUpdate} className="space-y-10">
             <div className="grid gap-8 sm:grid-cols-2">
               <div className="space-y-2.5">
-                <Label htmlFor="idp-nome" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nome Completo</Label>
+                <Label htmlFor="idp-nome" className="text-sm font-medium text-slate-700">Nome Completo</Label>
                 <div className="relative group/input">
                   <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
-                  <Input className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" id="idp-nome" value={profile?.full_name || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), full_name: e.target.value }))} required />
+                  <Input className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900" id="idp-nome" value={profile?.full_name || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), full_name: e.target.value }))} required />
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-nivel" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Nível de Inglês</Label>
+                <Label htmlFor="idp-nivel" className="text-sm font-medium text-slate-700">Nível de Inglês</Label>
                 <div className="relative group/input">
                   <GraduationCap className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
-                  <Input className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" id="idp-nivel" value={profile?.nivel || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), nivel: e.target.value }))} />
+                  <Input className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900" id="idp-nivel" value={profile?.nivel || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), nivel: e.target.value }))} />
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-cpf" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">CPF para Contrato</Label>
+                <Label htmlFor="idp-cpf" className="text-sm font-medium text-slate-700">CPF para Contrato</Label>
                 <div className="relative group/input">
                   <Fingerprint className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
-                  <Input className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" placeholder="000.000.000-00" id="idp-cpf" value={profile?.cpf || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), cpf: maskCPF(e.target.value) }))} />
+                  <Input className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900" placeholder="000.000.000-00" id="idp-cpf" value={profile?.cpf || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), cpf: maskCPF(e.target.value) }))} />
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-phone" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">WhatsApp Celular</Label>
+                <Label htmlFor="idp-phone" className="text-sm font-medium text-slate-700">WhatsApp Celular</Label>
                 <div className="relative group/input">
                   <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
-                  <Input className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" placeholder="(00) 00000-0000" id="idp-phone" value={profile?.phone || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), phone: maskPhone(e.target.value) }))} />
+                  <Input className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900" placeholder="(00) 00000-0000" id="idp-phone" value={profile?.phone || ''} onChange={(e) => setProfile((current) => ({ ...(current || { id }), phone: maskPhone(e.target.value) }))} />
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-birth" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Data de Nascimento</Label>
+                <Label htmlFor="idp-birth" className="text-sm font-medium text-slate-700">Data de Nascimento</Label>
                 <div className="relative group/input">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
-                  <Input type="text" className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" placeholder="DD/MM/AAAA" id="idp-birth" value={birthDateDisplay} onChange={(e) => setBirthDateDisplay(maskDate(e.target.value))} />
+                  <Input type="text" className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900" placeholder="DD/MM/AAAA" id="idp-birth" value={birthDateDisplay} onChange={(e) => setBirthDateDisplay(maskDate(e.target.value))} />
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <Label htmlFor="idp-matricula" className="text-xs font-black uppercase text-slate-400 pl-1 tracking-[0.15em]">Data de Matrícula</Label>
+                <Label htmlFor="idp-matricula" className="text-sm font-medium text-slate-700">Data de Matrícula</Label>
                 <div className="relative group/input">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within/input:text-blue-500 transition-colors" />
-                  <Input type="text" className="pl-12 h-14 rounded-2xl bg-slate-50 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-900" placeholder="DD/MM/AAAA" id="idp-matricula" value={inscricaoDateDisplay} onChange={(e) => setInscricaoDateDisplay(maskDate(e.target.value))} />
+                  <Input type="text" className="pl-12 h-11 rounded-lg border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-colors font-medium text-slate-900" placeholder="DD/MM/AAAA" id="idp-matricula" value={inscricaoDateDisplay} onChange={(e) => setInscricaoDateDisplay(maskDate(e.target.value))} />
                 </div>
               </div>
             </div>
 
             <div className="pt-6 flex justify-end items-center gap-6">
-              <Button type="submit" disabled={saving} className="h-14 px-10 rounded-2xl lms-gradient text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50">
-                {saving ? 'PROCESSANDO...' : 'SALVAR ALTERAÇÕES'}
+              <Button type="submit" disabled={saving} className="h-11 px-10 rounded-lg lms-gradient text-white font-medium text-sm transition-all disabled:opacity-50">
+                {saving ? 'Salvando...' : 'Salvar alterações'}
               </Button>
             </div>
           </form>
         </CardContent>
       </Card>
 
-      <div className="bg-blue-50/50 border border-blue-100 rounded-[2rem] p-8 flex items-start gap-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl -mr-16 -mt-16" />
-        <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+      <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-8 flex items-start gap-6 relative overflow-hidden">
+        <div className="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
           <AlertCircle className="w-6 h-6" />
         </div>
         <div className="space-y-1">
-          <p className="font-black text-blue-900 text-sm uppercase tracking-tight">Gestão do Aluno</p>
-          <p className="text-xs text-blue-800 font-medium leading-relaxed">
+          <p className="font-medium text-blue-900 text-sm">Gestão do Aluno</p>
+          <p className="text-xs text-blue-800 leading-relaxed">
             Como professor, você tem autonomia para atualizar os dados cadastrais e o nível do aluno. Isso garante que contratos e certificados sejam emitidos corretamente.
           </p>
         </div>

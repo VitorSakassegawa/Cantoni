@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { getMercadoPagoStatusCopy } from '@/lib/payments'
 import { formatCurrency, formatDateOnly } from '@/lib/utils'
-import { AlertCircle, Calendar, CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { StudentPaymentGroup } from '@/lib/dashboard-types'
 import WhatsAppLinkButton from '@/components/dashboard/WhatsAppLinkButton'
 import ManualPaymentButton from '@/components/dashboard/ManualPaymentButton'
@@ -34,6 +34,12 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
     return true
   })
 
+  const filters = [
+    { key: 'todos' as const, label: 'Todos', count: groups.length },
+    { key: 'em_dia' as const, label: 'Em dia', count: groups.filter((group) => group.status === 'Em dia').length },
+    { key: 'atrasado' as const, label: 'Atrasados', count: groups.filter((group) => group.status === 'Atrasado').length },
+  ]
+
   const visibleGroups = filteredGroups.slice(0, visibleCount)
   const hiddenCount = filteredGroups.length - visibleGroups.length
 
@@ -62,149 +68,78 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
   }
 
   return (
-    <div className="space-y-6">
-      <div className="w-fit rounded-2xl bg-slate-100 p-1">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            aria-pressed={filter === 'todos'}
-            onClick={() => setFilter('todos')}
-            className={`rounded-xl px-4 py-2 text-xs font-black uppercase tracking-[0.1em] transition-all ${
-              filter === 'todos'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-slate-400 hover:text-slate-600'
-            }`}
-          >
-            Todos ({groups.length})
-          </button>
-          <button
-            type="button"
-            aria-pressed={filter === 'em_dia'}
-            onClick={() => setFilter('em_dia')}
-            className={`rounded-xl px-4 py-2 text-xs font-black uppercase tracking-[0.1em] transition-all ${
-              filter === 'em_dia'
-                ? 'bg-white text-emerald-600 shadow-sm'
-                : 'text-slate-400 hover:text-slate-600'
-            }`}
-          >
-            Em dia ({groups.filter((group) => group.status === 'Em dia').length})
-          </button>
-          <button
-            type="button"
-            aria-pressed={filter === 'atrasado'}
-            onClick={() => setFilter('atrasado')}
-            className={`rounded-xl px-4 py-2 text-xs font-black uppercase tracking-[0.1em] transition-all ${
-              filter === 'atrasado'
-                ? 'bg-white text-rose-600 shadow-sm'
-                : 'text-slate-400 hover:text-slate-600'
-            }`}
-          >
-            Atrasados ({groups.filter((group) => group.status === 'Atrasado').length})
-          </button>
+    <section aria-label="Parcelas por aluno" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-slate-900">Por aluno</h2>
+        <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
+          {filters.map(({ key, label, count }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+              className={`h-8 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                filter === key ? 'bg-white font-medium text-slate-900' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {label} ({count})
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="grid gap-4">
+      <div className="divide-y divide-slate-200 overflow-hidden surface">
+        {visibleGroups.length === 0 ? (
+          <p className="px-6 py-8 text-sm text-slate-600">Nenhum aluno neste filtro.</p>
+        ) : null}
         {visibleGroups.map((group) => {
           const whatsappHref = getWhatsAppHref(group)
+          const expanded = expandedId === group.contratoId
+          const panelId = `parcelas-${group.contratoId}`
 
           return (
-            <div
-              key={group.contratoId}
-              className="group overflow-hidden rounded-[2rem] border border-slate-100 bg-white transition-all hover:shadow-xl hover:shadow-blue-900/5"
-            >
-              <div
-                role="button"
-                tabIndex={0}
-                aria-expanded={expandedId === group.contratoId}
-                onClick={() => toggleExpand(group.contratoId)}
-                onKeyDown={(event) => {
-                  if (event.target !== event.currentTarget) return
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    toggleExpand(group.contratoId)
-                  }
-                }}
-                className="cursor-pointer p-6 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
-              >
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex items-center gap-6">
-                    <div
-                      className={`rounded-2xl p-4 transition-all ${
-                        expandedId === group.contratoId
-                          ? 'rotate-180 bg-blue-600 text-white'
-                          : 'bg-slate-50 text-slate-400 group-hover:bg-white'
-                      }`}
-                    >
-                      {expandedId === group.contratoId ? (
-                        <ChevronDown className="h-5 w-5" />
-                      ) : (
-                        <ChevronRight className="h-5 w-5" />
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-black uppercase tracking-tight text-slate-900">
-                        {group.studentName}
-                      </h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant="outline"
-                          className="border-slate-200 text-[11px] font-black uppercase tracking-widest text-slate-400"
-                        >
-                          {group.paidCount}/{group.totalCount} parcelas pagas
-                        </Badge>
-                        <Badge
-                          variant="outline"
-                          className={`text-[11px] font-black uppercase tracking-widest ${
-                            group.status === 'Atrasado'
-                              ? 'border-rose-200 bg-rose-50 text-rose-600'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-600'
-                          }`}
-                        >
-                          {group.status}
-                        </Badge>
-                      </div>
-                      <div className="mt-3">
-                        <WhatsAppLinkButton
-                          href={whatsappHref}
-                          label="Cobrar no WhatsApp"
-                          className="h-9 rounded-xl px-3"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4 lg:min-w-[340px] lg:grid-cols-3">
-                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                      <p className="text-xs font-black uppercase tracking-widest text-slate-400">
-                        Total
-                      </p>
-                      <p className="mt-1 text-sm font-black text-slate-900">
-                        {formatCurrency(group.totalValue)}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl bg-amber-50 px-4 py-3">
-                      <p className="text-xs font-black uppercase tracking-widest text-amber-500">
-                        Em aberto
-                      </p>
-                      <p className="mt-1 text-sm font-black text-amber-700">
-                        {formatCurrency(group.openValue)}
-                      </p>
-                    </div>
-                    <div className="col-span-2 rounded-2xl bg-blue-50 px-4 py-3 lg:col-span-1">
-                      <p className="text-xs font-black uppercase tracking-widest text-blue-500">
-                        Contrato
-                      </p>
-                      <p className="mt-1 text-sm font-black text-blue-700">#{group.contratoId}</p>
-                    </div>
-                  </div>
+            <div key={group.contratoId}>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pr-4 transition-colors hover:bg-slate-50">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panelId}
+                  onClick={() => toggleExpand(group.contratoId)}
+                  className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+                >
+                  <ChevronRight
+                    className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${expanded ? 'rotate-90' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-slate-900">{group.studentName}</span>
+                    <span className="block text-sm text-slate-500">
+                      {group.paidCount} de {group.totalCount} pagas, contrato {group.contratoId}
+                    </span>
+                  </span>
+                  <span className="hidden w-32 shrink-0 text-right text-sm tabular-nums sm:block">
+                    <span className="block text-slate-900">{formatCurrency(group.openValue)}</span>
+                    <span className="block text-slate-500">em aberto</span>
+                  </span>
+                  <span className="hidden w-32 shrink-0 text-right text-sm tabular-nums lg:block">
+                    <span className="block text-slate-900">{formatCurrency(group.totalValue)}</span>
+                    <span className="block text-slate-500">total</span>
+                  </span>
+                  <span className="w-20 shrink-0 text-right">
+                    <Badge variant={group.status === 'Atrasado' ? 'destructive' : 'success'}>{group.status}</Badge>
+                  </span>
+                </button>
+                <div className="hidden w-36 justify-end md:flex">
+                  <WhatsAppLinkButton href={whatsappHref} label="WhatsApp" />
                 </div>
               </div>
 
-              {expandedId === group.contratoId ? (
-                <div className="animate-in slide-in-from-top-4 border-t border-slate-50 bg-slate-50/30 p-8 duration-300">
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+              {expanded ? (
+                <div id={panelId} className="border-t border-slate-200 px-4 py-5 md:px-6">
+                  <div className="mb-4 md:hidden">
+                    <WhatsAppLinkButton href={whatsappHref} label="Cobrar no WhatsApp" />
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {group.installments.map((installment) => {
                       const processorCopy = getMercadoPagoStatusCopy(
                         installment.mercadopago_status || null
@@ -213,57 +148,35 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
                       return (
                         <div
                           key={installment.id}
-                          className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:shadow-md"
+                          className="rounded-lg border border-slate-200 p-4"
                         >
-                          <div className="mb-4 flex items-start justify-between">
-                            <span className="text-xs font-black uppercase tracking-widest text-slate-400">
-                              Parcela {installment.parcela_num}/{group.totalCount}
-                            </span>
-                            <div
-                              className={`rounded-lg p-1.5 ${
-                                installment.status === 'pago'
-                                  ? 'bg-emerald-50 text-emerald-600'
-                                  : installment.status === 'atrasado'
-                                    ? 'bg-rose-50 text-rose-600'
-                                    : 'bg-amber-50 text-amber-600'
-                              }`}
-                            >
-                              {installment.status === 'pago' ? (
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                              ) : installment.status === 'atrasado' ? (
-                                <AlertCircle className="h-3.5 w-3.5" />
-                              ) : (
-                                <Calendar className="h-3.5 w-3.5" />
-                              )}
-                            </div>
-                          </div>
-
-                          <p className="text-xl font-black leading-none text-slate-900">
-                            {formatCurrency(installment.valor)}
-                          </p>
-                          <div className="mt-4 flex items-center justify-between border-t border-slate-50 pt-4">
+                          <div className="flex items-start justify-between gap-3">
                             <div>
-                              <p className="text-[11px] font-black uppercase tracking-tight text-slate-400">
-                                Vencimento
+                              <p className="text-sm text-slate-500">
+                                Parcela {installment.parcela_num} de {group.totalCount}
                               </p>
-                              <p className="text-xs font-bold text-slate-700">
-                                {formatDateOnly(installment.data_vencimento)}
+                              <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
+                                {formatCurrency(installment.valor)}
+                              </p>
+                              <p className="text-sm text-slate-600">
+                                Vencimento {formatDateOnly(installment.data_vencimento)}
                               </p>
                             </div>
                             <Badge
-                              className={`border-none px-2 py-0.5 text-[11px] font-black uppercase tracking-widest ${
+                              className="capitalize"
+                              variant={
                                 installment.status === 'pago'
-                                  ? 'bg-emerald-700 text-white'
+                                  ? 'success'
                                   : installment.status === 'atrasado'
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-amber-700 text-white'
-                              }`}
+                                    ? 'destructive'
+                                    : 'warning'
+                              }
                             >
                               {installment.status}
                             </Badge>
                           </div>
                           {processorCopy && installment.status !== 'pago' ? (
-                            <p className="mt-3 text-xs font-bold leading-relaxed text-slate-400">
+                            <p className="mt-3 text-xs font-medium leading-relaxed text-slate-400">
                               {processorCopy.shortLabel}. {processorCopy.detail}
                             </p>
                           ) : null}
@@ -299,12 +212,12 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
           <button
             type="button"
             onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-            className="inline-flex h-11 items-center rounded-2xl border-2 border-slate-100 bg-white px-6 text-xs font-black uppercase tracking-widest text-slate-600 transition-colors hover:bg-slate-50"
+            className="inline-flex h-11 items-center rounded-lg border border-slate-100 bg-white px-6 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
           >
             Mostrar mais {Math.min(PAGE_SIZE, hiddenCount)} de {hiddenCount}
           </button>
         </div>
       ) : null}
-    </div>
+    </section>
   )
 }

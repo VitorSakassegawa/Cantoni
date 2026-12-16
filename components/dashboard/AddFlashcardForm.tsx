@@ -35,7 +35,7 @@ export default function AddFlashcardForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
-        <label htmlFor="flashcard-word" className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
+        <label htmlFor="flashcard-word" className="ml-1 text-xs font-medium text-slate-400">
           Palavra ou Expressão
         </label>
         <div className="relative">
@@ -46,14 +46,14 @@ export default function AddFlashcardForm() {
             value={word}
             onChange={(event) => setWord(event.target.value)}
             placeholder="Ex: Overwhelmed"
-            className="h-12 rounded-xl border-none bg-slate-50 pl-10 font-bold placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/20"
+            className="h-12 rounded-lg border-none bg-slate-50 pl-10 font-medium placeholder:text-slate-300 focus:ring-2 focus:ring-blue-500/20"
           />
           <Languages className="absolute top-4 left-3.5 h-4 w-4 text-slate-400" />
         </div>
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="flashcard-translation" className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
+        <label htmlFor="flashcard-translation" className="ml-1 text-xs font-medium text-slate-400">
           Tradução
         </label>
         <div className="relative">
@@ -64,14 +64,14 @@ export default function AddFlashcardForm() {
             value={translation}
             onChange={(event) => setTranslation(event.target.value)}
             placeholder="Ex: Sobrecarregado"
-            className="h-12 rounded-xl border-none bg-slate-50 pl-10 font-bold placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/20"
+            className="h-12 rounded-lg border-none bg-slate-50 pl-10 font-medium placeholder:text-slate-300 focus:ring-2 focus:ring-blue-500/20"
           />
           <Languages className="absolute top-4 left-3.5 h-4 w-4 text-slate-400" />
         </div>
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="flashcard-example" className="ml-1 text-xs font-black uppercase tracking-widest text-slate-400">
+        <label htmlFor="flashcard-example" className="ml-1 text-xs font-medium text-slate-400">
           Exemplo de Uso (Opcional)
         </label>
         <Input
@@ -80,17 +80,17 @@ export default function AddFlashcardForm() {
           value={example}
           onChange={(event) => setExample(event.target.value)}
           placeholder="Ex: I feel overwhelmed with work today."
-          className="h-12 rounded-xl border-none bg-slate-50 font-bold placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/20"
+          className="h-12 rounded-lg border-none bg-slate-50 font-medium placeholder:text-slate-300 focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
       <Button
         type="submit"
         disabled={loading}
-        className="mt-4 flex h-14 w-full items-center gap-2 rounded-2xl bg-indigo-600 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-indigo-600/20 transition-all hover:bg-indigo-700 hover:shadow-xl"
+        className="mt-4 flex h-11 w-full items-center gap-2 rounded-lg bg-blue-600 text-sm font-medium text-white transition-colors hover:bg-blue-700"
       >
         <Plus className="h-4 w-4" />
-        {loading ? 'SALVANDO...' : 'SALVAR NO BANCO'}
+        {loading ? 'Salvando...' : 'Salvar palavra'}
       </Button>
     </form>
   )

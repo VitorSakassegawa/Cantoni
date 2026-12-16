@@ -1,52 +1,25 @@
+import PageHeader from '@/components/dashboard/PageHeader'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import ManualCronCard from '@/components/dashboard/ManualCronCard'
 
 export default async function ProfessorCronPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect('/login')
-  }
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const { user, profile } = await getSession()
+  if (!user) redirect('/login')
   if (profile?.role !== 'professor') {
     redirect('/aluno')
   }
 
   return (
     <div className="space-y-8">
-      <section className="rounded-[2.5rem] border border-white/30 bg-white/80 p-8 shadow-2xl shadow-blue-900/5 backdrop-blur">
-        <div className="max-w-4xl space-y-4">
-          <p className="text-xs font-black uppercase tracking-[0.24em] text-blue-500">Operações manuais</p>
-          <h1 className="text-4xl font-black tracking-tighter text-slate-900">Central de Rotinas</h1>
-          <p className="text-sm font-medium leading-7 text-slate-600">
-            Esta área concentra as rotinas administrativas que antes poderiam rodar automaticamente.
-            No plano Hobby da Vercel, cron jobs só podem executar uma vez por dia e ainda sem precisão
-            fina de horário. Por isso, mantivemos automático apenas o financeiro diário e trouxemos os
-            demais gatilhos para execução manual segura pelo professor.
-          </p>
-          <div className="rounded-[1.75rem] border border-amber-200 bg-amber-50/90 p-5">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">Limitações do plano Hobby</p>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              <div className="rounded-2xl border border-amber-100 bg-white/70 px-4 py-3 text-sm font-semibold text-slate-700">
-                A Vercel Hobby só aceita cron automático com execução diária.
-              </div>
-              <div className="rounded-2xl border border-amber-100 bg-white/70 px-4 py-3 text-sm font-semibold text-slate-700">
-                A invocação não tem precisão garantida: um horário configurado pode rodar em qualquer momento daquela hora.
-              </div>
-              <div className="rounded-2xl border border-amber-100 bg-white/70 px-4 py-3 text-sm font-semibold text-slate-700">
-                Por isso, lembretes e transcripts ficam manuais, e só o financeiro atrasado segue automático.
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHeader title="Rotinas" description="Tarefas que você pode rodar quando precisar" />
 
-      <div className="space-y-6">
+      <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+        No plano atual da Vercel, só uma rotina por dia roda sozinha, sem horário exato. Por isso, apenas a marcação de
+        pagamentos atrasados é automática; lembretes e transcrições dependem de você.
+      </p>
+
+      <div className="divide-y divide-slate-200 surface">
         <ManualCronCard
           label="Financeiro"
           title="Marcar pagamentos atrasados"
