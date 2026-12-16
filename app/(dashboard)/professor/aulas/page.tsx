@@ -117,7 +117,11 @@ export default async function ProfessorAulasPage({ searchParams }: PageProps) {
           <div className="border-b border-slate-100 px-6 py-6">
             <ManualTranscriptImportButton />
           </div>
-          <AulasTimeline aulas={aulasComAnexosAssinados || []} isProfessor={true} />
+          <AulasTimeline
+            aulas={aulasComAnexosAssinados || []}
+            isProfessor={true}
+            defaultFilter={resolvedParams.grupo === 'aguardando' ? 'awaiting' : 'upcoming'}
+          />
         </CardContent>
       </Card>
       

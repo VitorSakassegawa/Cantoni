@@ -31,6 +31,7 @@ import {
 } from '@/lib/insights'
 import { withEffectivePaymentStatus } from '@/lib/payments'
 import { createServiceClient } from '@/lib/supabase/server'
+import { isAwaitingCompletion } from '@/lib/lesson-reschedule'
 import { getSession } from '@/lib/supabase/session'
 import { cn, formatCurrency, formatDateTime } from '@/lib/utils'
 import type {
@@ -111,6 +112,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
     { data: rawSolicitacoes },
     { data: remarcacoesMes },
     { data: recentActivity },
+    { data: openPastLessons },
   ] = await Promise.all([
     // The whole week, only for active contracts
     supabase
@@ -145,6 +147,13 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
       .select('id, title, description, severity, target_user_id, created_at')
       .order('created_at', { ascending: false })
       .limit(20),
+    // Same scope as the Aulas page, where the notice leads.
+    supabase
+      .from('aulas')
+      .select('status, data_hora, duracao_minutos, contratos!inner(status)')
+      .eq('contratos.status', 'ativo')
+      .in('status', ['agendada', 'confirmada'])
+      .lte('data_hora', today.toISOString()),
   ])
 
   const lessonSchedule = (aulasSemana as unknown as ProfessorLessonScheduleItem[] | null | undefined) || []
@@ -225,6 +234,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
 
   const professorNotifications = buildProfessorNotifications({
     pendingReschedules: solicitacoesRemarcacao.length,
+    lessonsAwaitingCompletion: (openPastLessons ?? []).filter((lesson) => isAwaitingCompletion(lesson, today)).length,
     overduePayments: pagamentosAtrasados.length,
     renewalsSoon: renewalCandidates,
     attentionStudents: attentionCandidates,
@@ -243,7 +253,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
 
   // Renewals, students at risk and recent activity have their own lists further down.
   const openTasks = professorNotifications.filter((item) =>
-    ['pending-reschedules', 'overdue-payments'].includes(item.id)
+    ['pending-reschedules', 'lessons-awaiting-completion', 'overdue-payments'].includes(item.id)
   )
   const financeAlerts = activeContracts.flatMap((contrato) => {
     const overdue = contrato.pagamentos?.some(
