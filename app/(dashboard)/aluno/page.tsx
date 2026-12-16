@@ -11,7 +11,9 @@ import { Button } from '@/components/ui/button'
 import { SAO_PAULO_TIME_ZONE, toSaoPauloDateString, todayInSaoPaulo } from '@/lib/dates'
 import { getDaysRemaining, type FeedItem } from '@/lib/insights'
 import { getMercadoPagoStatusCopy, hasUsablePix, withEffectivePaymentStatus } from '@/lib/payments'
+import { stripTeacherOnlySections } from '@/lib/lesson-summary-filter'
 import { getStreakSummary } from '@/lib/streak-utils'
+import { createServiceClient } from '@/lib/supabase/server'
 import { getSession } from '@/lib/supabase/session'
 import { formatCurrency, formatDateOnly, formatDateTime } from '@/lib/utils'
 import type {
@@ -60,6 +62,9 @@ export default async function AlunoDashboard() {
   const contrato = contratosVigentes.find((item) => item.status === 'ativo') || contratosVigentes[0] || null
   const contratoIds = contratosVigentes.map((item) => item.id)
   const now = new Date().toISOString()
+  // AI summaries hold teacher-only sections, so only the server can read them. The
+  // contract ids above were read with the student's own session.
+  const serviceSupabase = await createServiceClient()
 
   const [
     { data: proximaAula },
@@ -72,7 +77,7 @@ export default async function AlunoDashboard() {
   ] = await Promise.all([
     supabase
       .from('aulas')
-      .select('*')
+      .select('id, data_hora, duracao_minutos, meet_link, homework, homework_completed')
       .in('contrato_id', contratoIds.length > 0 ? contratoIds : [-1])
       .in('status', ['agendada', 'confirmada'])
       .gte('data_hora', now)
@@ -99,7 +104,7 @@ export default async function AlunoDashboard() {
       .or(`target_user_id.eq.${user.id},actor_user_id.eq.${user.id}`)
       .order('created_at', { ascending: false })
       .limit(5),
-    supabase
+    serviceSupabase
       .from('aulas')
       .select('id, data_hora, ai_summary_pt, vocabulary_json')
       .in('contrato_id', contratoIds.length > 0 ? contratoIds : [-1])
@@ -323,7 +328,7 @@ export default async function AlunoDashboard() {
           {lastLesson?.ai_summary_pt ? (
             <div className="space-y-3 border-t border-slate-200 pt-3 text-sm">
               <p className="text-slate-500">{capitalize(longDate.format(new Date(lastLesson.data_hora)))}</p>
-              <p className="max-w-prose leading-relaxed text-slate-600">{summaryPreview(lastLesson.ai_summary_pt)}</p>
+              <p className="max-w-prose leading-relaxed text-slate-600">{summaryPreview(stripTeacherOnlySections(lastLesson.ai_summary_pt))}</p>
               {lastVocabulary.length > 0 ? (
                 <p className="text-slate-600">
                   Palavras novas: <span className="text-slate-900">{lastVocabulary.join(', ')}</span>

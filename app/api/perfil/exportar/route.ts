@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { resolveCpf } from '@/lib/cpf-security'
 import { todayInSaoPaulo } from '@/lib/dates'
 import { stripTeacherOnlySections } from '@/lib/lesson-summary-filter'
@@ -8,8 +8,10 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Data portability (LGPD art. 18, V): the signed-in user downloads a copy of
- * their own data. Every query runs with the user's own session, so row-level
- * security guarantees nothing belonging to anyone else can be included.
+ * their own data. Queries run with the user's own session, so row-level security
+ * guarantees nothing belonging to anyone else can be included. The exception is
+ * the lessons: their summaries are only readable by the server, so that query uses
+ * the service role, limited to the contracts found with the user's session.
  */
 export async function GET() {
   const supabase = await createClient()
@@ -37,12 +39,13 @@ export async function GET() {
     .eq('aluno_id', user.id)
 
   const contratoIds = (contratos || []).map((contrato) => contrato.id)
+  const serviceSupabase = await createServiceClient()
   const noContracts = contratoIds.length === 0
 
   const [aulas, pagamentos, flashcards, nivelamentos, documentos, avaliacoes, remarcacoes] = await Promise.all([
     noContracts
       ? { data: [] }
-      : supabase
+      : serviceSupabase
           .from('aulas')
           .select(
             'id, contrato_id, data_hora, duracao_minutos, status, ai_summary_pt, ai_summary_en, homework, homework_completed, homework_due_date'

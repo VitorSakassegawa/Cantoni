@@ -133,7 +133,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
       .order('created_at', { ascending: false }),
     supabase
       .from('aulas')
-      .select('*, contratos!inner(aluno_id, profiles(full_name))')
+      .select('id, status, data_hora, data_hora_solicitada, contratos!inner(aluno_id, profiles(full_name))')
       .eq('status', 'pendente_remarcacao'),
     serviceSupabase
       .from('remarcacoes_mes')
@@ -169,7 +169,7 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
     .reduce((acc, payment) => acc + Number(payment.valor || 0), 0)
 
   const activeContracts = (alunosAtivos as ProfessorContractSummary[] | null | undefined) || []
-  const solicitacoesRemarcacao = ((rawSolicitacoes as ProfessorRescheduleRequest[] | null | undefined) || []).sort((a, b) => {
+  const solicitacoesRemarcacao = ((rawSolicitacoes as unknown as ProfessorRescheduleRequest[] | null | undefined) || []).sort((a, b) => {
     // Priority: with date first
     if (a.data_hora_solicitada && !b.data_hora_solicitada) return -1
     if (!a.data_hora_solicitada && b.data_hora_solicitada) return 1

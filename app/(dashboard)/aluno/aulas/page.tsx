@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import AulasTimeline from '@/components/dashboard/AulasTimeline'
 import { getStudentRemarkBlockReason } from '@/lib/insights'
 import { createServiceClient } from '@/lib/supabase/server'
+import { toLessonListItem } from '@/lib/lesson-list'
 import { hydrateHomeworkAttachmentUrls } from '@/lib/homework-storage'
 import type { TimelineAula } from '@/lib/dashboard-types'
 import { formatDateOnly } from '@/lib/utils'
@@ -76,14 +77,16 @@ export default async function AlunoAulasPage() {
   const currentMonthlyAvailable =
     typeof currentMonthlyLimit === 'number' ? Math.max(0, currentMonthlyLimit - currentMonthlyReschedules) : 0
 
-  const { data: aulas } = await supabase
+  // Service role: the notes and summaries are not readable with the student's session.
+  // The contract ids above are the student's own; toLessonListItem drops the hidden text.
+  const { data: aulas } = await serviceSupabase
     .from('aulas')
     .select('*')
     .in('contrato_id', contratoIds)
     .order('data_hora', { ascending: true })
 
   const aulasComRegras: TimelineAula[] = (aulas as TimelineAula[] | null | undefined || []).map((lesson) => ({
-    ...lesson,
+    ...toLessonListItem(lesson),
     remarkBlockReason: getStudentRemarkBlockReason({
       status: lesson.status,
       hasRequestedDate: Boolean(lesson.data_hora_solicitada),

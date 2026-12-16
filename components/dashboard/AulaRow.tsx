@@ -10,14 +10,11 @@ import type { StatusAula } from '@/lib/types'
 import type { TimelineAula } from '@/lib/dashboard-types'
 import { Video, RotateCcw, X, Settings2, Upload, FileCheck, ExternalLink, Paperclip, Clock, ChevronDown, ChevronUp, NotebookText, FileText } from 'lucide-react'
 
+import LessonSummary from './LessonSummary'
 import ManageAulaModal from './ManageAulaModal'
 import RescheduleCalendar from './RescheduleCalendar'
 import ReviewRescheduleModal from './ReviewRescheduleModal'
 import { uploadHomeworkImage } from '@/lib/actions/homework'
-import ReactMarkdown from '@/components/ui/markdown'
-import remarkGfm from 'remark-gfm'
-import { extractVisibleLessonNotes } from '@/lib/lesson-notes'
-import { stripTeacherOnlySections } from '@/lib/lesson-summary-filter'
 
 import { toast } from 'sonner'
 import { cancelarAula, remarcarAula, solicitarRemarcacao } from '@/lib/actions/aulas'
@@ -134,7 +131,7 @@ export default function AulaRow({
   const [showAIModal, setShowAIModal] = useState(false)
   const [showLessonDetailsModal, setShowLessonDetailsModal] = useState(false)
   const [summaryLang, setSummaryLang] = useState<'pt' | 'en'>('pt')
-  const visibleClassNotes = extractVisibleLessonNotes(lesson.class_notes)
+  const visibleClassNotes = lesson.class_notes
   const hasLessonDetails = Boolean(
     lesson.homework ||
       visibleClassNotes ||
@@ -372,7 +369,7 @@ export default function AulaRow({
                 </Badge>
               )}
               
-              {(lesson.ai_summary_pt || lesson.ai_summary_en) && (
+              {lesson.has_summary && (
                 <>
                   <button
                     type="button"
@@ -616,13 +613,7 @@ export default function AulaRow({
             </DialogHeader>
 
             <div className="prose prose-slate prose-sm max-w-none prose-headings:font-semibold prose-headings:text-slate-900 prose-p:text-slate-600 prose-p:leading-relaxed prose-strong:text-slate-900 prose-ul:list-disc prose-ul:pl-4 prose-table:border-collapse prose-th:bg-slate-50 prose-th:text-xs prose-th:font-semibold prose-td:text-xs mb-10">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {(() => {
-                  const raw = summaryLang === 'pt' ? lesson.ai_summary_pt : lesson.ai_summary_en
-                  // Students don't see corrections / error patterns — teacher-only.
-                  return isProfessor ? raw : stripTeacherOnlySections(raw)
-                })()}
-              </ReactMarkdown>
+              <LessonSummary aulaId={aula.id} lang={summaryLang} />
             </div>
 
           </div>

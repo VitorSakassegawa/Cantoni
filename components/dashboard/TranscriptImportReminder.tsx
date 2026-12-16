@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import Section from './Section'
 import ManualTranscriptImportButton from './ManualTranscriptImportButton'
 import { formatDateOnly } from '@/lib/utils'
@@ -23,12 +23,14 @@ function studentName(lesson: PendingLesson) {
  * for an automatic schedule, which the Vercel Hobby plan can't provide.
  */
 export default async function TranscriptImportReminder() {
-  const supabase = await createClient()
+  // Service role: the filter on ai_summary_pt needs a column sessions cannot read.
+  // Rendered only by the professor's home, which checks the role.
+  const serviceSupabase = await createServiceClient()
   const now = new Date()
   const since = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString()
   const until = new Date(now.getTime() - 30 * 60 * 1000).toISOString()
 
-  const { data } = await supabase
+  const { data } = await serviceSupabase
     .from('aulas')
     .select('id, data_hora, contratos(profiles(full_name))')
     .not('meet_link', 'is', null)
