@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { SAO_PAULO_TIME_ZONE, toSaoPauloDateString, todayInSaoPaulo } from '@/lib/dates'
 import { getDaysRemaining, type FeedItem } from '@/lib/insights'
 import { getMercadoPagoStatusCopy, hasUsablePix, withEffectivePaymentStatus } from '@/lib/payments'
-import { stripTeacherOnlySections } from '@/lib/lesson-summary-filter'
+import { stripTeacherOnlySections, summaryPreview } from '@/lib/lesson-summary-filter'
 import { getStreakSummary } from '@/lib/streak-utils'
 import { createServiceClient } from '@/lib/supabase/server'
 import { getSession } from '@/lib/supabase/session'
@@ -31,19 +31,6 @@ const timeFormat = inSaoPaulo({ hour: '2-digit', minute: '2-digit' })
 const longDate = inSaoPaulo({ weekday: 'long', day: 'numeric', month: 'long' })
 const hourFormat = new Intl.DateTimeFormat('en-US', { timeZone: SAO_PAULO_TIME_ZONE, hour: 'numeric', hourCycle: 'h23' })
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-
-/** First sentences of the AI summary as plain text; headings and markup stay in the lesson page. */
-function summaryPreview(markdown: string) {
-  const text = markdown
-    .split('\n')
-    .filter((line) => line.trim() && !/^\s*#/.test(line))
-    .map((line) => line.replace(/[*_`>]/g, '').replace(/^\s*-\s+/, '').trim())
-    .map((line) => (/[.!?:;,]$/.test(line) ? line : `${line}.`))
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return text.length > 220 ? `${text.slice(0, 220).replace(/\s+\S*$/, '')}…` : text
-}
 
 export default async function AlunoDashboard() {
   const { supabase, user, profile } = await getSession()

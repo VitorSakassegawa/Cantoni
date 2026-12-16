@@ -64,3 +64,20 @@ export function stripTeacherOnlySections(markdown: string | null | undefined): s
     .replace(/^(?:\s*[-*_]{3,}\s*\n)+/, '') // drop a leading rule left behind
     .trim()
 }
+
+// The AI opens every summary with the class data, which the page already shows.
+const SUMMARY_HEADER_LINE = /^(data|n[íi]vel|tipo de aula|dura[çc][ãa]o|date|level|lesson type|duration)\s*:/i
+
+/** First sentences of a summary as plain text, starting at what the lesson was about. */
+export function summaryPreview(markdown: string, maxLength = 220) {
+  const text = markdown
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#') && !/^[-*_]{3,}$/.test(line))
+    .map((line) => line.replace(/[*_`>]/g, '').replace(/^-\s+/, '').trim())
+    .filter((line) => line && !SUMMARY_HEADER_LINE.test(line))
+    .map((line) => (/[.!?:;,]$/.test(line) ? line : `${line}.`))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+  return text.length > maxLength ? `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}…` : text
+}
