@@ -34,6 +34,7 @@ import type {
 import { buildAttentionCandidate, buildRenewalCandidate, type FeedItem } from '@/lib/insights'
 import { LEECH_THRESHOLD } from '@/lib/flashcards-srs'
 import { toLessonListItem } from '@/lib/lesson-list'
+import { isAwaitingCompletion } from '@/lib/lesson-reschedule'
 import { averageSkillScores, hasAnySkillScore, type SkillScores } from '@/lib/lesson-skills'
 import { extractTeacherOnlySections } from '@/lib/lesson-summary-filter'
 import { withEffectivePaymentStatus } from '@/lib/payments'
@@ -159,8 +160,9 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
   const completedLessonsCount = lessonList.filter((lesson) =>
     ['dada', 'finalizado'].includes(lesson.status)
   ).length
-  const futureLessonsCount = lessonList.filter((lesson) =>
-    ['agendada', 'confirmada', 'pendente_remarcacao'].includes(lesson.status)
+  const futureLessonsCount = lessonList.filter(
+    (lesson) =>
+      ['agendada', 'confirmada', 'pendente_remarcacao'].includes(lesson.status) && !isAwaitingCompletion(lesson)
   ).length
   // Attendance: dadas vs faltas (no-shows). Reschedules are tracked separately —
   // they don't lower presence, but a high count is its own signal.

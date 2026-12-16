@@ -108,7 +108,9 @@ export default async function AlunoDashboard() {
       .from('aulas')
       .select('id, data_hora, ai_summary_pt, vocabulary_json')
       .in('contrato_id', contratoIds.length > 0 ? contratoIds : [-1])
-      .eq('status', 'dada')
+      // The teacher may not have closed the lesson yet; its summary is already in the lesson list.
+      .in('status', ['agendada', 'confirmada', 'dada', 'finalizado'])
+      .lte('data_hora', now)
       .not('ai_summary_pt', 'is', null)
       .order('data_hora', { ascending: false })
       .limit(1)

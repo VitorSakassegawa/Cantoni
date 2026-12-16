@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { toLessonListItem } from '../lib/lesson-list.ts'
+import { assertStudentCanCancel, isAwaitingCompletion } from '../lib/lesson-reschedule.ts'
 
 const base = { id: 1, status: 'dada', data_hora: '2026-12-01T18:00:00Z' } as Parameters<typeof toLessonListItem>[0]
 const transcript = 'Nota do professor\n\n---\n\n## Transcript imported from Google Meet\n\nfala do aluno'
@@ -42,5 +43,24 @@ for (const notes of [
   assert.equal(item.class_notes, notes)
   assert.equal(item.has_transcript, false)
 }
+
+// A past lesson nobody closed is not an upcoming one.
+const start = '2026-06-02T23:00:00Z'
+const at = (minutes: number) => new Date(new Date(start).getTime() + minutes * 60_000)
+const open = { status: 'agendada', data_hora: start, duracao_minutos: 45 }
+assert.equal(isAwaitingCompletion(open, at(-1)), false)
+assert.equal(isAwaitingCompletion(open, at(44)), false) // in progress: still needs the Meet link
+assert.equal(isAwaitingCompletion(open, at(45)), true)
+assert.equal(isAwaitingCompletion({ ...open, status: 'confirmada', duracao_minutos: null }, at(45)), true)
+for (const status of ['dada', 'falta', 'cancelada', 'remarcada', 'pendente_remarcacao']) {
+  assert.equal(isAwaitingCompletion({ ...open, status }, at(9999)), false)
+}
+assert.equal(toLessonListItem({ ...base, status: 'agendada', data_hora: '2020-01-01T10:00:00Z' }).awaiting_completion, true)
+assert.equal(toLessonListItem({ ...base, status: 'agendada', data_hora: '2999-01-01T10:00:00Z' }).awaiting_completion, false)
+
+// The student cannot turn a lesson that already started into a charged one.
+assert.doesNotThrow(() => assertStudentCanCancel(start, at(-1)))
+assert.throws(() => assertStudentCanCancel(start, at(0)), /já começou/)
+assert.throws(() => assertStudentCanCancel(start, at(9999)), /já começou/)
 
 console.log('lesson-list tests passed')

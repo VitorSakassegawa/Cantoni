@@ -69,6 +69,8 @@ export type TimelineAula = Aula & {
   /** Set by toLessonListItem: the text itself is loaded on demand. */
   has_transcript?: boolean
   has_summary?: boolean
+  /** Set by toLessonListItem: the class time is over and the teacher has not closed it. */
+  awaiting_completion?: boolean
   vocabulary_json?: VocabularyEntry[] | null
   remarkBlockReason?: string | null
 }
