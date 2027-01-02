@@ -109,7 +109,7 @@ export default async function AlunoAulasPage() {
 
       <div className="space-y-8">
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+          <CardHeader className="panel-head px-6 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Progresso do contrato
             </CardTitle>
@@ -194,7 +194,7 @@ export default async function AlunoAulasPage() {
         </Card>
 
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
+          <CardHeader className="panel-head px-8 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Timeline de Aulas
             </CardTitle>

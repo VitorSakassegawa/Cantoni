@@ -490,7 +490,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[320px_minmax(0,1fr)]">
         <div className="space-y-8">
           <Card className="overflow-hidden">
-            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="panel-head px-6 py-4">
               <CardTitle className="text-base font-semibold text-slate-900">Informações pessoais</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
@@ -525,7 +525,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="panel-head px-6 py-4">
               <CardTitle className="text-base font-semibold text-slate-900">
                 Habilidades
               </CardTitle>
@@ -565,7 +565,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
 
           {attentionCandidate ? (
             <Card className="overflow-hidden">
-              <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+              <CardHeader className="panel-head px-6 py-4">
                 <CardTitle className="text-base font-semibold text-slate-900">Pontos de atenção</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-6">
@@ -697,7 +697,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
 
           {renewalCandidate ? (
             <Card className="overflow-hidden">
-              <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
+              <CardHeader className="panel-head px-8 py-4">
                 <CardTitle className="text-base font-semibold text-slate-900">Janela de renovação</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
@@ -837,7 +837,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </details>
 
           <Card className="overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b px-8 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="flex flex-row items-center justify-between panel-head px-8 py-4">
               <CardTitle className="flex items-center gap-3 text-base font-semibold text-slate-900">
                 Fluxo de pagamentos
               </CardTitle>
@@ -909,7 +909,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="panel-head px-8 py-4">
               <CardTitle className="flex items-center gap-3 text-base font-semibold text-slate-900">
                 Histórico de contratos
               </CardTitle>
@@ -990,7 +990,7 @@ export default async function AlunoDetailPage({ params }: { params: RouteParams 
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="panel-head px-8 py-4">
               <CardTitle className="flex items-center gap-3 text-base font-semibold text-slate-900">
                 Timeline de aulas
               </CardTitle>

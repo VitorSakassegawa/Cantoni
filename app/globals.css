@@ -75,6 +75,12 @@
   --color-primary-foreground: var(--primary-foreground);
 }
 
+/* Controls are a touch rounder than Tailwind's default; panels set their own
+   radius in `.surface`. */
+@theme {
+  --radius-lg: 0.625rem;
+}
+
 /* `clip`, not `hidden`: `hidden` would turn these into scroll containers and
    switch off every `position: sticky` below them. */
 html {
@@ -91,8 +97,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: auto;
   overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 /* Soft light behind the panels; it is what the glass bars pick up. */
@@ -125,20 +139,30 @@ textarea {
   .surface,
   .glass-card,
   .glass-panel {
-    border: 1px solid var(--border);
-    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    border-radius: 1.125rem;
     background: var(--card);
+    /* Three layers: a contact line, a near shadow and a wide ambient one. */
     box-shadow:
-      0 1px 2px rgb(17 32 66 / 0.05),
-      0 12px 28px -16px rgb(17 32 66 / 0.16);
+      0 1px 1px rgb(17 32 66 / 0.03),
+      0 3px 6px -2px rgb(17 32 66 / 0.05),
+      0 18px 36px -20px rgb(17 32 66 / 0.2);
   }
 
   .dark .surface,
   .dark .glass-card,
   .dark .glass-panel {
+    border-color: rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card) 94%, white), var(--card) 6rem);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.05),
-      0 16px 32px -20px rgb(0 0 0 / 0.7);
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 20px 40px -22px rgb(0 0 0 / 0.75);
+  }
+
+  /* Title strip of a panel: lit from the top instead of a grey band. */
+  .panel-head {
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--muted) 60%, transparent), transparent);
   }
 
   /* Bars that float over scrolling content. */
@@ -153,13 +177,36 @@ textarea {
      its text and controls use the light-on-dark palette. */
   .brand-panel {
     color: #f3f6fa;
+    position: relative;
     background:
-      radial-gradient(70% 120% at 100% 0%, rgb(70 116 228 / 0.38), transparent 65%),
-      radial-gradient(60% 110% at 0% 100%, rgb(38 120 170 / 0.28), transparent 65%),
-      #12213f;
+      var(--brand-halo, linear-gradient(transparent, transparent)),
+      radial-gradient(80% 130% at 100% 0%, rgb(84 128 238 / 0.44), transparent 62%),
+      radial-gradient(60% 110% at 0% 100%, rgb(38 128 180 / 0.3), transparent 64%),
+      linear-gradient(140deg, #15274c, #0f1c39 58%, #0c1730);
+  }
+
+  /* Soft light behind the logo on the sign-in screen. */
+  .brand-halo {
+    --brand-halo: radial-gradient(26rem 24rem at 50% 45%, rgb(98 142 246 / 0.26), transparent 72%);
+  }
+
+  /* The brand panel as a card: lifted off the page, with a thin line of light
+     along its top edge. */
+  .brand-sheen {
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 20px 40px -24px rgb(17 32 66 / 0.55);
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 0 0 1px rgb(255 255 255 / 0.05),
+      0 2px 4px rgb(17 32 66 / 0.16),
+      0 30px 60px -30px rgb(20 44 110 / 0.7);
+  }
+
+  .brand-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0 12% auto;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
   }
 
   .brand-side {
@@ -177,21 +224,39 @@ textarea {
   }
 
   .brand-side .nav-active {
-    background: rgb(255 255 255 / 0.12);
+    position: relative;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
     color: #fff;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
-      inset 0 0 0 1px rgb(255 255 255 / 0.1);
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 8px 16px -12px rgb(0 0 0 / 0.7);
+  }
+
+  /* Marker on the edge of the menu, in line with the current page. */
+  .brand-side .nav-active::before {
+    content: "";
+    position: absolute;
+    left: -0.75rem;
+    top: 50%;
+    width: 3px;
+    height: 1.125rem;
+    transform: translateY(-50%);
+    border-radius: 0 3px 3px 0;
+    background: #8fb2ff;
+    box-shadow: 0 0 12px rgb(143 178 255 / 0.75);
   }
 
   /* Frosted tile on top of the brand navy. */
   .glass-tile {
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-radius: 0.875rem;
-    background: rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.05));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 10px 24px -16px rgb(0 0 0 / 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
   }
 
   /* Content of a titled panel: the header already draws the first divider. */
@@ -221,12 +286,36 @@ textarea {
 .lms-gradient {
   background: linear-gradient(180deg, #3767e6, #2854cc);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    0 1px 2px rgb(17 32 66 / 0.24);
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 0 rgb(12 32 96 / 0.28),
+    0 1px 2px rgb(17 32 66 / 0.24),
+    0 8px 16px -8px rgb(37 83 199 / 0.6);
 }
 
 .lms-gradient:hover {
   background: linear-gradient(180deg, #2f5dd8, #2149b6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 0 rgb(12 32 96 / 0.28),
+    0 1px 2px rgb(17 32 66 / 0.24),
+    0 10px 20px -8px rgb(37 83 199 / 0.7);
+}
+
+/* A new screen settles into place instead of snapping in. */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .lms-gradient-soft {
@@ -386,6 +475,7 @@ textarea {
   .animate-slide-up,
   .animate-fade-in,
   .animate-xp,
+  .page-enter,
   [class*="animate-"] {
     animation: none !important;
     transition: none !important;
@@ -397,7 +487,8 @@ textarea {
   .hover\:scale-110:hover,
   .hover\:scale-\[1\.02\]:hover,
   .active\:scale-95:active,
-  .active\:scale-98:active {
+  .active\:scale-98:active,
+  .active\:scale-\[0\.98\]:active {
     transform: none !important;
   }
 

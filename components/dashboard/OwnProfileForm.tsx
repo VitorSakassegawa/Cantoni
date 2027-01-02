@@ -144,7 +144,7 @@ export default function OwnProfileForm({ variant }: { variant: ProfileVariant })
       <PageHeader title={profile?.full_name || 'Meu perfil'} description={`${profile?.role === 'professor' ? 'Professor' : 'Aluno'}, código ${profile?.id?.slice(0, 8)}`} />
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
             {copy.title}
           </CardTitle>
@@ -232,7 +232,7 @@ export default function OwnProfileForm({ variant }: { variant: ProfileVariant })
       )}
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">Segurança</CardTitle>
         </CardHeader>
         <CardContent className="pt-10">

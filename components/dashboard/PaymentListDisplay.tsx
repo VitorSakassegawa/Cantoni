@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
+import { Initials } from '@/components/ui/initials'
 import { getMercadoPagoStatusCopy } from '@/lib/payments'
 import { formatCurrency, formatDateOnly } from '@/lib/utils'
 import { ChevronRight } from 'lucide-react'
@@ -111,6 +112,7 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
                     className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${expanded ? 'rotate-90' : ''}`}
                     aria-hidden="true"
                   />
+                  <Initials name={group.studentName} className="max-sm:hidden" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-slate-900">{group.studentName}</span>
                     <span className="block text-sm text-slate-500">
@@ -125,7 +127,7 @@ export default function PaymentListDisplay({ groups }: PaymentListDisplayProps) 
                     <span className="block text-slate-900">{formatCurrency(group.totalValue)}</span>
                     <span className="block text-slate-500">total</span>
                   </span>
-                  <span className="w-20 shrink-0 text-right">
+                  <span className="w-24 shrink-0 text-right">
                     <Badge variant={group.status === 'Atrasado' ? 'destructive' : 'success'}>{group.status}</Badge>
                   </span>
                 </button>

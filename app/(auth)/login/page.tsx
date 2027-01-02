@@ -91,7 +91,7 @@ export default function LoginPage() {
       <ThemeToggle className="absolute right-4 top-4 z-20 bg-white" />
 
       {/* Brand side: navy in both themes. On phones it becomes the header. */}
-      <div className="dark brand-panel flex flex-col items-center justify-center gap-5 px-6 pb-16 pt-20 text-center lg:gap-8 lg:p-16">
+      <div className="dark brand-panel brand-halo flex flex-col items-center justify-center gap-5 px-6 pb-16 pt-20 text-center lg:gap-8 lg:p-16">
         <BrandLogo onNavy className="w-28 lg:w-52" />
         <div className="max-w-sm space-y-2">
           <p className="text-lg font-semibold tracking-tight text-slate-900 lg:text-2xl">{BRAND_TAGLINE}</p>
@@ -103,8 +103,8 @@ export default function LoginPage() {
 
       <div className="relative z-10 mx-auto -mt-8 flex w-full max-w-md flex-col justify-center px-4 pb-10 lg:mt-0 lg:px-6">
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="pb-5">
-            <h1 className="text-xl font-semibold leading-none tracking-tight text-slate-900">
+          <CardHeader className="p-7 pb-5 sm:p-8 sm:pb-6">
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900">
               {authMode === 'login' ? 'Entrar no portal' : 'Recuperar senha'}
             </h1>
             <CardDescription className="text-sm text-slate-600">
@@ -113,7 +113,7 @@ export default function LoginPage() {
                 : 'Enviaremos um link seguro para o seu e-mail'}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-7 pb-7 sm:px-8 sm:pb-8">
             <form onSubmit={authMode === 'forgot' ? handleResetPassword : handleAuth} className="space-y-5">
               <div className="space-y-1.5">
                 <Label htmlFor="email" className="text-sm font-medium text-slate-700">
@@ -126,6 +126,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  className="h-11"
                 />
               </div>
 
@@ -154,6 +155,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    className="h-11"
                   />
                 </div>
               ) : (

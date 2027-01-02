@@ -561,7 +561,7 @@ export default function ContratoForm({ alunoId, defaultNivel, initialData, onSuc
       )}
 
       <Card className="glass-card overflow-hidden transition-colors">
-        <CardHeader className="border-b border-slate-200 bg-slate-50 px-8 py-4">
+        <CardHeader className="panel-head px-8 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Configuração do Novo Contrato
           </CardTitle>

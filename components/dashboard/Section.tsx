@@ -19,8 +19,8 @@ export default function Section({
 }) {
   return (
     <section id={id} className={cn('surface min-w-0 scroll-mt-20 overflow-hidden', className)}>
-      <div className="flex min-h-13 items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-2">
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+      <div className="flex min-h-13 items-center justify-between gap-4 panel-head px-5 py-2">
+        <h2 className="text-[0.9375rem] font-semibold tracking-tight text-slate-900">{title}</h2>
         {action ? (
           <Link
             href={action.href as Route}

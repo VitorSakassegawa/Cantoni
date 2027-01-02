@@ -168,7 +168,7 @@ export default function PricingSettingsClient({
       <PageHeader title="Planos e preços" description="Valores por tipo de contrato" />
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Preços-padrão
           </CardTitle>
@@ -235,7 +235,7 @@ export default function PricingSettingsClient({
 
       {/* Cardápio de durações (mensal → anual) */}
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Cardápio de durações
           </CardTitle>
@@ -320,7 +320,7 @@ export default function PricingSettingsClient({
 
       {/* Reajuste anual (IPCA) */}
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Reajuste anual (IPCA)
           </CardTitle>
@@ -399,7 +399,7 @@ export default function PricingSettingsClient({
 
       {/* Histórico */}
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Histórico de reajustes
           </CardTitle>

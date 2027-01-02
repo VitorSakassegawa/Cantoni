@@ -139,7 +139,7 @@ export default function ContratoRenegociacaoForm({
       </div>
 
       <Card className="overflow-hidden">
-        <CardHeader className="border-b border-slate-200 bg-slate-50 px-8 py-4">
+        <CardHeader className="panel-head px-8 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Renegociação de Saldo
           </CardTitle>

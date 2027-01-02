@@ -148,7 +148,7 @@ export default async function AlunoPagamentosPage() {
       <div className="space-y-8">
         {pagamentosAgrupados.map(({ contrato, pagamentos }) => (
           <Card key={contrato.id} className="glass-card overflow-hidden">
-            <CardHeader className="border-b px-8 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="panel-head px-8 py-4">
               <CardTitle className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between text-base font-semibold text-slate-900">
                 <div className="flex items-center gap-3">
                   <span>Contrato #{contrato.id}</span>

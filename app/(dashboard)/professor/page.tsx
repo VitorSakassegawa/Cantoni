@@ -343,8 +343,8 @@ export default async function ProfessorDashboard({ searchParams }: PageProps) {
 
       <section aria-label="Semana" className="space-y-6">
         <div className="surface overflow-hidden">
-          <div className="flex min-h-13 items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+          <div className="flex min-h-13 items-center justify-between gap-4 panel-head px-5 py-2">
+            <h2 className="text-[0.9375rem] font-semibold tracking-tight text-slate-900">
               {format(parseISO(dayKeys[0]), "d 'de' MMM", { locale: ptBR })} a{' '}
               {format(parseISO(dayKeys[6]), "d 'de' MMM", { locale: ptBR })}
             </h2>

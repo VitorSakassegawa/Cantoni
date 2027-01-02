@@ -5,6 +5,7 @@ import AccountPanel from '@/components/dashboard/AccountPanel'
 import DashboardNav from '@/components/dashboard/DashboardNav'
 import { BRAND_TAGLINE, BrandLogo, BrandSymbol } from '@/components/dashboard/Brand'
 import MobileTabBar from '@/components/dashboard/MobileTabBar'
+import PageEnter from '@/components/dashboard/PageEnter'
 import TopBar from '@/components/dashboard/TopBar'
 import type { DashboardRole } from '@/components/dashboard/nav-config'
 import OfflineStatusBar from '@/components/pwa/OfflineStatusBar'
@@ -57,7 +58,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="mx-auto min-w-0 max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">
           <OfflineStatusBar />
           <PwaInstallPrompt />
-          {children}
+          <PageEnter>{children}</PageEnter>
         </div>
       </main>
 
