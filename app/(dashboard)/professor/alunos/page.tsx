@@ -16,8 +16,9 @@ import type { ProfessorContractSummary, StudentListProfile } from '@/lib/dashboa
 const PAGE_SIZE = 24
 
 export default async function AlunosPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
-  const { supabase, user } = await getSession()
+  const { supabase, user, profile } = await getSession()
   if (!user) redirect('/login')
+  if (profile?.role !== 'professor') redirect('/aluno')
 
   const { q, page: pageParam } = await searchParams
   const requestedPage = Math.max(1, Number.parseInt(pageParam || '1', 10) || 1)
