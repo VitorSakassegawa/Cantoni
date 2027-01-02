@@ -1,5 +1,6 @@
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/supabase/session'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import ContratoForm from '@/components/dashboard/ContratoForm'
 import Breadcrumbs from '@/components/dashboard/Breadcrumbs'
 import ContractUnavailable from '@/components/dashboard/ContractUnavailable'
@@ -17,7 +18,9 @@ export default async function ProfessorEditContratoPage({
     ? resolvedSearchParams.id[0]
     : resolvedSearchParams.id
 
-  const supabase = await createClient()
+  const { supabase, user, profile } = await getSession()
+  if (!user) redirect('/login')
+  if (profile?.role !== 'professor') redirect('/aluno')
 
   const { data: alunoRow } = await supabase
     .from('profiles')
