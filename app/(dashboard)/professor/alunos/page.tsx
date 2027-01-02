@@ -6,6 +6,7 @@ import Link from 'next/link'
 import PageHeader from '@/components/dashboard/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Initials } from '@/components/ui/initials'
 import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
 import { Search } from 'lucide-react'
@@ -138,22 +139,27 @@ export default async function AlunosPage({ searchParams }: { searchParams: Promi
                 return (
                   <tr key={aluno.id} className="relative transition-colors hover:bg-slate-50">
                     <td className="max-w-0 px-4 py-4 md:px-6">
-                      <Link
-                        href={`/professor/alunos/${aluno.id}`}
-                        className="block truncate font-medium text-slate-900 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-500"
-                      >
-                        {aluno.full_name}
-                      </Link>
-                      <span className="block truncate text-slate-500">
-                        {aluno.email}
-                        {aluno.phone ? `, ${aluno.phone}` : ''}
-                      </span>
-                      {contrato ? (
-                        <span className="block text-slate-500 md:hidden">
-                          {contrato.nivel_atual ? `${formatLevel(contrato.nivel_atual)}, ` : ''}
-                          {contrato.aulas_restantes} de {contrato.aulas_totais} aulas restantes
-                        </span>
-                      ) : null}
+                      <div className="flex items-center gap-3">
+                        <Initials name={aluno.full_name} className="max-sm:hidden" />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/professor/alunos/${aluno.id}`}
+                            className="block truncate font-medium text-slate-900 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-500"
+                          >
+                            {aluno.full_name}
+                          </Link>
+                          <span className="block truncate text-slate-500">
+                            {aluno.email}
+                            {aluno.phone ? `, ${aluno.phone}` : ''}
+                          </span>
+                          {contrato ? (
+                            <span className="block text-slate-500 md:hidden">
+                              {contrato.nivel_atual ? `${formatLevel(contrato.nivel_atual)}, ` : ''}
+                              {contrato.aulas_restantes} de {contrato.aulas_totais} aulas restantes
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
                     </td>
                     <td className="hidden px-4 py-4 text-slate-700 md:table-cell">{formatLevel(contrato?.nivel_atual) || '–'}</td>
                     <td className="hidden px-4 py-4 text-slate-700 lg:table-cell">{contrato?.livro_atual || '–'}</td>

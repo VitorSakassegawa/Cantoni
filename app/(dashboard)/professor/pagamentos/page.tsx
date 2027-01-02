@@ -154,7 +154,7 @@ export default async function PagamentosPage() {
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-900">
                     {row.studentName}
-                    <span className={`rounded-md border px-2 py-0.5 text-xs font-medium ${ESCALATION_META[row.tier].badgeClass}`}>
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${ESCALATION_META[row.tier].badgeClass}`}>
                       {ESCALATION_META[row.tier].label}
                     </span>
                   </p>

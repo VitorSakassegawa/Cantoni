@@ -103,7 +103,7 @@ export default async function AlunoNivelamentoPage() {
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[0.95fr_1.05fr]">
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+          <CardHeader className="panel-head px-6 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Resumo atual
             </CardTitle>
@@ -174,7 +174,7 @@ export default async function AlunoNivelamentoPage() {
         </Card>
 
         <Card className="glass-card overflow-hidden">
-          <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+          <CardHeader className="panel-head px-6 py-4">
             <CardTitle className="text-base font-semibold text-slate-900">
               Habilidades
             </CardTitle>
@@ -186,7 +186,7 @@ export default async function AlunoNivelamentoPage() {
       </div>
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Quando um novo teste pode acontecer
           </CardTitle>
@@ -204,7 +204,7 @@ export default async function AlunoNivelamentoPage() {
       </Card>
 
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+        <CardHeader className="panel-head px-6 py-4">
           <CardTitle className="text-base font-semibold text-slate-900">
             Histórico de testes
           </CardTitle>

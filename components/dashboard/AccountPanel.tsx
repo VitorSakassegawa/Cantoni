@@ -25,7 +25,7 @@ export default function AccountPanel({
       >
         <span
           aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2f5fd8] text-sm font-semibold text-[#fff]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#4c7ae8] to-[#2a56cc] text-sm font-semibold text-[#fff] shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_2px_6px_-2px_rgb(10_20_50/0.6)]"
         >
           {name?.trim().charAt(0).toUpperCase() || 'C'}
         </span>

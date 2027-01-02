@@ -122,7 +122,7 @@ export default function NovoAlunoPage() {
       <div className="grid md:grid-cols-3 gap-10">
         <div className="md:col-span-2 space-y-8">
           <Card className="overflow-hidden">
-            <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+            <CardHeader className="panel-head px-6 py-4">
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
                 Informações Pessoais
               </CardTitle>

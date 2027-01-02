@@ -87,7 +87,7 @@ export default async function AlunoDocumentosPage() {
 
             return (
               <Card key={contrato.id} className="glass-card overflow-hidden">
-                <CardHeader className="border-b px-6 border-slate-200 bg-slate-50 py-4">
+                <CardHeader className="panel-head px-6 py-4">
                   <CardTitle className="text-base font-semibold text-slate-900">
                     Contrato #{contrato.id}
                   </CardTitle>
